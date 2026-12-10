@@ -1,0 +1,640 @@
+{
+ "borders": {
+  "1": {
+   "bottom": {
+    "color": "#CCCCCC",
+    "style": "thin"
+   }
+  }
+ },
+ "chartOdooMenusReferences": {
+  "6ef2c5a3-ef9f-511d-930c-c29b38d939f9": "account.menu_action_account_invoice_report_all"
+ },
+ "customTableStyles": {},
+ "formats": {},
+ "globalFilters": [
+  {
+   "defaultValue": "year_to_date",
+   "id": "701d076d-75a9-5f28-99b6-3919f371bc50",
+   "label": "Period",
+   "type": "date"
+  }
+ ],
+ "listNextId": 2,
+ "lists": {
+  "1": {
+   "columns": [
+    "move_id",
+    "partner_id",
+    "date_due",
+    "days_overdue",
+    "amount_residual"
+   ],
+   "context": {},
+   "domain": [
+    [
+     "age_bucket",
+     "!=",
+     "not_due"
+    ],
+    [
+     "amount_residual",
+     ">",
+     0
+    ]
+   ],
+   "fieldMatching": {},
+   "id": "1",
+   "model": "pan.dashboards.receivable",
+   "name": "Overdue invoices",
+   "orderBy": [
+    {
+     "asc": false,
+     "name": "days_overdue"
+    }
+   ]
+  }
+ },
+ "pivotNextId": 5,
+ "pivots": {
+  "1": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "parent_state",
+     "=",
+     "posted"
+    ],
+    [
+     "account_id.account_type",
+     "=",
+     "asset_cash"
+    ]
+   ],
+   "fieldMatching": {},
+   "formulaId": "1",
+   "id": "1",
+   "measures": [
+    {
+     "fieldName": "balance",
+     "id": "balance",
+     "userDefinedName": "Balance"
+    }
+   ],
+   "model": "account.move.line",
+   "name": "Cash and bank",
+   "rows": [],
+   "type": "ODOO"
+  },
+  "2": {
+   "columns": [],
+   "context": {},
+   "domain": [],
+   "fieldMatching": {},
+   "formulaId": "2",
+   "id": "2",
+   "measures": [
+    {
+     "fieldName": "open_receivable",
+     "id": "open_receivable",
+     "userDefinedName": "Receivable"
+    },
+    {
+     "fieldName": "invoiced_last_90_days",
+     "id": "invoiced_last_90_days",
+     "userDefinedName": "Invoiced, 90 days"
+    }
+   ],
+   "model": "pan.dashboards.dso",
+   "name": "Days sales outstanding",
+   "rows": [],
+   "type": "ODOO"
+  },
+  "3": {
+   "columns": [],
+   "context": {},
+   "domain": [],
+   "fieldMatching": {},
+   "formulaId": "3",
+   "id": "3",
+   "measures": [
+    {
+     "fieldName": "amount_residual",
+     "id": "amount_residual",
+     "userDefinedName": "Open"
+    },
+    {
+     "fieldName": "amount_overdue",
+     "id": "amount_overdue",
+     "userDefinedName": "Overdue"
+    }
+   ],
+   "model": "pan.dashboards.receivable",
+   "name": "Open receivables",
+   "rows": [],
+   "type": "ODOO"
+  },
+  "4": {
+   "columns": [],
+   "context": {},
+   "domain": [],
+   "fieldMatching": {},
+   "formulaId": "4",
+   "id": "4",
+   "measures": [
+    {
+     "fieldName": "amount_residual",
+     "id": "amount_residual",
+     "userDefinedName": "Open"
+    },
+    {
+     "fieldName": "amount_overdue",
+     "id": "amount_overdue",
+     "userDefinedName": "Overdue"
+    }
+   ],
+   "model": "pan.dashboards.receivable",
+   "name": "Top debtors",
+   "rows": [
+    {
+     "fieldName": "partner_id"
+    }
+   ],
+   "sortedColumn": {
+    "domain": [],
+    "measure": "amount_residual",
+    "order": "desc"
+   },
+   "type": "ODOO"
+  }
+ },
+ "revisionId": "START_REVISION",
+ "settings": {
+  "locale": {
+   "code": "en_US",
+   "dateFormat": "mm/dd/yyyy",
+   "decimalSeparator": ".",
+   "formulaArgSeparator": ",",
+   "name": "English (US)",
+   "thousandsSeparator": ",",
+   "timeFormat": "hh:mm:ss",
+   "weekStart": 1
+  }
+ },
+ "sheets": [
+  {
+   "areGridLinesVisible": false,
+   "borders": {
+    "A35:E35": 1
+   },
+   "cells": {
+    "A18": "[Invoiced by month](odoo://view/{\"viewType\":\"graph\",\"action\":{\"domain\":[[\"state\",\"=\",\"posted\"],[\"move_type\",\"in\",[\"out_invoice\",\"out_refund\"]]],\"context\":{\"group_by\":[\"invoice_date:month\"]},\"modelName\":\"account.invoice.report\",\"views\":[[false,\"graph\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Invoice Analysis\"})",
+    "A2": "[Receivables by age](odoo://view/{\"viewType\":\"pivot\",\"action\":{\"domain\":[],\"context\":{\"group_by\":[\"age_bucket\"]},\"modelName\":\"pan.dashboards.receivable\",\"views\":[[false,\"pivot\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Receivables by age\"})",
+    "A34": "[Overdue invoices](odoo://view/{\"viewType\":\"list\",\"action\":{\"domain\":[[\"age_bucket\",\"!=\",\"not_due\"],[\"amount_residual\",\">\",0]],\"context\":{},\"modelName\":\"pan.dashboards.receivable\",\"views\":[[false,\"list\"],[false,\"form\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Overdue invoices\"})",
+    "A35": "=ODOO.LIST.HEADER(1, \"move_id\", _t(\"Invoice\"))",
+    "A36": "=ODOO.LIST(1,1,\"move_id\")",
+    "A37": "=ODOO.LIST(1,2,\"move_id\")",
+    "A38": "=ODOO.LIST(1,3,\"move_id\")",
+    "A39": "=ODOO.LIST(1,4,\"move_id\")",
+    "A40": "=ODOO.LIST(1,5,\"move_id\")",
+    "A41": "=ODOO.LIST(1,6,\"move_id\")",
+    "A42": "=ODOO.LIST(1,7,\"move_id\")",
+    "A43": "=ODOO.LIST(1,8,\"move_id\")",
+    "A44": "=ODOO.LIST(1,9,\"move_id\")",
+    "A45": "=ODOO.LIST(1,10,\"move_id\")",
+    "B35": "=ODOO.LIST.HEADER(1, \"partner_id\")",
+    "B36": "=ODOO.LIST(1,1,\"partner_id\")",
+    "B37": "=ODOO.LIST(1,2,\"partner_id\")",
+    "B38": "=ODOO.LIST(1,3,\"partner_id\")",
+    "B39": "=ODOO.LIST(1,4,\"partner_id\")",
+    "B40": "=ODOO.LIST(1,5,\"partner_id\")",
+    "B41": "=ODOO.LIST(1,6,\"partner_id\")",
+    "B42": "=ODOO.LIST(1,7,\"partner_id\")",
+    "B43": "=ODOO.LIST(1,8,\"partner_id\")",
+    "B44": "=ODOO.LIST(1,9,\"partner_id\")",
+    "B45": "=ODOO.LIST(1,10,\"partner_id\")",
+    "C35": "=ODOO.LIST.HEADER(1, \"date_due\")",
+    "C36": "=ODOO.LIST(1,1,\"date_due\")",
+    "C37": "=ODOO.LIST(1,2,\"date_due\")",
+    "C38": "=ODOO.LIST(1,3,\"date_due\")",
+    "C39": "=ODOO.LIST(1,4,\"date_due\")",
+    "C40": "=ODOO.LIST(1,5,\"date_due\")",
+    "C41": "=ODOO.LIST(1,6,\"date_due\")",
+    "C42": "=ODOO.LIST(1,7,\"date_due\")",
+    "C43": "=ODOO.LIST(1,8,\"date_due\")",
+    "C44": "=ODOO.LIST(1,9,\"date_due\")",
+    "C45": "=ODOO.LIST(1,10,\"date_due\")",
+    "D35": "=ODOO.LIST.HEADER(1, \"days_overdue\", _t(\"Days late\"))",
+    "D36": "=ODOO.LIST(1,1,\"days_overdue\")",
+    "D37": "=ODOO.LIST(1,2,\"days_overdue\")",
+    "D38": "=ODOO.LIST(1,3,\"days_overdue\")",
+    "D39": "=ODOO.LIST(1,4,\"days_overdue\")",
+    "D40": "=ODOO.LIST(1,5,\"days_overdue\")",
+    "D41": "=ODOO.LIST(1,6,\"days_overdue\")",
+    "D42": "=ODOO.LIST(1,7,\"days_overdue\")",
+    "D43": "=ODOO.LIST(1,8,\"days_overdue\")",
+    "D44": "=ODOO.LIST(1,9,\"days_overdue\")",
+    "D45": "=ODOO.LIST(1,10,\"days_overdue\")",
+    "E2": "Top debtors",
+    "E3": "=PIVOT(4, 10, FALSE, FALSE)",
+    "E35": "=ODOO.LIST.HEADER(1, \"amount_residual\", _t(\"Open\"))",
+    "E36": "=ODOO.LIST(1,1,\"amount_residual\")",
+    "E37": "=ODOO.LIST(1,2,\"amount_residual\")",
+    "E38": "=ODOO.LIST(1,3,\"amount_residual\")",
+    "E39": "=ODOO.LIST(1,4,\"amount_residual\")",
+    "E40": "=ODOO.LIST(1,5,\"amount_residual\")",
+    "E41": "=ODOO.LIST(1,6,\"amount_residual\")",
+    "E42": "=ODOO.LIST(1,7,\"amount_residual\")",
+    "E43": "=ODOO.LIST(1,8,\"amount_residual\")",
+    "E44": "=ODOO.LIST(1,9,\"amount_residual\")",
+    "E45": "=ODOO.LIST(1,10,\"amount_residual\")"
+   },
+   "colNumber": 8,
+   "cols": {
+    "0": {
+     "size": 260
+    },
+    "1": {
+     "size": 130
+    },
+    "2": {
+     "size": 130
+    },
+    "3": {
+     "size": 110
+    },
+    "4": {
+     "size": 260
+    },
+    "5": {
+     "size": 130
+    },
+    "6": {
+     "size": 130
+    },
+    "7": {
+     "size": 110
+    }
+   },
+   "comments": {},
+   "conditionalFormats": [],
+   "dataValidationRules": [],
+   "figures": [
+    {
+     "col": 0,
+     "data": {
+      "background": "#EFF6FF",
+      "baselineColorDown": "#DC6965",
+      "baselineColorUp": "#00A04A",
+      "baselineDescr": {
+       "text": "posted balance"
+      },
+      "baselineMode": "text",
+      "chartId": "0a7e2753-b039-5aed-b8c5-285714f2b0fb",
+      "humanize": false,
+      "keyValue": "Data!C2",
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Cash and bank"
+      },
+      "type": "scorecard"
+     },
+     "height": 105,
+     "id": "0a7e2753-b039-5aed-b8c5-285714f2b0fb",
+     "offset": {
+      "x": 0,
+      "y": 11
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 220
+    },
+    {
+     "col": 0,
+     "data": {
+      "background": "#FFF7ED",
+      "baselineColorDown": "#DC6965",
+      "baselineColorUp": "#00A04A",
+      "baselineDescr": {
+       "text": "unpaid customer invoices"
+      },
+      "baselineMode": "text",
+      "chartId": "6a4f1ab0-dc03-58f7-b528-0aac1efcdcf4",
+      "humanize": false,
+      "keyValue": "Data!C3",
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Open receivables"
+      },
+      "type": "scorecard"
+     },
+     "height": 105,
+     "id": "6a4f1ab0-dc03-58f7-b528-0aac1efcdcf4",
+     "offset": {
+      "x": 230,
+      "y": 11
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 220
+    },
+    {
+     "col": 0,
+     "data": {
+      "background": "#F0FDF4",
+      "baselineColorDown": "#DC6965",
+      "baselineColorUp": "#00A04A",
+      "baselineDescr": {
+       "text": "past the due date"
+      },
+      "baselineMode": "text",
+      "chartId": "49e8a730-a8a7-5ad5-ac37-e7f4e936e461",
+      "humanize": false,
+      "keyValue": "Data!C4",
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Overdue"
+      },
+      "type": "scorecard"
+     },
+     "height": 105,
+     "id": "49e8a730-a8a7-5ad5-ac37-e7f4e936e461",
+     "offset": {
+      "x": 460,
+      "y": 11
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 220
+    },
+    {
+     "col": 0,
+     "data": {
+      "background": "#FEF2F2",
+      "baselineColorDown": "#DC6965",
+      "baselineColorUp": "#00A04A",
+      "baselineDescr": {
+       "text": "last 90 days of invoicing"
+      },
+      "baselineMode": "text",
+      "chartId": "4978ca11-8b39-517c-a04c-b2fe168262f7",
+      "humanize": false,
+      "keyValue": "Data!C5",
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "DSO"
+      },
+      "type": "scorecard"
+     },
+     "height": 105,
+     "id": "4978ca11-8b39-517c-a04c-b2fe168262f7",
+     "offset": {
+      "x": 690,
+      "y": 11
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 220
+    },
+    {
+     "col": 0,
+     "data": {
+      "background": "#FFFFFF",
+      "chartId": "f11a54a6-28bb-59a1-9d23-dbf94d05d4d4",
+      "dataSets": [
+       {}
+      ],
+      "fieldMatching": {},
+      "legendPosition": "none",
+      "metaData": {
+       "groupBy": [
+        "age_bucket"
+       ],
+       "measure": "amount_residual",
+       "mode": "bar",
+       "order": null,
+       "resModel": "pan.dashboards.receivable"
+      },
+      "searchParams": {
+       "comparison": null,
+       "context": {},
+       "domain": [],
+       "groupBy": [
+        "age_bucket"
+       ],
+       "orderBy": []
+      },
+      "stacked": false,
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Open receivables by age"
+      },
+      "type": "odoo_bar",
+      "verticalAxisPosition": "left"
+     },
+     "height": 330,
+     "id": "f11a54a6-28bb-59a1-9d23-dbf94d05d4d4",
+     "offset": {
+      "x": 0,
+      "y": 8
+     },
+     "row": 2,
+     "tag": "chart",
+     "width": 520
+    },
+    {
+     "col": 0,
+     "data": {
+      "background": "#FFFFFF",
+      "chartId": "6ef2c5a3-ef9f-511d-930c-c29b38d939f9",
+      "cumulatedStart": false,
+      "dataSets": [
+       {}
+      ],
+      "fieldMatching": {
+       "701d076d-75a9-5f28-99b6-3919f371bc50": {
+        "chain": "invoice_date",
+        "offset": 0,
+        "type": "date"
+       }
+      },
+      "fillArea": true,
+      "legendPosition": "none",
+      "metaData": {
+       "cumulatedStart": false,
+       "groupBy": [
+        "invoice_date:month"
+       ],
+       "measure": "price_subtotal",
+       "mode": "line",
+       "order": null,
+       "resModel": "account.invoice.report"
+      },
+      "searchParams": {
+       "comparison": null,
+       "context": {},
+       "domain": [
+        [
+         "state",
+         "=",
+         "posted"
+        ],
+        [
+         "move_type",
+         "in",
+         [
+          "out_invoice",
+          "out_refund"
+         ]
+        ]
+       ],
+       "groupBy": [
+        "invoice_date:month"
+       ],
+       "orderBy": []
+      },
+      "stacked": false,
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Invoiced by month"
+      },
+      "type": "odoo_line",
+      "verticalAxisPosition": "left"
+     },
+     "height": 330,
+     "id": "6ef2c5a3-ef9f-511d-930c-c29b38d939f9",
+     "offset": {
+      "x": 0,
+      "y": 8
+     },
+     "row": 18,
+     "tag": "chart",
+     "width": 1150
+    }
+   ],
+   "formats": {},
+   "headerGroups": {
+    "COL": [],
+    "ROW": []
+   },
+   "id": "sheet1",
+   "isVisible": true,
+   "merges": [],
+   "name": "Dashboard",
+   "rowNumber": 120,
+   "rows": {
+    "0": {
+     "size": 130
+    },
+    "1": {
+     "size": 40
+    },
+    "17": {
+     "size": 40
+    },
+    "33": {
+     "size": 40
+    }
+   },
+   "styles": {
+    "A18": 1,
+    "A2": 1,
+    "A34": 1,
+    "E2": 1
+   },
+   "tables": [
+    {
+     "config": {
+      "automaticAutofill": true,
+      "bandedColumns": false,
+      "bandedRows": true,
+      "firstColumn": false,
+      "hasFilters": false,
+      "lastColumn": false,
+      "numberOfHeaders": 1,
+      "styleId": "None",
+      "totalRow": false
+     },
+     "range": "A35:E45",
+     "type": "static"
+    }
+   ]
+  },
+  {
+   "areGridLinesVisible": true,
+   "borders": {},
+   "cells": {
+    "A1": "=_t(\"KPI\")",
+    "A2": "=_t(\"Cash and bank\")",
+    "A3": "=_t(\"Open receivables\")",
+    "A4": "=_t(\"Overdue\")",
+    "A5": "=_t(\"DSO (days)\")",
+    "B1": "=_t(\"Value\")",
+    "B2": "=PIVOT.VALUE(1,\"balance\")",
+    "B3": "=PIVOT.VALUE(3,\"amount_residual\")",
+    "B4": "=PIVOT.VALUE(3,\"amount_overdue\")",
+    "B5": "=ROUND(IFERROR(PIVOT.VALUE(2,\"open_receivable\")/PIVOT.VALUE(2,\"invoiced_last_90_days\")*90, 0))",
+    "C1": "=_t(\"Shown\")",
+    "C2": "=FORMAT.LARGE.NUMBER(B2)",
+    "C3": "=FORMAT.LARGE.NUMBER(B3)",
+    "C4": "=FORMAT.LARGE.NUMBER(B4)",
+    "C5": "=CONCATENATE(B5, _t(\" days\"))"
+   },
+   "colNumber": 3,
+   "cols": {
+    "0": {
+     "size": 220
+    },
+    "1": {
+     "size": 140
+    },
+    "2": {
+     "size": 140
+    }
+   },
+   "comments": {},
+   "conditionalFormats": [],
+   "dataValidationRules": [],
+   "figures": [],
+   "formats": {},
+   "headerGroups": {
+    "COL": [],
+    "ROW": []
+   },
+   "id": "sheet2",
+   "isVisible": true,
+   "merges": [],
+   "name": "Data",
+   "rowNumber": 30,
+   "rows": {},
+   "styles": {
+    "A1:C1": 2
+   },
+   "tables": []
+  }
+ ],
+ "styles": {
+  "1": {
+   "bold": true,
+   "fontSize": 16,
+   "textColor": "#01666b"
+  },
+  "2": {
+   "bold": true,
+   "fontSize": 11,
+   "textColor": "#434343"
+  },
+  "3": {
+   "fillColor": "#f2f2f2"
+  }
+ },
+ "uniqueFigureIds": true,
+ "version": "18.5.10"
+}

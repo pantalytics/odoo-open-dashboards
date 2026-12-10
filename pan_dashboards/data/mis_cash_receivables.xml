@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Cash and receivables per month end: balances at the end of each month, and the money in and out of the bank in it. -->
+    <record id="mis_report_cash" model="mis.report">
+        <field name="name">Cash and receivables</field>
+        <field name="description">Dashboards Pro. Built on account types, not account codes, so it works on any chart of accounts.</field>
+    </record>
+    <record id="mis_kpi_cash_cash" model="mis.report.kpi">
+        <field name="report_id" ref="mis_report_cash"/>
+        <field name="sequence">10</field>
+        <field name="name">cash</field>
+        <field name="description">Cash and bank</field>
+        <field name="expression">bale[('account_type', '=', 'asset_cash')]</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">none</field>
+        <field name="auto_expand_accounts" eval="True"/>
+        <field name="auto_expand_accounts_style_id" ref="mis_style_detail"/>
+    </record>
+    <record id="mis_kpi_cash_receivable" model="mis.report.kpi">
+        <field name="report_id" ref="mis_report_cash"/>
+        <field name="sequence">20</field>
+        <field name="name">receivable</field>
+        <field name="description">Receivable from customers</field>
+        <field name="expression">bale[('account_type', '=', 'asset_receivable')]</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">none</field>
+        <field name="auto_expand_accounts" eval="True"/>
+        <field name="auto_expand_accounts_style_id" ref="mis_style_detail"/>
+    </record>
+    <record id="mis_kpi_cash_payable" model="mis.report.kpi">
+        <field name="report_id" ref="mis_report_cash"/>
+        <field name="sequence">30</field>
+        <field name="name">payable</field>
+        <field name="description">Payable to suppliers</field>
+        <field name="expression">-bale[('account_type', '=', 'liability_payable')]</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">none</field>
+        <field name="auto_expand_accounts" eval="True"/>
+        <field name="auto_expand_accounts_style_id" ref="mis_style_detail"/>
+    </record>
+    <record id="mis_kpi_cash_credit_card" model="mis.report.kpi">
+        <field name="report_id" ref="mis_report_cash"/>
+        <field name="sequence">40</field>
+        <field name="name">credit_card</field>
+        <field name="description">Credit cards</field>
+        <field name="expression">-bale[('account_type', '=', 'liability_credit_card')]</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">none</field>
+    </record>
+    <record id="mis_kpi_cash_position" model="mis.report.kpi">
+        <field name="report_id" ref="mis_report_cash"/>
+        <field name="sequence">50</field>
+        <field name="name">position</field>
+        <field name="description">Net position</field>
+        <field name="expression">cash + receivable - payable - credit_card</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">none</field>
+        <field name="style_id" ref="mis_style_total"/>
+    </record>
+    <record id="mis_kpi_cash_cash_in" model="mis.report.kpi">
+        <field name="report_id" ref="mis_report_cash"/>
+        <field name="sequence">60</field>
+        <field name="name">cash_in</field>
+        <field name="description">Received in bank</field>
+        <field name="expression">debp[('account_type', '=', 'asset_cash')]</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+    </record>
+    <record id="mis_kpi_cash_cash_out" model="mis.report.kpi">
+        <field name="report_id" ref="mis_report_cash"/>
+        <field name="sequence">70</field>
+        <field name="name">cash_out</field>
+        <field name="description">Paid from bank</field>
+        <field name="expression">crdp[('account_type', '=', 'asset_cash')]</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+    </record>
+    <record id="mis_kpi_cash_cash_change" model="mis.report.kpi">
+        <field name="report_id" ref="mis_report_cash"/>
+        <field name="sequence">80</field>
+        <field name="name">cash_change</field>
+        <field name="description">Change in cash and bank</field>
+        <field name="expression">cash_in - cash_out</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+        <field name="style_id" ref="mis_style_total"/>
+    </record>
+    <record id="mis_instance_cash" model="mis.report.instance">
+        <field name="name">Cash and receivables, last 6 months</field>
+        <field name="report_id" ref="mis_report_cash"/>
+        <field name="comparison_mode" eval="True"/>
+    </record>
+    <record id="mis_instance_cash_p1" model="mis.report.instance.period">
+        <field name="report_instance_id" ref="mis_instance_cash"/>
+        <field name="name">5 months ago</field>
+        <field name="sequence">10</field>
+        <field name="source">actuals</field>
+        <field name="mode">relative</field>
+        <field name="type">m</field>
+        <field name="offset">-5</field>
+        <field name="duration">1</field>
+    </record>
+    <record id="mis_instance_cash_p2" model="mis.report.instance.period">
+        <field name="report_instance_id" ref="mis_instance_cash"/>
+        <field name="name">4 months ago</field>
+        <field name="sequence">20</field>
+        <field name="source">actuals</field>
+        <field name="mode">relative</field>
+        <field name="type">m</field>
+        <field name="offset">-4</field>
+        <field name="duration">1</field>
+    </record>
+    <record id="mis_instance_cash_p3" model="mis.report.instance.period">
+        <field name="report_instance_id" ref="mis_instance_cash"/>
+        <field name="name">3 months ago</field>
+        <field name="sequence">30</field>
+        <field name="source">actuals</field>
+        <field name="mode">relative</field>
+        <field name="type">m</field>
+        <field name="offset">-3</field>
+        <field name="duration">1</field>
+    </record>
+    <record id="mis_instance_cash_p4" model="mis.report.instance.period">
+        <field name="report_instance_id" ref="mis_instance_cash"/>
+        <field name="name">2 months ago</field>
+        <field name="sequence">40</field>
+        <field name="source">actuals</field>
+        <field name="mode">relative</field>
+        <field name="type">m</field>
+        <field name="offset">-2</field>
+        <field name="duration">1</field>
+    </record>
+    <record id="mis_instance_cash_p5" model="mis.report.instance.period">
+        <field name="report_instance_id" ref="mis_instance_cash"/>
+        <field name="name">Last month</field>
+        <field name="sequence">50</field>
+        <field name="source">actuals</field>
+        <field name="mode">relative</field>
+        <field name="type">m</field>
+        <field name="offset">-1</field>
+        <field name="duration">1</field>
+    </record>
+    <record id="mis_instance_cash_p6" model="mis.report.instance.period">
+        <field name="report_instance_id" ref="mis_instance_cash"/>
+        <field name="name">This month</field>
+        <field name="sequence">60</field>
+        <field name="source">actuals</field>
+        <field name="mode">relative</field>
+        <field name="type">m</field>
+        <field name="offset">0</field>
+        <field name="duration">1</field>
+    </record>
+</odoo>

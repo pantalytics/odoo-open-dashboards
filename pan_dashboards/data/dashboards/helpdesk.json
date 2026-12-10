@@ -1,0 +1,708 @@
+{
+ "borders": {
+  "1": {
+   "bottom": {
+    "color": "#CCCCCC",
+    "style": "thin"
+   }
+  }
+ },
+ "chartOdooMenusReferences": {
+  "8535c90d-84f8-5408-a48b-9bd65499f615": "helpdesk_mgmt.helpdesk_ticket_main_menu"
+ },
+ "customTableStyles": {},
+ "formats": {},
+ "globalFilters": [
+  {
+   "defaultValue": "year_to_date",
+   "id": "6bc6e495-6ce5-5083-b6a2-d2bca18e4c42",
+   "label": "Period",
+   "type": "date"
+  }
+ ],
+ "listNextId": 2,
+ "lists": {
+  "1": {
+   "columns": [
+    "number",
+    "name",
+    "partner_id",
+    "team_id",
+    "user_id",
+    "create_date"
+   ],
+   "context": {},
+   "domain": [
+    [
+     "stage_id.closed",
+     "=",
+     false
+    ]
+   ],
+   "fieldMatching": {},
+   "id": "1",
+   "model": "helpdesk.ticket",
+   "name": "Oldest open tickets",
+   "orderBy": [
+    {
+     "asc": true,
+     "name": "create_date"
+    }
+   ]
+  }
+ },
+ "pivotNextId": 7,
+ "pivots": {
+  "1": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "stage_id.closed",
+     "=",
+     false
+    ]
+   ],
+   "fieldMatching": {},
+   "formulaId": "1",
+   "id": "1",
+   "measures": [
+    {
+     "fieldName": "__count",
+     "id": "__count",
+     "userDefinedName": "Open"
+    }
+   ],
+   "model": "helpdesk.ticket",
+   "name": "Open tickets",
+   "rows": [],
+   "type": "ODOO"
+  },
+  "2": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "stage_id.closed",
+     "=",
+     false
+    ],
+    [
+     "user_id",
+     "=",
+     false
+    ]
+   ],
+   "fieldMatching": {},
+   "formulaId": "2",
+   "id": "2",
+   "measures": [
+    {
+     "fieldName": "__count",
+     "id": "__count",
+     "userDefinedName": "Unassigned"
+    }
+   ],
+   "model": "helpdesk.ticket",
+   "name": "Unassigned",
+   "rows": [],
+   "type": "ODOO"
+  },
+  "3": {
+   "columns": [],
+   "context": {},
+   "domain": [],
+   "fieldMatching": {
+    "6bc6e495-6ce5-5083-b6a2-d2bca18e4c42": {
+     "chain": "create_date",
+     "offset": 0,
+     "type": "datetime"
+    }
+   },
+   "formulaId": "3",
+   "id": "3",
+   "measures": [
+    {
+     "fieldName": "__count",
+     "id": "__count",
+     "userDefinedName": "New"
+    }
+   ],
+   "model": "helpdesk.ticket",
+   "name": "New tickets",
+   "rows": [],
+   "type": "ODOO"
+  },
+  "4": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "stage_id.closed",
+     "=",
+     true
+    ]
+   ],
+   "fieldMatching": {
+    "6bc6e495-6ce5-5083-b6a2-d2bca18e4c42": {
+     "chain": "closed_date",
+     "offset": 0,
+     "type": "datetime"
+    }
+   },
+   "formulaId": "4",
+   "id": "4",
+   "measures": [
+    {
+     "fieldName": "__count",
+     "id": "__count",
+     "userDefinedName": "Closed"
+    }
+   ],
+   "model": "helpdesk.ticket",
+   "name": "Closed tickets",
+   "rows": [],
+   "type": "ODOO"
+  },
+  "5": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "stage_id.closed",
+     "=",
+     false
+    ]
+   ],
+   "fieldMatching": {},
+   "formulaId": "5",
+   "id": "5",
+   "measures": [
+    {
+     "fieldName": "__count",
+     "id": "__count",
+     "userDefinedName": "Open"
+    }
+   ],
+   "model": "helpdesk.ticket",
+   "name": "Open tickets by team",
+   "rows": [
+    {
+     "fieldName": "team_id"
+    }
+   ],
+   "sortedColumn": {
+    "domain": [],
+    "measure": "__count",
+    "order": "desc"
+   },
+   "type": "ODOO"
+  },
+  "6": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "stage_id.closed",
+     "=",
+     false
+    ]
+   ],
+   "fieldMatching": {},
+   "formulaId": "6",
+   "id": "6",
+   "measures": [
+    {
+     "fieldName": "__count",
+     "id": "__count",
+     "userDefinedName": "Open"
+    }
+   ],
+   "model": "helpdesk.ticket",
+   "name": "Open tickets by priority",
+   "rows": [
+    {
+     "fieldName": "priority"
+    }
+   ],
+   "type": "ODOO"
+  }
+ },
+ "revisionId": "START_REVISION",
+ "settings": {
+  "locale": {
+   "code": "en_US",
+   "dateFormat": "mm/dd/yyyy",
+   "decimalSeparator": ".",
+   "formulaArgSeparator": ",",
+   "name": "English (US)",
+   "thousandsSeparator": ",",
+   "timeFormat": "hh:mm:ss",
+   "weekStart": 1
+  }
+ },
+ "sheets": [
+  {
+   "areGridLinesVisible": false,
+   "borders": {
+    "A35:F35": 1
+   },
+   "cells": {
+    "A18": "[New tickets by month](odoo://view/{\"viewType\":\"graph\",\"action\":{\"domain\":[],\"context\":{\"group_by\":[\"create_date:month\"]},\"modelName\":\"helpdesk.ticket\",\"views\":[[false,\"graph\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Tickets\"})",
+    "A2": "[Open tickets by stage](odoo://view/{\"viewType\":\"pivot\",\"action\":{\"domain\":[[\"stage_id.closed\",\"=\",false]],\"context\":{\"group_by\":[\"stage_id\"]},\"modelName\":\"helpdesk.ticket\",\"views\":[[false,\"pivot\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Tickets\"})",
+    "A34": "[Oldest open tickets](odoo://view/{\"viewType\":\"list\",\"action\":{\"domain\":[[\"stage_id.closed\",\"=\",false]],\"context\":{},\"modelName\":\"helpdesk.ticket\",\"views\":[[false,\"list\"],[false,\"form\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Tickets\"})",
+    "A35": "=ODOO.LIST.HEADER(1, \"number\", _t(\"Ticket\"))",
+    "A36": "=ODOO.LIST(1,1,\"number\")",
+    "A37": "=ODOO.LIST(1,2,\"number\")",
+    "A38": "=ODOO.LIST(1,3,\"number\")",
+    "A39": "=ODOO.LIST(1,4,\"number\")",
+    "A40": "=ODOO.LIST(1,5,\"number\")",
+    "A41": "=ODOO.LIST(1,6,\"number\")",
+    "A42": "=ODOO.LIST(1,7,\"number\")",
+    "A43": "=ODOO.LIST(1,8,\"number\")",
+    "A44": "=ODOO.LIST(1,9,\"number\")",
+    "A45": "=ODOO.LIST(1,10,\"number\")",
+    "B35": "=ODOO.LIST.HEADER(1, \"name\")",
+    "B36": "=ODOO.LIST(1,1,\"name\")",
+    "B37": "=ODOO.LIST(1,2,\"name\")",
+    "B38": "=ODOO.LIST(1,3,\"name\")",
+    "B39": "=ODOO.LIST(1,4,\"name\")",
+    "B40": "=ODOO.LIST(1,5,\"name\")",
+    "B41": "=ODOO.LIST(1,6,\"name\")",
+    "B42": "=ODOO.LIST(1,7,\"name\")",
+    "B43": "=ODOO.LIST(1,8,\"name\")",
+    "B44": "=ODOO.LIST(1,9,\"name\")",
+    "B45": "=ODOO.LIST(1,10,\"name\")",
+    "C35": "=ODOO.LIST.HEADER(1, \"partner_id\")",
+    "C36": "=ODOO.LIST(1,1,\"partner_id\")",
+    "C37": "=ODOO.LIST(1,2,\"partner_id\")",
+    "C38": "=ODOO.LIST(1,3,\"partner_id\")",
+    "C39": "=ODOO.LIST(1,4,\"partner_id\")",
+    "C40": "=ODOO.LIST(1,5,\"partner_id\")",
+    "C41": "=ODOO.LIST(1,6,\"partner_id\")",
+    "C42": "=ODOO.LIST(1,7,\"partner_id\")",
+    "C43": "=ODOO.LIST(1,8,\"partner_id\")",
+    "C44": "=ODOO.LIST(1,9,\"partner_id\")",
+    "C45": "=ODOO.LIST(1,10,\"partner_id\")",
+    "D35": "=ODOO.LIST.HEADER(1, \"team_id\")",
+    "D36": "=ODOO.LIST(1,1,\"team_id\")",
+    "D37": "=ODOO.LIST(1,2,\"team_id\")",
+    "D38": "=ODOO.LIST(1,3,\"team_id\")",
+    "D39": "=ODOO.LIST(1,4,\"team_id\")",
+    "D40": "=ODOO.LIST(1,5,\"team_id\")",
+    "D41": "=ODOO.LIST(1,6,\"team_id\")",
+    "D42": "=ODOO.LIST(1,7,\"team_id\")",
+    "D43": "=ODOO.LIST(1,8,\"team_id\")",
+    "D44": "=ODOO.LIST(1,9,\"team_id\")",
+    "D45": "=ODOO.LIST(1,10,\"team_id\")",
+    "E11": "By priority",
+    "E12": "=PIVOT(6, 4, FALSE, FALSE)",
+    "E2": "By team",
+    "E3": "=PIVOT(5, 6, FALSE, FALSE)",
+    "E35": "=ODOO.LIST.HEADER(1, \"user_id\")",
+    "E36": "=ODOO.LIST(1,1,\"user_id\")",
+    "E37": "=ODOO.LIST(1,2,\"user_id\")",
+    "E38": "=ODOO.LIST(1,3,\"user_id\")",
+    "E39": "=ODOO.LIST(1,4,\"user_id\")",
+    "E40": "=ODOO.LIST(1,5,\"user_id\")",
+    "E41": "=ODOO.LIST(1,6,\"user_id\")",
+    "E42": "=ODOO.LIST(1,7,\"user_id\")",
+    "E43": "=ODOO.LIST(1,8,\"user_id\")",
+    "E44": "=ODOO.LIST(1,9,\"user_id\")",
+    "E45": "=ODOO.LIST(1,10,\"user_id\")",
+    "F35": "=ODOO.LIST.HEADER(1, \"create_date\", _t(\"Opened\"))",
+    "F36": "=ODOO.LIST(1,1,\"create_date\")",
+    "F37": "=ODOO.LIST(1,2,\"create_date\")",
+    "F38": "=ODOO.LIST(1,3,\"create_date\")",
+    "F39": "=ODOO.LIST(1,4,\"create_date\")",
+    "F40": "=ODOO.LIST(1,5,\"create_date\")",
+    "F41": "=ODOO.LIST(1,6,\"create_date\")",
+    "F42": "=ODOO.LIST(1,7,\"create_date\")",
+    "F43": "=ODOO.LIST(1,8,\"create_date\")",
+    "F44": "=ODOO.LIST(1,9,\"create_date\")",
+    "F45": "=ODOO.LIST(1,10,\"create_date\")"
+   },
+   "colNumber": 8,
+   "cols": {
+    "0": {
+     "size": 260
+    },
+    "1": {
+     "size": 130
+    },
+    "2": {
+     "size": 130
+    },
+    "3": {
+     "size": 110
+    },
+    "4": {
+     "size": 260
+    },
+    "5": {
+     "size": 130
+    },
+    "6": {
+     "size": 130
+    },
+    "7": {
+     "size": 110
+    }
+   },
+   "comments": {},
+   "conditionalFormats": [],
+   "dataValidationRules": [],
+   "figures": [
+    {
+     "col": 0,
+     "data": {
+      "background": "#EFF6FF",
+      "baselineColorDown": "#DC6965",
+      "baselineColorUp": "#00A04A",
+      "baselineDescr": {
+       "text": "not closed"
+      },
+      "baselineMode": "text",
+      "chartId": "78985782-ef5a-535c-8880-0e084944cf19",
+      "humanize": false,
+      "keyValue": "Data!C2",
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Open tickets"
+      },
+      "type": "scorecard"
+     },
+     "height": 105,
+     "id": "78985782-ef5a-535c-8880-0e084944cf19",
+     "offset": {
+      "x": 0,
+      "y": 11
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 220
+    },
+    {
+     "col": 0,
+     "data": {
+      "background": "#FFF7ED",
+      "baselineColorDown": "#DC6965",
+      "baselineColorUp": "#00A04A",
+      "baselineDescr": {
+       "text": "open, nobody on it"
+      },
+      "baselineMode": "text",
+      "chartId": "ca0e3b13-c294-5c4c-bea6-b465f40b69a9",
+      "humanize": false,
+      "keyValue": "Data!C3",
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Unassigned"
+      },
+      "type": "scorecard"
+     },
+     "height": 105,
+     "id": "ca0e3b13-c294-5c4c-bea6-b465f40b69a9",
+     "offset": {
+      "x": 230,
+      "y": 11
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 220
+    },
+    {
+     "col": 0,
+     "data": {
+      "background": "#F0FDF4",
+      "baselineColorDown": "#DC6965",
+      "baselineColorUp": "#00A04A",
+      "baselineDescr": {
+       "text": "created"
+      },
+      "baselineMode": "text",
+      "chartId": "e6a56e89-a325-5bb9-a36a-6bc9c348d7bf",
+      "humanize": false,
+      "keyValue": "Data!C4",
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "New in period"
+      },
+      "type": "scorecard"
+     },
+     "height": 105,
+     "id": "e6a56e89-a325-5bb9-a36a-6bc9c348d7bf",
+     "offset": {
+      "x": 460,
+      "y": 11
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 220
+    },
+    {
+     "col": 0,
+     "data": {
+      "background": "#FEF2F2",
+      "baselineColorDown": "#DC6965",
+      "baselineColorUp": "#00A04A",
+      "baselineDescr": {
+       "text": "closed"
+      },
+      "baselineMode": "text",
+      "chartId": "ad8c6aa2-560c-5495-a25d-f8788a5a96de",
+      "humanize": false,
+      "keyValue": "Data!C5",
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Closed in period"
+      },
+      "type": "scorecard"
+     },
+     "height": 105,
+     "id": "ad8c6aa2-560c-5495-a25d-f8788a5a96de",
+     "offset": {
+      "x": 690,
+      "y": 11
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 220
+    },
+    {
+     "col": 0,
+     "data": {
+      "background": "#FFFFFF",
+      "chartId": "91f4cf19-1762-53ae-bd8c-1b2f470467f1",
+      "dataSets": [
+       {}
+      ],
+      "fieldMatching": {},
+      "legendPosition": "none",
+      "metaData": {
+       "groupBy": [
+        "stage_id"
+       ],
+       "measure": "__count",
+       "mode": "bar",
+       "order": null,
+       "resModel": "helpdesk.ticket"
+      },
+      "searchParams": {
+       "comparison": null,
+       "context": {},
+       "domain": [
+        [
+         "stage_id.closed",
+         "=",
+         false
+        ]
+       ],
+       "groupBy": [
+        "stage_id"
+       ],
+       "orderBy": []
+      },
+      "stacked": false,
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Open tickets by stage"
+      },
+      "type": "odoo_bar",
+      "verticalAxisPosition": "left"
+     },
+     "height": 330,
+     "id": "91f4cf19-1762-53ae-bd8c-1b2f470467f1",
+     "offset": {
+      "x": 0,
+      "y": 8
+     },
+     "row": 2,
+     "tag": "chart",
+     "width": 520
+    },
+    {
+     "col": 0,
+     "data": {
+      "background": "#FFFFFF",
+      "chartId": "8535c90d-84f8-5408-a48b-9bd65499f615",
+      "cumulatedStart": false,
+      "dataSets": [
+       {}
+      ],
+      "fieldMatching": {
+       "6bc6e495-6ce5-5083-b6a2-d2bca18e4c42": {
+        "chain": "create_date",
+        "offset": 0,
+        "type": "datetime"
+       }
+      },
+      "fillArea": true,
+      "legendPosition": "none",
+      "metaData": {
+       "cumulatedStart": false,
+       "groupBy": [
+        "create_date:month"
+       ],
+       "measure": "__count",
+       "mode": "line",
+       "order": null,
+       "resModel": "helpdesk.ticket"
+      },
+      "searchParams": {
+       "comparison": null,
+       "context": {},
+       "domain": [],
+       "groupBy": [
+        "create_date:month"
+       ],
+       "orderBy": []
+      },
+      "stacked": false,
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "New tickets by month"
+      },
+      "type": "odoo_line",
+      "verticalAxisPosition": "left"
+     },
+     "height": 330,
+     "id": "8535c90d-84f8-5408-a48b-9bd65499f615",
+     "offset": {
+      "x": 0,
+      "y": 8
+     },
+     "row": 18,
+     "tag": "chart",
+     "width": 1150
+    }
+   ],
+   "formats": {},
+   "headerGroups": {
+    "COL": [],
+    "ROW": []
+   },
+   "id": "sheet1",
+   "isVisible": true,
+   "merges": [],
+   "name": "Dashboard",
+   "rowNumber": 120,
+   "rows": {
+    "0": {
+     "size": 130
+    },
+    "1": {
+     "size": 40
+    },
+    "10": {
+     "size": 40
+    },
+    "17": {
+     "size": 40
+    },
+    "33": {
+     "size": 40
+    }
+   },
+   "styles": {
+    "A18": 1,
+    "A2": 1,
+    "A34": 1,
+    "E11": 1,
+    "E2": 1
+   },
+   "tables": [
+    {
+     "config": {
+      "automaticAutofill": true,
+      "bandedColumns": false,
+      "bandedRows": true,
+      "firstColumn": false,
+      "hasFilters": false,
+      "lastColumn": false,
+      "numberOfHeaders": 1,
+      "styleId": "None",
+      "totalRow": false
+     },
+     "range": "A35:F45",
+     "type": "static"
+    }
+   ]
+  },
+  {
+   "areGridLinesVisible": true,
+   "borders": {},
+   "cells": {
+    "A1": "=_t(\"KPI\")",
+    "A2": "=_t(\"Open tickets\")",
+    "A3": "=_t(\"Unassigned\")",
+    "A4": "=_t(\"New in period\")",
+    "A5": "=_t(\"Closed in period\")",
+    "B1": "=_t(\"Value\")",
+    "B2": "=PIVOT.VALUE(1,\"__count\")",
+    "B3": "=PIVOT.VALUE(2,\"__count\")",
+    "B4": "=PIVOT.VALUE(3,\"__count\")",
+    "B5": "=PIVOT.VALUE(4,\"__count\")",
+    "C1": "=_t(\"Shown\")",
+    "C2": "=FORMAT.LARGE.NUMBER(B2)",
+    "C3": "=FORMAT.LARGE.NUMBER(B3)",
+    "C4": "=FORMAT.LARGE.NUMBER(B4)",
+    "C5": "=FORMAT.LARGE.NUMBER(B5)"
+   },
+   "colNumber": 3,
+   "cols": {
+    "0": {
+     "size": 220
+    },
+    "1": {
+     "size": 140
+    },
+    "2": {
+     "size": 140
+    }
+   },
+   "comments": {},
+   "conditionalFormats": [],
+   "dataValidationRules": [],
+   "figures": [],
+   "formats": {},
+   "headerGroups": {
+    "COL": [],
+    "ROW": []
+   },
+   "id": "sheet2",
+   "isVisible": true,
+   "merges": [],
+   "name": "Data",
+   "rowNumber": 30,
+   "rows": {},
+   "styles": {
+    "A1:C1": 2
+   },
+   "tables": []
+  }
+ ],
+ "styles": {
+  "1": {
+   "bold": true,
+   "fontSize": 16,
+   "textColor": "#01666b"
+  },
+  "2": {
+   "bold": true,
+   "fontSize": 11,
+   "textColor": "#434343"
+  },
+  "3": {
+   "fillColor": "#f2f2f2"
+  }
+ },
+ "uniqueFigureIds": true,
+ "version": "18.5.10"
+}

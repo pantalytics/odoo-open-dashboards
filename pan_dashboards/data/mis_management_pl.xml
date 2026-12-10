@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- The monthly management P&L. Revenue and other income are shown positive. Each line can be opened per account. -->
+    <record id="mis_style_total" model="mis.report.style">
+        <field name="name">Dashboards Pro: total</field>
+        <field name="font_weight_inherit" eval="False"/>
+        <field name="font_weight">bold</field>
+        <field name="background_color_inherit" eval="False"/>
+        <field name="background_color">#F2F2F2</field>
+    </record>
+    <record id="mis_style_pct" model="mis.report.style">
+        <field name="name">Dashboards Pro: margin</field>
+        <field name="font_style_inherit" eval="False"/>
+        <field name="font_style">italic</field>
+        <field name="dp_inherit" eval="False"/>
+        <field name="dp">1</field>
+    </record>
+    <record id="mis_style_detail" model="mis.report.style">
+        <field name="name">Dashboards Pro: account detail</field>
+        <field name="indent_level_inherit" eval="False"/>
+        <field name="indent_level">1</field>
+        <field name="color_inherit" eval="False"/>
+        <field name="color">#666666</field>
+    </record>
+    <record id="mis_report_pl" model="mis.report">
+        <field name="name">Management P&amp;L (monthly)</field>
+        <field name="description">Dashboards Pro. Built on account types, not account codes, so it works on any chart of accounts.</field>
+    </record>
+    <record id="mis_kpi_pl_revenue" model="mis.report.kpi">
+        <field name="report_id" ref="mis_report_pl"/>
+        <field name="sequence">10</field>
+        <field name="name">revenue</field>
+        <field name="description">Revenue</field>
+        <field name="expression">-balp[('account_type', '=', 'income')]</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+        <field name="auto_expand_accounts" eval="True"/>
+        <field name="auto_expand_accounts_style_id" ref="mis_style_detail"/>
+    </record>
+    <record id="mis_kpi_pl_cogs" model="mis.report.kpi">
+        <field name="report_id" ref="mis_report_pl"/>
+        <field name="sequence">20</field>
+        <field name="name">cogs</field>
+        <field name="description">Cost of revenue</field>
+        <field name="expression">balp[('account_type', '=', 'expense_direct_cost')]</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+        <field name="auto_expand_accounts" eval="True"/>
+        <field name="auto_expand_accounts_style_id" ref="mis_style_detail"/>
+    </record>
+    <record id="mis_kpi_pl_gross" model="mis.report.kpi">
+        <field name="report_id" ref="mis_report_pl"/>
+        <field name="sequence">30</field>
+        <field name="name">gross</field>
+        <field name="description">Gross profit</field>
+        <field name="expression">revenue - cogs</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+        <field name="style_id" ref="mis_style_total"/>
+    </record>
+    <record id="mis_kpi_pl_gross_margin" model="mis.report.kpi">
+        <field name="report_id" ref="mis_report_pl"/>
+        <field name="sequence">40</field>
+        <field name="name">gross_margin</field>
+        <field name="description">Gross margin</field>
+        <field name="expression">gross / revenue if revenue else AccountingNone</field>
+        <field name="type">pct</field>
+        <field name="compare_method">diff</field>
+        <field name="accumulation_method">sum</field>
+        <field name="style_id" ref="mis_style_pct"/>
+    </record>
+    <record id="mis_kpi_pl_opex" model="mis.report.kpi">
+        <field name="report_id" ref="mis_report_pl"/>
+        <field name="sequence">50</field>
+        <field name="name">opex</field>
+        <field name="description">Operating expenses</field>
+        <field name="expression">balp[('account_type', '=', 'expense')]</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+        <field name="auto_expand_accounts" eval="True"/>
+        <field name="auto_expand_accounts_style_id" ref="mis_style_detail"/>
+    </record>
+    <record id="mis_kpi_pl_ebitda" model="mis.report.kpi">
+        <field name="report_id" ref="mis_report_pl"/>
+        <field name="sequence">60</field>
+        <field name="name">ebitda</field>
+        <field name="description">EBITDA</field>
+        <field name="expression">gross - opex</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+        <field name="style_id" ref="mis_style_total"/>
+    </record>
+    <record id="mis_kpi_pl_depreciation" model="mis.report.kpi">
+        <field name="report_id" ref="mis_report_pl"/>
+        <field name="sequence">70</field>
+        <field name="name">depreciation</field>
+        <field name="description">Depreciation</field>
+        <field name="expression">balp[('account_type', '=', 'expense_depreciation')]</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+        <field name="auto_expand_accounts" eval="True"/>
+        <field name="auto_expand_accounts_style_id" ref="mis_style_detail"/>
+    </record>
+    <record id="mis_kpi_pl_other_income" model="mis.report.kpi">
+        <field name="report_id" ref="mis_report_pl"/>
+        <field name="sequence">80</field>
+        <field name="name">other_income</field>
+        <field name="description">Other income</field>
+        <field name="expression">-balp[('account_type', '=', 'income_other')]</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+        <field name="auto_expand_accounts" eval="True"/>
+        <field name="auto_expand_accounts_style_id" ref="mis_style_detail"/>
+    </record>
+    <record id="mis_kpi_pl_other_expense" model="mis.report.kpi">
+        <field name="report_id" ref="mis_report_pl"/>
+        <field name="sequence">90</field>
+        <field name="name">other_expense</field>
+        <field name="description">Other expenses</field>
+        <field name="expression">balp[('account_type', '=', 'expense_other')]</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+        <field name="auto_expand_accounts" eval="True"/>
+        <field name="auto_expand_accounts_style_id" ref="mis_style_detail"/>
+    </record>
+    <record id="mis_kpi_pl_net" model="mis.report.kpi">
+        <field name="report_id" ref="mis_report_pl"/>
+        <field name="sequence">100</field>
+        <field name="name">net</field>
+        <field name="description">Net profit</field>
+        <field name="expression">ebitda - depreciation + other_income - other_expense</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+        <field name="style_id" ref="mis_style_total"/>
+    </record>
+    <record id="mis_kpi_pl_net_margin" model="mis.report.kpi">
+        <field name="report_id" ref="mis_report_pl"/>
+        <field name="sequence">110</field>
+        <field name="name">net_margin</field>
+        <field name="description">Net margin</field>
+        <field name="expression">net / revenue if revenue else AccountingNone</field>
+        <field name="type">pct</field>
+        <field name="compare_method">diff</field>
+        <field name="accumulation_method">sum</field>
+        <field name="style_id" ref="mis_style_pct"/>
+    </record>
+    <record id="mis_instance_pl" model="mis.report.instance">
+        <field name="name">Management P&amp;L, last 12 months</field>
+        <field name="report_id" ref="mis_report_pl"/>
+        <field name="comparison_mode" eval="True"/>
+    </record>
+    <record id="mis_instance_pl_p1" model="mis.report.instance.period">
+        <field name="report_instance_id" ref="mis_instance_pl"/>
+        <field name="name">11 months ago</field>
+        <field name="sequence">10</field>
+        <field name="source">actuals</field>
+        <field name="mode">relative</field>
+        <field name="type">m</field>
+        <field name="offset">-11</field>
+        <field name="duration">1</field>
+    </record>
+    <record id="mis_instance_pl_p2" model="mis.report.instance.period">
+        <field name="report_instance_id" ref="mis_instance_pl"/>
+        <field name="name">10 months ago</field>
+        <field name="sequence">20</field>
+        <field name="source">actuals</field>
+        <field name="mode">relative</field>
+        <field name="type">m</field>
+        <field name="offset">-10</field>
+        <field name="duration">1</field>
+    </record>
+    <record id="mis_instance_pl_p3" model="mis.report.instance.period">
+        <field name="report_instance_id" ref="mis_instance_pl"/>
+        <field name="name">9 months ago</field>
+        <field name="sequence">30</field>
+        <field name="source">actuals</field>
+        <field name="mode">relative</field>
+        <field name="type">m</field>
+        <field name="offset">-9</field>
+        <field name="duration">1</field>
+    </record>
+    <record id="mis_instance_pl_p4" model="mis.report.instance.period">
+        <field name="report_instance_id" ref="mis_instance_pl"/>
+        <field name="name">8 months ago</field>
+        <field name="sequence">40</field>
+        <field name="source">actuals</field>
+        <field name="mode">relative</field>
+        <field name="type">m</field>
+        <field name="offset">-8</field>
+        <field name="duration">1</field>
+    </record>
+    <record id="mis_instance_pl_p5" model="mis.report.instance.period">
+        <field name="report_instance_id" ref="mis_instance_pl"/>
+        <field name="name">7 months ago</field>
+        <field name="sequence">50</field>
+        <field name="source">actuals</field>
+        <field name="mode">relative</field>
+        <field name="type">m</field>
+        <field name="offset">-7</field>
+        <field name="duration">1</field>
+    </record>
+    <record id="mis_instance_pl_p6" model="mis.report.instance.period">
+        <field name="report_instance_id" ref="mis_instance_pl"/>
+        <field name="name">6 months ago</field>
+        <field name="sequence">60</field>
+        <field name="source">actuals</field>
+        <field name="mode">relative</field>
+        <field name="type">m</field>
+        <field name="offset">-6</field>
+        <field name="duration">1</field>
+    </record>
+    <record id="mis_instance_pl_p7" model="mis.report.instance.period">
+        <field name="report_instance_id" ref="mis_instance_pl"/>
+        <field name="name">5 months ago</field>
+        <field name="sequence">70</field>
+        <field name="source">actuals</field>
+        <field name="mode">relative</field>
+        <field name="type">m</field>
+        <field name="offset">-5</field>
+        <field name="duration">1</field>
+    </record>
+    <record id="mis_instance_pl_p8" model="mis.report.instance.period">
+        <field name="report_instance_id" ref="mis_instance_pl"/>
+        <field name="name">4 months ago</field>
+        <field name="sequence">80</field>
+        <field name="source">actuals</field>
+        <field name="mode">relative</field>
+        <field name="type">m</field>
+        <field name="offset">-4</field>
+        <field name="duration">1</field>
+    </record>
+    <record id="mis_instance_pl_p9" model="mis.report.instance.period">
+        <field name="report_instance_id" ref="mis_instance_pl"/>
+        <field name="name">3 months ago</field>
+        <field name="sequence">90</field>
+        <field name="source">actuals</field>
+        <field name="mode">relative</field>
+        <field name="type">m</field>
+        <field name="offset">-3</field>
+        <field name="duration">1</field>
+    </record>
+    <record id="mis_instance_pl_p10" model="mis.report.instance.period">
+        <field name="report_instance_id" ref="mis_instance_pl"/>
+        <field name="name">2 months ago</field>
+        <field name="sequence">100</field>
+        <field name="source">actuals</field>
+        <field name="mode">relative</field>
+        <field name="type">m</field>
+        <field name="offset">-2</field>
+        <field name="duration">1</field>
+    </record>
+    <record id="mis_instance_pl_p11" model="mis.report.instance.period">
+        <field name="report_instance_id" ref="mis_instance_pl"/>
+        <field name="name">Last month</field>
+        <field name="sequence">110</field>
+        <field name="source">actuals</field>
+        <field name="mode">relative</field>
+        <field name="type">m</field>
+        <field name="offset">-1</field>
+        <field name="duration">1</field>
+    </record>
+    <record id="mis_instance_pl_p12" model="mis.report.instance.period">
+        <field name="report_instance_id" ref="mis_instance_pl"/>
+        <field name="name">This month</field>
+        <field name="sequence">120</field>
+        <field name="source">actuals</field>
+        <field name="mode">relative</field>
+        <field name="type">m</field>
+        <field name="offset">0</field>
+        <field name="duration">1</field>
+    </record>
+    <record id="mis_instance_pl_p13" model="mis.report.instance.period">
+        <field name="report_instance_id" ref="mis_instance_pl"/>
+        <field name="name">Last 12 months</field>
+        <field name="sequence">130</field>
+        <field name="source">actuals</field>
+        <field name="mode">relative</field>
+        <field name="type">m</field>
+        <field name="offset">-11</field>
+        <field name="duration">12</field>
+    </record>
+</odoo>

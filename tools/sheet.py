@@ -1,0 +1,359 @@
+"""A small writer for Odoo spreadsheet dashboards (o-spreadsheet JSON).
+
+`tools/build_dashboards.py` describes each dashboard with these helpers and
+writes the JSON files the module ships. The format is the one Odoo 19's own
+`spreadsheet_dashboard_*` files use (o-spreadsheet 18.5); the content is ours.
+"""
+
+import json
+import uuid
+
+VERSION = "18.5.10"
+LOCALE = {
+    "name": "English (US)",
+    "code": "en_US",
+    "thousandsSeparator": ",",
+    "decimalSeparator": ".",
+    "dateFormat": "mm/dd/yyyy",
+    "timeFormat": "hh:mm:ss",
+    "formulaArgSeparator": ",",
+    "weekStart": 1,
+}
+# The cell styles every dashboard shares: 1 a section title, 2 a muted label.
+STYLES = {
+    "1": {"textColor": "#01666b", "bold": True, "fontSize": 16},
+    "2": {"textColor": "#434343", "bold": True, "fontSize": 11},
+    "3": {"fillColor": "#f2f2f2"},
+}
+BORDERS = {"1": {"bottom": {"style": "thin", "color": "#CCCCCC"}}}
+CARD_COLORS = ("#EFF6FF", "#FFF7ED", "#F0FDF4", "#FEF2F2")
+CARD_WIDTH, CARD_HEIGHT, CARD_GAP = 220, 105, 10
+DEFAULT_ROW = 23
+# Two blocks of three columns (a pivot is a label and two measures) with a
+# gap between them; a list runs across both.
+COLUMNS = (260, 130, 130, 110, 260, 130, 130, 110)
+FULL_WIDTH = sum(COLUMNS[:7])
+HALF_WIDTH = sum(COLUMNS[:3])
+
+
+def stable_id(*parts):
+    """An id that stays the same between builds, so a rebuild is a clean diff."""
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, "pan_dashboards/" + "/".join(parts)))
+
+
+def col_name(index):
+    return chr(ord("A") + index)
+
+
+def _table(range_):
+    return {
+        "range": range_,
+        "type": "static",
+        "config": {
+            "hasFilters": False,
+            "totalRow": False,
+            "firstColumn": False,
+            "lastColumn": False,
+            "numberOfHeaders": 1,
+            "bandedRows": True,
+            "bandedColumns": False,
+            "automaticAutofill": True,
+            "styleId": "None",
+        },
+    }
+
+
+class Dashboard:
+    """One dashboard: a visible sheet with cards, charts and tables, and a
+    Data sheet holding the figures the cards point at."""
+
+    def __init__(self, key, period_label="Period", period_default="year_to_date"):
+        self.key = key
+        self.cells, self.styles, self.borders = {}, {}, {}
+        self.figures, self.tables, self.rows = [], [], {}
+        self.data_cells, self.data_styles = {}, {}
+        self.pivots, self.lists, self.menus = {}, {}, {}
+        self.filter_id = stable_id(key, "filter", "period")
+        self.filters = [
+            {
+                "id": self.filter_id,
+                "type": "date",
+                "label": period_label,
+                "defaultValue": period_default,
+            }
+        ]
+        self.cards = 0
+        self.data_row = 1
+        self.data_cells["A1"] = '=_t("KPI")'
+        self.data_cells["B1"] = '=_t("Value")'
+        self.data_cells["C1"] = '=_t("Shown")'
+        self.data_styles["A1:C1"] = 2
+
+    # -- data sources --------------------------------------------------
+    def _matching(self, period_field, field_type):
+        if not period_field:
+            return {}
+        return {
+            self.filter_id: {"chain": period_field, "type": field_type, "offset": 0}
+        }
+
+    def pivot(
+        self,
+        name,
+        model,
+        domain,
+        measures,
+        rows=(),
+        columns=(),
+        sort=None,
+        period=None,
+        period_type="date",
+    ):
+        """A pivot data source. `measures` are (field, label) pairs;
+        `period` is the date field the dashboard's Period filter narrows."""
+        pid = str(len(self.pivots) + 1)
+        pivot = {
+            "type": "ODOO",
+            "id": pid,
+            "formulaId": pid,
+            "name": name,
+            "model": model,
+            "domain": domain,
+            "context": {},
+            "measures": [
+                {"id": f, "fieldName": f, "userDefinedName": label}
+                for f, label in measures
+            ],
+            "rows": [{"fieldName": f} for f in rows],
+            "columns": [{"fieldName": f} for f in columns],
+            "fieldMatching": self._matching(period, period_type),
+        }
+        if sort:
+            pivot["sortedColumn"] = {"measure": sort, "order": "desc", "domain": []}
+        self.pivots[pid] = pivot
+        return pid
+
+    def list(
+        self, name, model, domain, columns, order, period=None, period_type="date"
+    ):
+        lid = str(len(self.lists) + 1)
+        self.lists[lid] = {
+            "id": lid,
+            "name": name,
+            "model": model,
+            "domain": domain,
+            "context": {},
+            "columns": list(columns),
+            "orderBy": [{"name": f, "asc": asc} for f, asc in order],
+            "fieldMatching": self._matching(period, period_type),
+        }
+        return lid
+
+    # -- the Data sheet ------------------------------------------------
+    def kpi(self, label, formula, shown=None):
+        """A figure on the Data sheet. Returns the cell a card shows."""
+        self.data_row += 1
+        r = self.data_row
+        self.data_cells[f"A{r}"] = f'=_t("{label}")'
+        self.data_cells[f"B{r}"] = formula
+        self.data_cells[f"C{r}"] = shown or f"=FORMAT.LARGE.NUMBER(B{r})"
+        return f"Data!C{r}", f"B{r}"
+
+    # -- the visible sheet ---------------------------------------------
+    def card(self, title, key_cell, note=None, note_cell=None):
+        i = self.cards
+        self.cards += 1
+        fid = stable_id(self.key, "card", title)
+        data = {
+            "type": "scorecard",
+            "title": {"text": title, "color": "#434343", "bold": True},
+            "background": CARD_COLORS[i % len(CARD_COLORS)],
+            "keyValue": key_cell,
+            "baselineMode": "text",
+            "baselineColorDown": "#DC6965",
+            "baselineColorUp": "#00A04A",
+            "humanize": False,
+            "chartId": fid,
+        }
+        if note_cell:
+            data["baseline"] = note_cell
+        if note:
+            data["baselineDescr"] = {"text": note}
+        self.figures.append(
+            {
+                "id": fid,
+                "tag": "chart",
+                "width": CARD_WIDTH,
+                "height": CARD_HEIGHT,
+                "col": 0,
+                "row": 0,
+                "offset": {"x": i * (CARD_WIDTH + CARD_GAP), "y": 11},
+                "data": data,
+            }
+        )
+        self.rows.setdefault("0", {"size": 130})
+
+    def title(self, cell, text, view=None):
+        """A section title; with `view`, a link to the list or chart behind it."""
+        if view:
+            model, view_type, domain, context, action_name = view
+            views = [[False, view_type], [False, "form"], [False, "search"]]
+            if view_type != "list":
+                views = [[False, view_type], [False, "list"], [False, "search"]]
+            link = {
+                "viewType": view_type,
+                "action": {
+                    "domain": domain,
+                    "context": context,
+                    "modelName": model,
+                    "views": views,
+                },
+                "threshold": 0,
+                "name": action_name,
+            }
+            self.cells[cell] = (
+                f"[{text}](odoo://view/{json.dumps(link, separators=(',', ':'))})"
+            )
+        else:
+            self.cells[cell] = text
+        self.styles[cell] = 1
+        row = int("".join(ch for ch in cell if ch.isdigit())) - 1
+        self.rows[str(row)] = {"size": 40}
+
+    def chart(
+        self,
+        title,
+        kind,
+        model,
+        measure,
+        groupby,
+        domain,
+        col,
+        row,
+        width=FULL_WIDTH,
+        height=330,
+        period=None,
+        period_type="date",
+        menu=None,
+    ):
+        """An Odoo graph (kind: line, bar or pie) placed at (col, row)."""
+        fid = stable_id(self.key, "chart", title)
+        data = {
+            "type": f"odoo_{kind}",
+            "title": {"text": title, "bold": True, "color": "#434343"},
+            "background": "#FFFFFF",
+            "legendPosition": "none" if kind != "pie" else "right",
+            "metaData": {
+                "groupBy": [groupby],
+                "measure": measure,
+                "order": None,
+                "resModel": model,
+                "mode": kind,
+            },
+            "searchParams": {
+                "comparison": None,
+                "context": {},
+                "domain": domain,
+                "groupBy": [groupby],
+                "orderBy": [],
+            },
+            "dataSets": [{}],
+            "stacked": False,
+            "verticalAxisPosition": "left",
+            "chartId": fid,
+            "fieldMatching": self._matching(period, period_type),
+        }
+        if kind == "line":
+            data["fillArea"] = True
+            data["cumulatedStart"] = False
+            data["metaData"]["cumulatedStart"] = False
+        self.figures.append(
+            {
+                "id": fid,
+                "tag": "chart",
+                "width": width,
+                "height": height,
+                "col": col,
+                "row": row,
+                "offset": {"x": 0, "y": 8},
+                "data": data,
+            }
+        )
+        if menu:
+            self.menus[fid] = menu
+
+    def pivot_table(self, cell, pid, rows=10):
+        self.cells[cell] = f"=PIVOT({pid}, {rows}, FALSE, FALSE)"
+
+    def list_table(self, top_left, lid, columns, labels, rows=10):
+        """ODOO.LIST cells: a header row, then `rows` records."""
+        col0 = ord(top_left[0]) - ord("A")
+        row0 = int(top_left[1:])
+        for i, field in enumerate(columns):
+            col = col_name(col0 + i)
+            label = labels.get(field)
+            header = f'=ODOO.LIST.HEADER({lid}, "{field}"'
+            header += f', _t("{label}"))' if label else ")"
+            self.cells[f"{col}{row0}"] = header
+            for n in range(1, rows + 1):
+                self.cells[f"{col}{row0 + n}"] = f'=ODOO.LIST({lid},{n},"{field}")'
+        last = col_name(col0 + len(columns) - 1)
+        self.tables.append(_table(f"{top_left}:{last}{row0 + rows}"))
+        self.borders[f"{top_left}:{last}{row0}"] = 1
+
+    # -- output --------------------------------------------------------
+    def json(self):
+        dashboard = {
+            "id": "sheet1",
+            "name": "Dashboard",
+            "colNumber": 8,
+            "rowNumber": 120,
+            "rows": self.rows,
+            "cols": {str(i): {"size": s} for i, s in enumerate(COLUMNS)},
+            "merges": [],
+            "cells": self.cells,
+            "styles": self.styles,
+            "formats": {},
+            "borders": self.borders,
+            "conditionalFormats": [],
+            "dataValidationRules": [],
+            "figures": self.figures,
+            "tables": self.tables,
+            "areGridLinesVisible": False,
+            "isVisible": True,
+            "headerGroups": {"ROW": [], "COL": []},
+            "comments": {},
+        }
+        data = dict(
+            dashboard,
+            id="sheet2",
+            name="Data",
+            colNumber=3,
+            rowNumber=max(30, self.data_row + 5),
+            rows={},
+            cols={"0": {"size": 220}, "1": {"size": 140}, "2": {"size": 140}},
+            cells=self.data_cells,
+            styles=self.data_styles,
+            borders={},
+            figures=[],
+            tables=[],
+            areGridLinesVisible=True,
+        )
+        book = {
+            "version": VERSION,
+            "sheets": [dashboard, data],
+            "styles": STYLES,
+            "formats": {},
+            "borders": BORDERS,
+            "revisionId": "START_REVISION",
+            "uniqueFigureIds": True,
+            "settings": {"locale": LOCALE},
+            "pivots": self.pivots,
+            "pivotNextId": len(self.pivots) + 1,
+            "lists": self.lists,
+            "listNextId": len(self.lists) + 1,
+            "globalFilters": self.filters,
+            "customTableStyles": {},
+            "chartOdooMenusReferences": self.menus,
+        }
+        return json.dumps(book, indent=1, sort_keys=True) + "\n"

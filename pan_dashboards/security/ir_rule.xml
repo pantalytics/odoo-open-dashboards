@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="pan_dashboards_receivable_company_rule" model="ir.rule">
+        <field name="name">Open receivables: allowed companies</field>
+        <field name="model_id" ref="model_pan_dashboards_receivable"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="pan_dashboards_dso_company_rule" model="ir.rule">
+        <field name="name">DSO: allowed companies</field>
+        <field name="model_id" ref="model_pan_dashboards_dso"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>
