@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The dashboards themselves are made in Python, one per installed app
+         (models/spreadsheet_dashboard.py), so they stay editable. -->
+    <record id="dashboard_group_management" model="spreadsheet.dashboard.group">
+        <field name="name">Management</field>
+        <field name="sequence">5</field>
+    </record>
+</odoo>

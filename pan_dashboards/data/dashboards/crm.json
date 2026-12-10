@@ -1,0 +1,716 @@
+{
+ "borders": {
+  "1": {
+   "bottom": {
+    "color": "#CCCCCC",
+    "style": "thin"
+   }
+  }
+ },
+ "chartOdooMenusReferences": {
+  "d3f7ea2b-e0fc-52db-ae34-1848751832ce": "crm.menu_crm_opportunities"
+ },
+ "customTableStyles": {},
+ "formats": {},
+ "globalFilters": [
+  {
+   "defaultValue": "year_to_date",
+   "id": "a684925c-07c2-56a3-8825-cd1e34529cae",
+   "label": "Period",
+   "type": "date"
+  }
+ ],
+ "listNextId": 2,
+ "lists": {
+  "1": {
+   "columns": [
+    "name",
+    "partner_id",
+    "stage_id",
+    "user_id",
+    "expected_revenue"
+   ],
+   "context": {},
+   "domain": [
+    [
+     "type",
+     "=",
+     "opportunity"
+    ],
+    [
+     "won_status",
+     "=",
+     "pending"
+    ]
+   ],
+   "fieldMatching": {},
+   "id": "1",
+   "model": "crm.lead",
+   "name": "Biggest open opportunities",
+   "orderBy": [
+    {
+     "asc": false,
+     "name": "expected_revenue"
+    }
+   ]
+  }
+ },
+ "pivotNextId": 5,
+ "pivots": {
+  "1": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "type",
+     "=",
+     "opportunity"
+    ],
+    [
+     "won_status",
+     "=",
+     "pending"
+    ]
+   ],
+   "fieldMatching": {},
+   "formulaId": "1",
+   "id": "1",
+   "measures": [
+    {
+     "fieldName": "expected_revenue",
+     "id": "expected_revenue",
+     "userDefinedName": "Expected"
+    },
+    {
+     "fieldName": "prorated_revenue",
+     "id": "prorated_revenue",
+     "userDefinedName": "Weighted"
+    },
+    {
+     "fieldName": "__count",
+     "id": "__count",
+     "userDefinedName": "Opportunities"
+    }
+   ],
+   "model": "crm.lead",
+   "name": "Open pipeline",
+   "rows": [],
+   "type": "ODOO"
+  },
+  "2": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "type",
+     "=",
+     "opportunity"
+    ],
+    [
+     "won_status",
+     "=",
+     "won"
+    ]
+   ],
+   "fieldMatching": {
+    "a684925c-07c2-56a3-8825-cd1e34529cae": {
+     "chain": "date_closed",
+     "offset": 0,
+     "type": "datetime"
+    }
+   },
+   "formulaId": "2",
+   "id": "2",
+   "measures": [
+    {
+     "fieldName": "expected_revenue",
+     "id": "expected_revenue",
+     "userDefinedName": "Won"
+    },
+    {
+     "fieldName": "__count",
+     "id": "__count",
+     "userDefinedName": "Won deals"
+    }
+   ],
+   "model": "crm.lead",
+   "name": "Won",
+   "rows": [],
+   "type": "ODOO"
+  },
+  "3": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "type",
+     "=",
+     "opportunity"
+    ],
+    [
+     "won_status",
+     "=",
+     "pending"
+    ]
+   ],
+   "fieldMatching": {},
+   "formulaId": "3",
+   "id": "3",
+   "measures": [
+    {
+     "fieldName": "expected_revenue",
+     "id": "expected_revenue",
+     "userDefinedName": "Expected"
+    },
+    {
+     "fieldName": "prorated_revenue",
+     "id": "prorated_revenue",
+     "userDefinedName": "Weighted"
+    },
+    {
+     "fieldName": "__count",
+     "id": "__count",
+     "userDefinedName": "Count"
+    }
+   ],
+   "model": "crm.lead",
+   "name": "Pipeline by stage",
+   "rows": [
+    {
+     "fieldName": "stage_id"
+    }
+   ],
+   "type": "ODOO"
+  },
+  "4": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "type",
+     "=",
+     "opportunity"
+    ],
+    [
+     "won_status",
+     "=",
+     "pending"
+    ]
+   ],
+   "fieldMatching": {},
+   "formulaId": "4",
+   "id": "4",
+   "measures": [
+    {
+     "fieldName": "expected_revenue",
+     "id": "expected_revenue",
+     "userDefinedName": "Expected"
+    },
+    {
+     "fieldName": "prorated_revenue",
+     "id": "prorated_revenue",
+     "userDefinedName": "Weighted"
+    }
+   ],
+   "model": "crm.lead",
+   "name": "Pipeline by salesperson",
+   "rows": [
+    {
+     "fieldName": "user_id"
+    }
+   ],
+   "sortedColumn": {
+    "domain": [],
+    "measure": "expected_revenue",
+    "order": "desc"
+   },
+   "type": "ODOO"
+  }
+ },
+ "revisionId": "START_REVISION",
+ "settings": {
+  "locale": {
+   "code": "en_US",
+   "dateFormat": "mm/dd/yyyy",
+   "decimalSeparator": ".",
+   "formulaArgSeparator": ",",
+   "name": "English (US)",
+   "thousandsSeparator": ",",
+   "timeFormat": "hh:mm:ss",
+   "weekStart": 1
+  }
+ },
+ "sheets": [
+  {
+   "areGridLinesVisible": false,
+   "borders": {
+    "A37:E37": 1
+   },
+   "cells": {
+    "A2": "[Pipeline by stage](odoo://view/{\"viewType\":\"pivot\",\"action\":{\"domain\":[[\"type\",\"=\",\"opportunity\"],[\"won_status\",\"=\",\"pending\"]],\"context\":{\"group_by\":[\"stage_id\"]},\"modelName\":\"crm.lead\",\"views\":[[false,\"pivot\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Pipeline\"})",
+    "A20": "[Won by month](odoo://view/{\"viewType\":\"graph\",\"action\":{\"domain\":[[\"type\",\"=\",\"opportunity\"],[\"won_status\",\"=\",\"won\"]],\"context\":{\"group_by\":[\"date_closed:month\"]},\"modelName\":\"crm.lead\",\"views\":[[false,\"graph\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Won opportunities\"})",
+    "A36": "[Biggest open opportunities](odoo://view/{\"viewType\":\"list\",\"action\":{\"domain\":[[\"type\",\"=\",\"opportunity\"],[\"won_status\",\"=\",\"pending\"]],\"context\":{},\"modelName\":\"crm.lead\",\"views\":[[false,\"list\"],[false,\"form\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Opportunities\"})",
+    "A37": "=ODOO.LIST.HEADER(1, \"name\", _t(\"Opportunity\"))",
+    "A38": "=ODOO.LIST(1,1,\"name\")",
+    "A39": "=ODOO.LIST(1,2,\"name\")",
+    "A40": "=ODOO.LIST(1,3,\"name\")",
+    "A41": "=ODOO.LIST(1,4,\"name\")",
+    "A42": "=ODOO.LIST(1,5,\"name\")",
+    "A43": "=ODOO.LIST(1,6,\"name\")",
+    "A44": "=ODOO.LIST(1,7,\"name\")",
+    "A45": "=ODOO.LIST(1,8,\"name\")",
+    "A46": "=ODOO.LIST(1,9,\"name\")",
+    "A47": "=ODOO.LIST(1,10,\"name\")",
+    "B37": "=ODOO.LIST.HEADER(1, \"partner_id\")",
+    "B38": "=ODOO.LIST(1,1,\"partner_id\")",
+    "B39": "=ODOO.LIST(1,2,\"partner_id\")",
+    "B40": "=ODOO.LIST(1,3,\"partner_id\")",
+    "B41": "=ODOO.LIST(1,4,\"partner_id\")",
+    "B42": "=ODOO.LIST(1,5,\"partner_id\")",
+    "B43": "=ODOO.LIST(1,6,\"partner_id\")",
+    "B44": "=ODOO.LIST(1,7,\"partner_id\")",
+    "B45": "=ODOO.LIST(1,8,\"partner_id\")",
+    "B46": "=ODOO.LIST(1,9,\"partner_id\")",
+    "B47": "=ODOO.LIST(1,10,\"partner_id\")",
+    "C37": "=ODOO.LIST.HEADER(1, \"stage_id\")",
+    "C38": "=ODOO.LIST(1,1,\"stage_id\")",
+    "C39": "=ODOO.LIST(1,2,\"stage_id\")",
+    "C40": "=ODOO.LIST(1,3,\"stage_id\")",
+    "C41": "=ODOO.LIST(1,4,\"stage_id\")",
+    "C42": "=ODOO.LIST(1,5,\"stage_id\")",
+    "C43": "=ODOO.LIST(1,6,\"stage_id\")",
+    "C44": "=ODOO.LIST(1,7,\"stage_id\")",
+    "C45": "=ODOO.LIST(1,8,\"stage_id\")",
+    "C46": "=ODOO.LIST(1,9,\"stage_id\")",
+    "C47": "=ODOO.LIST(1,10,\"stage_id\")",
+    "D37": "=ODOO.LIST.HEADER(1, \"user_id\")",
+    "D38": "=ODOO.LIST(1,1,\"user_id\")",
+    "D39": "=ODOO.LIST(1,2,\"user_id\")",
+    "D40": "=ODOO.LIST(1,3,\"user_id\")",
+    "D41": "=ODOO.LIST(1,4,\"user_id\")",
+    "D42": "=ODOO.LIST(1,5,\"user_id\")",
+    "D43": "=ODOO.LIST(1,6,\"user_id\")",
+    "D44": "=ODOO.LIST(1,7,\"user_id\")",
+    "D45": "=ODOO.LIST(1,8,\"user_id\")",
+    "D46": "=ODOO.LIST(1,9,\"user_id\")",
+    "D47": "=ODOO.LIST(1,10,\"user_id\")",
+    "E12": "Salespeople",
+    "E13": "=PIVOT(4, 6, FALSE, FALSE)",
+    "E2": "Stages",
+    "E3": "=PIVOT(3, 10, FALSE, FALSE)",
+    "E37": "=ODOO.LIST.HEADER(1, \"expected_revenue\", _t(\"Expected\"))",
+    "E38": "=ODOO.LIST(1,1,\"expected_revenue\")",
+    "E39": "=ODOO.LIST(1,2,\"expected_revenue\")",
+    "E40": "=ODOO.LIST(1,3,\"expected_revenue\")",
+    "E41": "=ODOO.LIST(1,4,\"expected_revenue\")",
+    "E42": "=ODOO.LIST(1,5,\"expected_revenue\")",
+    "E43": "=ODOO.LIST(1,6,\"expected_revenue\")",
+    "E44": "=ODOO.LIST(1,7,\"expected_revenue\")",
+    "E45": "=ODOO.LIST(1,8,\"expected_revenue\")",
+    "E46": "=ODOO.LIST(1,9,\"expected_revenue\")",
+    "E47": "=ODOO.LIST(1,10,\"expected_revenue\")"
+   },
+   "colNumber": 8,
+   "cols": {
+    "0": {
+     "size": 260
+    },
+    "1": {
+     "size": 130
+    },
+    "2": {
+     "size": 130
+    },
+    "3": {
+     "size": 110
+    },
+    "4": {
+     "size": 260
+    },
+    "5": {
+     "size": 130
+    },
+    "6": {
+     "size": 130
+    },
+    "7": {
+     "size": 110
+    }
+   },
+   "comments": {},
+   "conditionalFormats": [],
+   "dataValidationRules": [],
+   "figures": [
+    {
+     "col": 0,
+     "data": {
+      "background": "#EFF6FF",
+      "baselineColorDown": "#DC6965",
+      "baselineColorUp": "#00A04A",
+      "baselineDescr": {
+       "text": "expected revenue"
+      },
+      "baselineMode": "text",
+      "chartId": "ee19f0ac-2bbe-5a9c-9d38-9df457261cba",
+      "humanize": false,
+      "keyValue": "Data!C2",
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Pipeline"
+      },
+      "type": "scorecard"
+     },
+     "height": 105,
+     "id": "ee19f0ac-2bbe-5a9c-9d38-9df457261cba",
+     "offset": {
+      "x": 0,
+      "y": 11
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 220
+    },
+    {
+     "col": 0,
+     "data": {
+      "background": "#FFF7ED",
+      "baselineColorDown": "#DC6965",
+      "baselineColorUp": "#00A04A",
+      "baselineDescr": {
+       "text": "by probability"
+      },
+      "baselineMode": "text",
+      "chartId": "13d7e4ea-be29-5bb5-b9cd-cba2d604edb4",
+      "humanize": false,
+      "keyValue": "Data!C3",
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Weighted pipeline"
+      },
+      "type": "scorecard"
+     },
+     "height": 105,
+     "id": "13d7e4ea-be29-5bb5-b9cd-cba2d604edb4",
+     "offset": {
+      "x": 230,
+      "y": 11
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 220
+    },
+    {
+     "col": 0,
+     "data": {
+      "background": "#F0FDF4",
+      "baselineColorDown": "#DC6965",
+      "baselineColorUp": "#00A04A",
+      "baselineDescr": {
+       "text": "in the pipeline"
+      },
+      "baselineMode": "text",
+      "chartId": "638fc057-2b02-5338-974d-583f24cb8302",
+      "humanize": false,
+      "keyValue": "Data!C4",
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Open opportunities"
+      },
+      "type": "scorecard"
+     },
+     "height": 105,
+     "id": "638fc057-2b02-5338-974d-583f24cb8302",
+     "offset": {
+      "x": 460,
+      "y": 11
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 220
+    },
+    {
+     "col": 0,
+     "data": {
+      "background": "#FEF2F2",
+      "baseline": "Data!C6",
+      "baselineColorDown": "#DC6965",
+      "baselineColorUp": "#00A04A",
+      "baselineDescr": {
+       "text": "deals won"
+      },
+      "baselineMode": "text",
+      "chartId": "c1db4096-e22e-5c2b-99da-761d11b1f931",
+      "humanize": false,
+      "keyValue": "Data!C5",
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Won"
+      },
+      "type": "scorecard"
+     },
+     "height": 105,
+     "id": "c1db4096-e22e-5c2b-99da-761d11b1f931",
+     "offset": {
+      "x": 690,
+      "y": 11
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 220
+    },
+    {
+     "col": 0,
+     "data": {
+      "background": "#FFFFFF",
+      "chartId": "d3f7ea2b-e0fc-52db-ae34-1848751832ce",
+      "dataSets": [
+       {}
+      ],
+      "fieldMatching": {},
+      "legendPosition": "none",
+      "metaData": {
+       "groupBy": [
+        "stage_id"
+       ],
+       "measure": "expected_revenue",
+       "mode": "bar",
+       "order": null,
+       "resModel": "crm.lead"
+      },
+      "searchParams": {
+       "comparison": null,
+       "context": {},
+       "domain": [
+        [
+         "type",
+         "=",
+         "opportunity"
+        ],
+        [
+         "won_status",
+         "=",
+         "pending"
+        ]
+       ],
+       "groupBy": [
+        "stage_id"
+       ],
+       "orderBy": []
+      },
+      "stacked": false,
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Expected revenue by stage"
+      },
+      "type": "odoo_bar",
+      "verticalAxisPosition": "left"
+     },
+     "height": 330,
+     "id": "d3f7ea2b-e0fc-52db-ae34-1848751832ce",
+     "offset": {
+      "x": 0,
+      "y": 8
+     },
+     "row": 2,
+     "tag": "chart",
+     "width": 520
+    },
+    {
+     "col": 0,
+     "data": {
+      "background": "#FFFFFF",
+      "chartId": "82647ed0-d443-50f6-9352-cce381f3b1f4",
+      "cumulatedStart": false,
+      "dataSets": [
+       {}
+      ],
+      "fieldMatching": {
+       "a684925c-07c2-56a3-8825-cd1e34529cae": {
+        "chain": "date_closed",
+        "offset": 0,
+        "type": "datetime"
+       }
+      },
+      "fillArea": true,
+      "legendPosition": "none",
+      "metaData": {
+       "cumulatedStart": false,
+       "groupBy": [
+        "date_closed:month"
+       ],
+       "measure": "expected_revenue",
+       "mode": "line",
+       "order": null,
+       "resModel": "crm.lead"
+      },
+      "searchParams": {
+       "comparison": null,
+       "context": {},
+       "domain": [
+        [
+         "type",
+         "=",
+         "opportunity"
+        ],
+        [
+         "won_status",
+         "=",
+         "won"
+        ]
+       ],
+       "groupBy": [
+        "date_closed:month"
+       ],
+       "orderBy": []
+      },
+      "stacked": false,
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Won revenue by month"
+      },
+      "type": "odoo_line",
+      "verticalAxisPosition": "left"
+     },
+     "height": 330,
+     "id": "82647ed0-d443-50f6-9352-cce381f3b1f4",
+     "offset": {
+      "x": 0,
+      "y": 8
+     },
+     "row": 20,
+     "tag": "chart",
+     "width": 1150
+    }
+   ],
+   "formats": {},
+   "headerGroups": {
+    "COL": [],
+    "ROW": []
+   },
+   "id": "sheet1",
+   "isVisible": true,
+   "merges": [],
+   "name": "Dashboard",
+   "rowNumber": 120,
+   "rows": {
+    "0": {
+     "size": 130
+    },
+    "1": {
+     "size": 40
+    },
+    "11": {
+     "size": 40
+    },
+    "19": {
+     "size": 40
+    },
+    "35": {
+     "size": 40
+    }
+   },
+   "styles": {
+    "A2": 1,
+    "A20": 1,
+    "A36": 1,
+    "E12": 1,
+    "E2": 1
+   },
+   "tables": [
+    {
+     "config": {
+      "automaticAutofill": true,
+      "bandedColumns": false,
+      "bandedRows": true,
+      "firstColumn": false,
+      "hasFilters": false,
+      "lastColumn": false,
+      "numberOfHeaders": 1,
+      "styleId": "None",
+      "totalRow": false
+     },
+     "range": "A37:E47",
+     "type": "static"
+    }
+   ]
+  },
+  {
+   "areGridLinesVisible": true,
+   "borders": {},
+   "cells": {
+    "A1": "=_t(\"KPI\")",
+    "A2": "=_t(\"Pipeline\")",
+    "A3": "=_t(\"Weighted pipeline\")",
+    "A4": "=_t(\"Open opportunities\")",
+    "A5": "=_t(\"Won\")",
+    "A6": "=_t(\"Won deals\")",
+    "B1": "=_t(\"Value\")",
+    "B2": "=PIVOT.VALUE(1,\"expected_revenue\")",
+    "B3": "=PIVOT.VALUE(1,\"prorated_revenue\")",
+    "B4": "=PIVOT.VALUE(1,\"__count\")",
+    "B5": "=PIVOT.VALUE(2,\"expected_revenue\")",
+    "B6": "=PIVOT.VALUE(2,\"__count\")",
+    "C1": "=_t(\"Shown\")",
+    "C2": "=FORMAT.LARGE.NUMBER(B2)",
+    "C3": "=FORMAT.LARGE.NUMBER(B3)",
+    "C4": "=FORMAT.LARGE.NUMBER(B4)",
+    "C5": "=FORMAT.LARGE.NUMBER(B5)",
+    "C6": "=FORMAT.LARGE.NUMBER(B6)"
+   },
+   "colNumber": 3,
+   "cols": {
+    "0": {
+     "size": 220
+    },
+    "1": {
+     "size": 140
+    },
+    "2": {
+     "size": 140
+    }
+   },
+   "comments": {},
+   "conditionalFormats": [],
+   "dataValidationRules": [],
+   "figures": [],
+   "formats": {},
+   "headerGroups": {
+    "COL": [],
+    "ROW": []
+   },
+   "id": "sheet2",
+   "isVisible": true,
+   "merges": [],
+   "name": "Data",
+   "rowNumber": 30,
+   "rows": {},
+   "styles": {
+    "A1:C1": 2
+   },
+   "tables": []
+  }
+ ],
+ "styles": {
+  "1": {
+   "bold": true,
+   "fontSize": 16,
+   "textColor": "#01666b"
+  },
+  "2": {
+   "bold": true,
+   "fontSize": 11,
+   "textColor": "#434343"
+  },
+  "3": {
+   "fillColor": "#f2f2f2"
+  }
+ },
+ "uniqueFigureIds": true,
+ "version": "18.5.10"
+}

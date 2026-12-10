@@ -1,0 +1,401 @@
+#!/usr/bin/env python3
+"""Write the management dashboards to pan_dashboards/data/dashboards/.
+
+The JSON files are generated: change this file, run it, commit both.
+`pan_dashboards/tests/test_dashboard_files.py` checks every model, field and
+measure the files name against a real registry, and that the committed files
+are what this script writes.
+
+    python3 tools/build_dashboards.py          # write the files
+    python3 tools/build_dashboards.py --check  # fail if a file is stale
+"""
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from helpdesk_dashboard import helpdesk  # noqa: E402
+from sheet import HALF_WIDTH, Dashboard  # noqa: E402
+
+OUT = Path(__file__).resolve().parent.parent / "pan_dashboards" / "data" / "dashboards"
+
+CONFIRMED_SALES = [["state", "=", "sale"]]
+OPEN_QUOTATIONS = [["state", "in", ["draft", "sent"]]]
+CUSTOMER_INVOICES = [
+    ["state", "=", "posted"],
+    ["move_type", "in", ["out_invoice", "out_refund"]],
+]
+OVERDUE = [["age_bucket", "!=", "not_due"], ["amount_residual", ">", 0]]
+# The bank, and the payments registered but not yet on a bank statement
+# (Outstanding Receipts and Payments): without them the cash card drops on
+# the day a customer pays.
+CASH = [
+    ["parent_state", "=", "posted"],
+    "|",
+    ["account_id.account_type", "=", "asset_cash"],
+    ["account_id.pan_in_transit", "=", True],
+]
+OPEN_OPPORTUNITIES = [["type", "=", "opportunity"], ["won_status", "=", "pending"]]
+WON = [["type", "=", "opportunity"], ["won_status", "=", "won"]]
+
+
+def sales():
+    d = Dashboard("sales")
+    orders = d.pivot(
+        "Confirmed sales",
+        "sale.report",
+        CONFIRMED_SALES,
+        [("price_subtotal", "Revenue"), ("order_reference", "Orders")],
+        period="date",
+        period_type="datetime",
+    )
+    quotes = d.pivot(
+        "Open quotations",
+        "sale.order",
+        OPEN_QUOTATIONS,
+        [("amount_untaxed", "Amount"), ("__count", "Quotations")],
+    )
+    revenue, rev = d.kpi("Revenue", f'=PIVOT.VALUE({orders},"price_subtotal")')
+    count, cnt = d.kpi("Orders", f'=PIVOT.VALUE({orders},"order_reference")')
+    average, _ = d.kpi("Average order", f"=IFERROR({rev}/{cnt}, 0)")
+    open_amount, _ = d.kpi(
+        "Open quotations", f'=PIVOT.VALUE({quotes},"amount_untaxed")'
+    )
+    open_count, _ = d.kpi(
+        "Open quotations (count)", f'=PIVOT.VALUE({quotes},"__count")'
+    )
+    d.card("Revenue", revenue, "confirmed, untaxed")
+    d.card("Orders", count, "confirmed")
+    d.card("Average order", average, "untaxed")
+    d.card("Open quotations", open_amount, "quotations", open_count)
+
+    d.title(
+        "A2",
+        "Revenue by month",
+        (
+            "sale.report",
+            "graph",
+            CONFIRMED_SALES,
+            {"group_by": ["date:month"]},
+            "Sales Analysis",
+        ),
+    )
+    d.chart(
+        "Revenue by month",
+        "line",
+        "sale.report",
+        "price_subtotal",
+        "date:month",
+        CONFIRMED_SALES,
+        col=0,
+        row=2,
+        period="date",
+        period_type="datetime",
+        menu="sale.menu_reporting_sales",
+    )
+    top = d.pivot(
+        "Top customers",
+        "sale.report",
+        CONFIRMED_SALES + [["partner_id", "!=", False]],
+        [("price_subtotal", "Revenue"), ("order_reference", "Orders")],
+        rows=["partner_id"],
+        sort="price_subtotal",
+        period="date",
+        period_type="datetime",
+    )
+    products = d.pivot(
+        "Top products",
+        "sale.report",
+        CONFIRMED_SALES + [["product_id", "!=", False]],
+        [("price_subtotal", "Revenue"), ("product_uom_qty", "Quantity")],
+        rows=["product_id"],
+        sort="price_subtotal",
+        period="date",
+        period_type="datetime",
+    )
+    d.title("A18", "Top customers")
+    d.pivot_table("A19", top)
+    d.title("E18", "Top products")
+    d.pivot_table("E19", products)
+    quotations = d.list(
+        "Open quotations",
+        "sale.order",
+        OPEN_QUOTATIONS,
+        ["name", "partner_id", "user_id", "validity_date", "amount_untaxed"],
+        [("amount_untaxed", False)],
+    )
+    d.title(
+        "A32",
+        "Open quotations",
+        ("sale.order", "list", OPEN_QUOTATIONS, {}, "Quotations"),
+    )
+    d.list_table(
+        "A33",
+        quotations,
+        ["name", "partner_id", "user_id", "validity_date", "amount_untaxed"],
+        {"amount_untaxed": "Untaxed"},
+    )
+    return d
+
+
+def receivables():
+    d = Dashboard("receivables")
+    cash = d.pivot("Cash and bank", "account.move.line", CASH, [("balance", "Balance")])
+    dso = d.pivot(
+        "Days sales outstanding",
+        "pan.dashboards.dso",
+        [],
+        [
+            ("open_receivable", "Receivable"),
+            ("invoiced_last_90_days", "Invoiced, 90 days"),
+        ],
+    )
+    open_ = d.pivot(
+        "Open receivables",
+        "pan.dashboards.receivable",
+        [],
+        [("amount_residual", "Open"), ("amount_overdue", "Overdue")],
+    )
+    cash_cell, _ = d.kpi("Cash and bank", f'=PIVOT.VALUE({cash},"balance")')
+    open_cell, _ = d.kpi("Open receivables", f'=PIVOT.VALUE({open_},"amount_residual")')
+    overdue_cell, _ = d.kpi("Overdue", f'=PIVOT.VALUE({open_},"amount_overdue")')
+    days = (
+        f'=ROUND(IFERROR(PIVOT.VALUE({dso},"open_receivable")'
+        f'/PIVOT.VALUE({dso},"invoiced_last_90_days")*90, 0))'
+    )
+    dso_cell, dso_raw = d.kpi("DSO (days)", days)
+    d.data_cells[dso_cell.split("!")[1]] = f'=CONCATENATE({dso_raw}, _t(" days"))'
+    d.card("Cash and bank", cash_cell, "incl. payments not yet on a statement")
+    d.card("Open receivables", open_cell, "unpaid customer invoices")
+    d.card("Overdue", overdue_cell, "past the due date")
+    d.card("DSO", dso_cell, "last 90 days of invoicing")
+
+    d.title(
+        "A2",
+        "Receivables by age",
+        (
+            "pan.dashboards.receivable",
+            "pivot",
+            [],
+            {"group_by": ["age_bucket"]},
+            "Receivables by age",
+        ),
+    )
+    d.chart(
+        "Open receivables by age",
+        "bar",
+        "pan.dashboards.receivable",
+        "amount_residual",
+        "age_bucket",
+        [],
+        col=0,
+        row=2,
+        width=HALF_WIDTH,
+    )
+    debtors = d.pivot(
+        "Top debtors",
+        "pan.dashboards.receivable",
+        [],
+        [("amount_residual", "Open"), ("amount_overdue", "Overdue")],
+        rows=["partner_id"],
+        sort="amount_residual",
+    )
+    d.title("E2", "Top debtors")
+    d.pivot_table("E3", debtors)
+    d.title(
+        "A18",
+        "Invoiced by month",
+        (
+            "account.invoice.report",
+            "graph",
+            CUSTOMER_INVOICES,
+            {"group_by": ["invoice_date:month"]},
+            "Invoice Analysis",
+        ),
+    )
+    d.chart(
+        "Invoiced by month",
+        "line",
+        "account.invoice.report",
+        "price_subtotal",
+        "invoice_date:month",
+        CUSTOMER_INVOICES,
+        col=0,
+        row=18,
+        period="invoice_date",
+        menu="account.menu_action_account_invoice_report_all",
+    )
+    overdue = d.list(
+        "Overdue invoices",
+        "pan.dashboards.receivable",
+        OVERDUE,
+        ["move_id", "partner_id", "date_due", "days_overdue", "amount_residual"],
+        [("days_overdue", False)],
+    )
+    d.title(
+        "A34",
+        "Overdue invoices",
+        ("pan.dashboards.receivable", "list", OVERDUE, {}, "Overdue invoices"),
+    )
+    d.list_table(
+        "A35",
+        overdue,
+        ["move_id", "partner_id", "date_due", "days_overdue", "amount_residual"],
+        {"move_id": "Invoice", "days_overdue": "Days late", "amount_residual": "Open"},
+    )
+    return d
+
+
+def crm():
+    d = Dashboard("crm")
+    pipe = d.pivot(
+        "Open pipeline",
+        "crm.lead",
+        OPEN_OPPORTUNITIES,
+        [
+            ("expected_revenue", "Expected"),
+            ("prorated_revenue", "Weighted"),
+            ("__count", "Opportunities"),
+        ],
+    )
+    won = d.pivot(
+        "Won",
+        "crm.lead",
+        WON,
+        [("expected_revenue", "Won"), ("__count", "Won deals")],
+        period="date_closed",
+        period_type="datetime",
+    )
+    expected, _ = d.kpi("Pipeline", f'=PIVOT.VALUE({pipe},"expected_revenue")')
+    weighted, _ = d.kpi("Weighted pipeline", f'=PIVOT.VALUE({pipe},"prorated_revenue")')
+    count, _ = d.kpi("Open opportunities", f'=PIVOT.VALUE({pipe},"__count")')
+    won_cell, _ = d.kpi("Won", f'=PIVOT.VALUE({won},"expected_revenue")')
+    won_count, _ = d.kpi("Won deals", f'=PIVOT.VALUE({won},"__count")')
+    d.card("Pipeline", expected, "expected revenue")
+    d.card("Weighted pipeline", weighted, "by probability")
+    d.card("Open opportunities", count, "in the pipeline")
+    d.card("Won", won_cell, "deals won", won_count)
+
+    d.title(
+        "A2",
+        "Pipeline by stage",
+        (
+            "crm.lead",
+            "pivot",
+            OPEN_OPPORTUNITIES,
+            {"group_by": ["stage_id"]},
+            "Pipeline",
+        ),
+    )
+    d.chart(
+        "Expected revenue by stage",
+        "bar",
+        "crm.lead",
+        "expected_revenue",
+        "stage_id",
+        OPEN_OPPORTUNITIES,
+        col=0,
+        row=2,
+        width=HALF_WIDTH,
+        menu="crm.menu_crm_opportunities",
+    )
+    stages = d.pivot(
+        "Pipeline by stage",
+        "crm.lead",
+        OPEN_OPPORTUNITIES,
+        [
+            ("expected_revenue", "Expected"),
+            ("prorated_revenue", "Weighted"),
+            ("__count", "Count"),
+        ],
+        rows=["stage_id"],
+    )
+    d.title("E2", "Stages")
+    d.pivot_table("E3", stages)
+    sellers = d.pivot(
+        "Pipeline by salesperson",
+        "crm.lead",
+        OPEN_OPPORTUNITIES,
+        [("expected_revenue", "Expected"), ("prorated_revenue", "Weighted")],
+        rows=["user_id"],
+        sort="expected_revenue",
+    )
+    d.title("E12", "Salespeople")
+    d.pivot_table("E13", sellers, rows=6)
+    d.title(
+        "A20",
+        "Won by month",
+        (
+            "crm.lead",
+            "graph",
+            WON,
+            {"group_by": ["date_closed:month"]},
+            "Won opportunities",
+        ),
+    )
+    d.chart(
+        "Won revenue by month",
+        "line",
+        "crm.lead",
+        "expected_revenue",
+        "date_closed:month",
+        WON,
+        col=0,
+        row=20,
+        period="date_closed",
+        period_type="datetime",
+    )
+    biggest = d.list(
+        "Biggest open opportunities",
+        "crm.lead",
+        OPEN_OPPORTUNITIES,
+        ["name", "partner_id", "stage_id", "user_id", "expected_revenue"],
+        [("expected_revenue", False)],
+    )
+    d.title(
+        "A36",
+        "Biggest open opportunities",
+        ("crm.lead", "list", OPEN_OPPORTUNITIES, {}, "Opportunities"),
+    )
+    d.list_table(
+        "A37",
+        biggest,
+        ["name", "partner_id", "stage_id", "user_id", "expected_revenue"],
+        {"name": "Opportunity", "expected_revenue": "Expected"},
+    )
+    return d
+
+
+FILES = {
+    "sales.json": sales,
+    "receivables.json": receivables,
+    "crm.json": crm,
+    "helpdesk.json": lambda: helpdesk(False),
+    "helpdesk_sla.json": lambda: helpdesk(True),
+}
+
+
+def main(argv):
+    check = "--check" in argv
+    OUT.mkdir(parents=True, exist_ok=True)
+    stale = []
+    for name, build in FILES.items():
+        text = build().json()
+        path = OUT / name
+        if check:
+            if not path.exists() or path.read_text() != text:
+                stale.append(name)
+        else:
+            path.write_text(text)
+    if stale:
+        print(
+            "Stale dashboard files, run tools/build_dashboards.py: " + ", ".join(stale)
+        )
+        return 1
+    print("Dashboards " + ("up to date" if check else f"written to {OUT}"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

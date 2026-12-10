@@ -1,0 +1,646 @@
+{
+ "borders": {
+  "1": {
+   "bottom": {
+    "color": "#CCCCCC",
+    "style": "thin"
+   }
+  }
+ },
+ "chartOdooMenusReferences": {
+  "47725a6c-5067-5126-b9de-038ab7ff3478": "sale.menu_reporting_sales"
+ },
+ "customTableStyles": {},
+ "formats": {},
+ "globalFilters": [
+  {
+   "defaultValue": "year_to_date",
+   "id": "237bdca2-748f-5d70-a5f8-471f91a6542b",
+   "label": "Period",
+   "type": "date"
+  }
+ ],
+ "listNextId": 2,
+ "lists": {
+  "1": {
+   "columns": [
+    "name",
+    "partner_id",
+    "user_id",
+    "validity_date",
+    "amount_untaxed"
+   ],
+   "context": {},
+   "domain": [
+    [
+     "state",
+     "in",
+     [
+      "draft",
+      "sent"
+     ]
+    ]
+   ],
+   "fieldMatching": {},
+   "id": "1",
+   "model": "sale.order",
+   "name": "Open quotations",
+   "orderBy": [
+    {
+     "asc": false,
+     "name": "amount_untaxed"
+    }
+   ]
+  }
+ },
+ "pivotNextId": 5,
+ "pivots": {
+  "1": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "state",
+     "=",
+     "sale"
+    ]
+   ],
+   "fieldMatching": {
+    "237bdca2-748f-5d70-a5f8-471f91a6542b": {
+     "chain": "date",
+     "offset": 0,
+     "type": "datetime"
+    }
+   },
+   "formulaId": "1",
+   "id": "1",
+   "measures": [
+    {
+     "fieldName": "price_subtotal",
+     "id": "price_subtotal",
+     "userDefinedName": "Revenue"
+    },
+    {
+     "fieldName": "order_reference",
+     "id": "order_reference",
+     "userDefinedName": "Orders"
+    }
+   ],
+   "model": "sale.report",
+   "name": "Confirmed sales",
+   "rows": [],
+   "type": "ODOO"
+  },
+  "2": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "state",
+     "in",
+     [
+      "draft",
+      "sent"
+     ]
+    ]
+   ],
+   "fieldMatching": {},
+   "formulaId": "2",
+   "id": "2",
+   "measures": [
+    {
+     "fieldName": "amount_untaxed",
+     "id": "amount_untaxed",
+     "userDefinedName": "Amount"
+    },
+    {
+     "fieldName": "__count",
+     "id": "__count",
+     "userDefinedName": "Quotations"
+    }
+   ],
+   "model": "sale.order",
+   "name": "Open quotations",
+   "rows": [],
+   "type": "ODOO"
+  },
+  "3": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "state",
+     "=",
+     "sale"
+    ],
+    [
+     "partner_id",
+     "!=",
+     false
+    ]
+   ],
+   "fieldMatching": {
+    "237bdca2-748f-5d70-a5f8-471f91a6542b": {
+     "chain": "date",
+     "offset": 0,
+     "type": "datetime"
+    }
+   },
+   "formulaId": "3",
+   "id": "3",
+   "measures": [
+    {
+     "fieldName": "price_subtotal",
+     "id": "price_subtotal",
+     "userDefinedName": "Revenue"
+    },
+    {
+     "fieldName": "order_reference",
+     "id": "order_reference",
+     "userDefinedName": "Orders"
+    }
+   ],
+   "model": "sale.report",
+   "name": "Top customers",
+   "rows": [
+    {
+     "fieldName": "partner_id"
+    }
+   ],
+   "sortedColumn": {
+    "domain": [],
+    "measure": "price_subtotal",
+    "order": "desc"
+   },
+   "type": "ODOO"
+  },
+  "4": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "state",
+     "=",
+     "sale"
+    ],
+    [
+     "product_id",
+     "!=",
+     false
+    ]
+   ],
+   "fieldMatching": {
+    "237bdca2-748f-5d70-a5f8-471f91a6542b": {
+     "chain": "date",
+     "offset": 0,
+     "type": "datetime"
+    }
+   },
+   "formulaId": "4",
+   "id": "4",
+   "measures": [
+    {
+     "fieldName": "price_subtotal",
+     "id": "price_subtotal",
+     "userDefinedName": "Revenue"
+    },
+    {
+     "fieldName": "product_uom_qty",
+     "id": "product_uom_qty",
+     "userDefinedName": "Quantity"
+    }
+   ],
+   "model": "sale.report",
+   "name": "Top products",
+   "rows": [
+    {
+     "fieldName": "product_id"
+    }
+   ],
+   "sortedColumn": {
+    "domain": [],
+    "measure": "price_subtotal",
+    "order": "desc"
+   },
+   "type": "ODOO"
+  }
+ },
+ "revisionId": "START_REVISION",
+ "settings": {
+  "locale": {
+   "code": "en_US",
+   "dateFormat": "mm/dd/yyyy",
+   "decimalSeparator": ".",
+   "formulaArgSeparator": ",",
+   "name": "English (US)",
+   "thousandsSeparator": ",",
+   "timeFormat": "hh:mm:ss",
+   "weekStart": 1
+  }
+ },
+ "sheets": [
+  {
+   "areGridLinesVisible": false,
+   "borders": {
+    "A33:E33": 1
+   },
+   "cells": {
+    "A18": "Top customers",
+    "A19": "=PIVOT(3, 10, FALSE, FALSE)",
+    "A2": "[Revenue by month](odoo://view/{\"viewType\":\"graph\",\"action\":{\"domain\":[[\"state\",\"=\",\"sale\"]],\"context\":{\"group_by\":[\"date:month\"]},\"modelName\":\"sale.report\",\"views\":[[false,\"graph\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Sales Analysis\"})",
+    "A32": "[Open quotations](odoo://view/{\"viewType\":\"list\",\"action\":{\"domain\":[[\"state\",\"in\",[\"draft\",\"sent\"]]],\"context\":{},\"modelName\":\"sale.order\",\"views\":[[false,\"list\"],[false,\"form\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Quotations\"})",
+    "A33": "=ODOO.LIST.HEADER(1, \"name\")",
+    "A34": "=ODOO.LIST(1,1,\"name\")",
+    "A35": "=ODOO.LIST(1,2,\"name\")",
+    "A36": "=ODOO.LIST(1,3,\"name\")",
+    "A37": "=ODOO.LIST(1,4,\"name\")",
+    "A38": "=ODOO.LIST(1,5,\"name\")",
+    "A39": "=ODOO.LIST(1,6,\"name\")",
+    "A40": "=ODOO.LIST(1,7,\"name\")",
+    "A41": "=ODOO.LIST(1,8,\"name\")",
+    "A42": "=ODOO.LIST(1,9,\"name\")",
+    "A43": "=ODOO.LIST(1,10,\"name\")",
+    "B33": "=ODOO.LIST.HEADER(1, \"partner_id\")",
+    "B34": "=ODOO.LIST(1,1,\"partner_id\")",
+    "B35": "=ODOO.LIST(1,2,\"partner_id\")",
+    "B36": "=ODOO.LIST(1,3,\"partner_id\")",
+    "B37": "=ODOO.LIST(1,4,\"partner_id\")",
+    "B38": "=ODOO.LIST(1,5,\"partner_id\")",
+    "B39": "=ODOO.LIST(1,6,\"partner_id\")",
+    "B40": "=ODOO.LIST(1,7,\"partner_id\")",
+    "B41": "=ODOO.LIST(1,8,\"partner_id\")",
+    "B42": "=ODOO.LIST(1,9,\"partner_id\")",
+    "B43": "=ODOO.LIST(1,10,\"partner_id\")",
+    "C33": "=ODOO.LIST.HEADER(1, \"user_id\")",
+    "C34": "=ODOO.LIST(1,1,\"user_id\")",
+    "C35": "=ODOO.LIST(1,2,\"user_id\")",
+    "C36": "=ODOO.LIST(1,3,\"user_id\")",
+    "C37": "=ODOO.LIST(1,4,\"user_id\")",
+    "C38": "=ODOO.LIST(1,5,\"user_id\")",
+    "C39": "=ODOO.LIST(1,6,\"user_id\")",
+    "C40": "=ODOO.LIST(1,7,\"user_id\")",
+    "C41": "=ODOO.LIST(1,8,\"user_id\")",
+    "C42": "=ODOO.LIST(1,9,\"user_id\")",
+    "C43": "=ODOO.LIST(1,10,\"user_id\")",
+    "D33": "=ODOO.LIST.HEADER(1, \"validity_date\")",
+    "D34": "=ODOO.LIST(1,1,\"validity_date\")",
+    "D35": "=ODOO.LIST(1,2,\"validity_date\")",
+    "D36": "=ODOO.LIST(1,3,\"validity_date\")",
+    "D37": "=ODOO.LIST(1,4,\"validity_date\")",
+    "D38": "=ODOO.LIST(1,5,\"validity_date\")",
+    "D39": "=ODOO.LIST(1,6,\"validity_date\")",
+    "D40": "=ODOO.LIST(1,7,\"validity_date\")",
+    "D41": "=ODOO.LIST(1,8,\"validity_date\")",
+    "D42": "=ODOO.LIST(1,9,\"validity_date\")",
+    "D43": "=ODOO.LIST(1,10,\"validity_date\")",
+    "E18": "Top products",
+    "E19": "=PIVOT(4, 10, FALSE, FALSE)",
+    "E33": "=ODOO.LIST.HEADER(1, \"amount_untaxed\", _t(\"Untaxed\"))",
+    "E34": "=ODOO.LIST(1,1,\"amount_untaxed\")",
+    "E35": "=ODOO.LIST(1,2,\"amount_untaxed\")",
+    "E36": "=ODOO.LIST(1,3,\"amount_untaxed\")",
+    "E37": "=ODOO.LIST(1,4,\"amount_untaxed\")",
+    "E38": "=ODOO.LIST(1,5,\"amount_untaxed\")",
+    "E39": "=ODOO.LIST(1,6,\"amount_untaxed\")",
+    "E40": "=ODOO.LIST(1,7,\"amount_untaxed\")",
+    "E41": "=ODOO.LIST(1,8,\"amount_untaxed\")",
+    "E42": "=ODOO.LIST(1,9,\"amount_untaxed\")",
+    "E43": "=ODOO.LIST(1,10,\"amount_untaxed\")"
+   },
+   "colNumber": 8,
+   "cols": {
+    "0": {
+     "size": 260
+    },
+    "1": {
+     "size": 130
+    },
+    "2": {
+     "size": 130
+    },
+    "3": {
+     "size": 110
+    },
+    "4": {
+     "size": 260
+    },
+    "5": {
+     "size": 130
+    },
+    "6": {
+     "size": 130
+    },
+    "7": {
+     "size": 110
+    }
+   },
+   "comments": {},
+   "conditionalFormats": [],
+   "dataValidationRules": [],
+   "figures": [
+    {
+     "col": 0,
+     "data": {
+      "background": "#EFF6FF",
+      "baselineColorDown": "#DC6965",
+      "baselineColorUp": "#00A04A",
+      "baselineDescr": {
+       "text": "confirmed, untaxed"
+      },
+      "baselineMode": "text",
+      "chartId": "062a6041-2cf1-50c7-ac4b-1a302b7e31df",
+      "humanize": false,
+      "keyValue": "Data!C2",
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Revenue"
+      },
+      "type": "scorecard"
+     },
+     "height": 105,
+     "id": "062a6041-2cf1-50c7-ac4b-1a302b7e31df",
+     "offset": {
+      "x": 0,
+      "y": 11
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 220
+    },
+    {
+     "col": 0,
+     "data": {
+      "background": "#FFF7ED",
+      "baselineColorDown": "#DC6965",
+      "baselineColorUp": "#00A04A",
+      "baselineDescr": {
+       "text": "confirmed"
+      },
+      "baselineMode": "text",
+      "chartId": "deb97ceb-b591-57af-98dd-7a1cb6a09573",
+      "humanize": false,
+      "keyValue": "Data!C3",
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Orders"
+      },
+      "type": "scorecard"
+     },
+     "height": 105,
+     "id": "deb97ceb-b591-57af-98dd-7a1cb6a09573",
+     "offset": {
+      "x": 230,
+      "y": 11
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 220
+    },
+    {
+     "col": 0,
+     "data": {
+      "background": "#F0FDF4",
+      "baselineColorDown": "#DC6965",
+      "baselineColorUp": "#00A04A",
+      "baselineDescr": {
+       "text": "untaxed"
+      },
+      "baselineMode": "text",
+      "chartId": "9e36da08-c65e-5332-bf87-9464d3f6f81d",
+      "humanize": false,
+      "keyValue": "Data!C4",
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Average order"
+      },
+      "type": "scorecard"
+     },
+     "height": 105,
+     "id": "9e36da08-c65e-5332-bf87-9464d3f6f81d",
+     "offset": {
+      "x": 460,
+      "y": 11
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 220
+    },
+    {
+     "col": 0,
+     "data": {
+      "background": "#FEF2F2",
+      "baseline": "Data!C6",
+      "baselineColorDown": "#DC6965",
+      "baselineColorUp": "#00A04A",
+      "baselineDescr": {
+       "text": "quotations"
+      },
+      "baselineMode": "text",
+      "chartId": "5350967d-2732-5a40-bd16-fddc0f9919a0",
+      "humanize": false,
+      "keyValue": "Data!C5",
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Open quotations"
+      },
+      "type": "scorecard"
+     },
+     "height": 105,
+     "id": "5350967d-2732-5a40-bd16-fddc0f9919a0",
+     "offset": {
+      "x": 690,
+      "y": 11
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 220
+    },
+    {
+     "col": 0,
+     "data": {
+      "background": "#FFFFFF",
+      "chartId": "47725a6c-5067-5126-b9de-038ab7ff3478",
+      "cumulatedStart": false,
+      "dataSets": [
+       {}
+      ],
+      "fieldMatching": {
+       "237bdca2-748f-5d70-a5f8-471f91a6542b": {
+        "chain": "date",
+        "offset": 0,
+        "type": "datetime"
+       }
+      },
+      "fillArea": true,
+      "legendPosition": "none",
+      "metaData": {
+       "cumulatedStart": false,
+       "groupBy": [
+        "date:month"
+       ],
+       "measure": "price_subtotal",
+       "mode": "line",
+       "order": null,
+       "resModel": "sale.report"
+      },
+      "searchParams": {
+       "comparison": null,
+       "context": {},
+       "domain": [
+        [
+         "state",
+         "=",
+         "sale"
+        ]
+       ],
+       "groupBy": [
+        "date:month"
+       ],
+       "orderBy": []
+      },
+      "stacked": false,
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Revenue by month"
+      },
+      "type": "odoo_line",
+      "verticalAxisPosition": "left"
+     },
+     "height": 330,
+     "id": "47725a6c-5067-5126-b9de-038ab7ff3478",
+     "offset": {
+      "x": 0,
+      "y": 8
+     },
+     "row": 2,
+     "tag": "chart",
+     "width": 1150
+    }
+   ],
+   "formats": {},
+   "headerGroups": {
+    "COL": [],
+    "ROW": []
+   },
+   "id": "sheet1",
+   "isVisible": true,
+   "merges": [],
+   "name": "Dashboard",
+   "rowNumber": 120,
+   "rows": {
+    "0": {
+     "size": 130
+    },
+    "1": {
+     "size": 40
+    },
+    "17": {
+     "size": 40
+    },
+    "31": {
+     "size": 40
+    }
+   },
+   "styles": {
+    "A18": 1,
+    "A2": 1,
+    "A32": 1,
+    "E18": 1
+   },
+   "tables": [
+    {
+     "config": {
+      "automaticAutofill": true,
+      "bandedColumns": false,
+      "bandedRows": true,
+      "firstColumn": false,
+      "hasFilters": false,
+      "lastColumn": false,
+      "numberOfHeaders": 1,
+      "styleId": "None",
+      "totalRow": false
+     },
+     "range": "A33:E43",
+     "type": "static"
+    }
+   ]
+  },
+  {
+   "areGridLinesVisible": true,
+   "borders": {},
+   "cells": {
+    "A1": "=_t(\"KPI\")",
+    "A2": "=_t(\"Revenue\")",
+    "A3": "=_t(\"Orders\")",
+    "A4": "=_t(\"Average order\")",
+    "A5": "=_t(\"Open quotations\")",
+    "A6": "=_t(\"Open quotations (count)\")",
+    "B1": "=_t(\"Value\")",
+    "B2": "=PIVOT.VALUE(1,\"price_subtotal\")",
+    "B3": "=PIVOT.VALUE(1,\"order_reference\")",
+    "B4": "=IFERROR(B2/B3, 0)",
+    "B5": "=PIVOT.VALUE(2,\"amount_untaxed\")",
+    "B6": "=PIVOT.VALUE(2,\"__count\")",
+    "C1": "=_t(\"Shown\")",
+    "C2": "=FORMAT.LARGE.NUMBER(B2)",
+    "C3": "=FORMAT.LARGE.NUMBER(B3)",
+    "C4": "=FORMAT.LARGE.NUMBER(B4)",
+    "C5": "=FORMAT.LARGE.NUMBER(B5)",
+    "C6": "=FORMAT.LARGE.NUMBER(B6)"
+   },
+   "colNumber": 3,
+   "cols": {
+    "0": {
+     "size": 220
+    },
+    "1": {
+     "size": 140
+    },
+    "2": {
+     "size": 140
+    }
+   },
+   "comments": {},
+   "conditionalFormats": [],
+   "dataValidationRules": [],
+   "figures": [],
+   "formats": {},
+   "headerGroups": {
+    "COL": [],
+    "ROW": []
+   },
+   "id": "sheet2",
+   "isVisible": true,
+   "merges": [],
+   "name": "Data",
+   "rowNumber": 30,
+   "rows": {},
+   "styles": {
+    "A1:C1": 2
+   },
+   "tables": []
+  }
+ ],
+ "styles": {
+  "1": {
+   "bold": true,
+   "fontSize": 16,
+   "textColor": "#01666b"
+  },
+  "2": {
+   "bold": true,
+   "fontSize": 11,
+   "textColor": "#434343"
+  },
+  "3": {
+   "fillColor": "#f2f2f2"
+  }
+ },
+ "uniqueFigureIds": true,
+ "version": "18.5.10"
+}

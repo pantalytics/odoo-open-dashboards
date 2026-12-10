@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The receivables behind the Cash and receivables dashboard, as a list
+         and a pivot of their own, so the figures can be checked line by line. -->
+    <record id="pan_dashboards_receivable_view_list" model="ir.ui.view">
+        <field name="name">pan.dashboards.receivable.list</field>
+        <field name="model">pan.dashboards.receivable</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false">
+                <field name="move_id"/>
+                <field name="partner_id"/>
+                <field name="date_due"/>
+                <field name="days_overdue"/>
+                <field name="age_bucket"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="amount_residual" sum="Open"/>
+                <field name="amount_overdue" sum="Overdue"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="pan_dashboards_receivable_view_pivot" model="ir.ui.view">
+        <field name="name">pan.dashboards.receivable.pivot</field>
+        <field name="model">pan.dashboards.receivable</field>
+        <field name="arch" type="xml">
+            <pivot string="Receivables by age">
+                <field name="partner_id" type="row"/>
+                <field name="age_bucket" type="col"/>
+                <field name="amount_residual" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="pan_dashboards_receivable_view_search" model="ir.ui.view">
+        <field name="name">pan.dashboards.receivable.search</field>
+        <field name="model">pan.dashboards.receivable</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="move_id"/>
+                <filter name="overdue" string="Overdue" domain="[('age_bucket', '!=', 'not_due')]"/>
+                <filter name="over_90" string="Over 90 days late" domain="[('age_bucket', '=', 'over_90')]"/>
+                <group>
+                    <filter name="by_partner" string="Customer" context="{'group_by': 'partner_id'}"/>
+                    <filter name="by_age" string="Age" context="{'group_by': 'age_bucket'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="pan_dashboards_receivable_action" model="ir.actions.act_window">
+        <field name="name">Receivables by age</field>
+        <field name="res_model">pan.dashboards.receivable</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="search_view_id" ref="pan_dashboards_receivable_view_search"/>
+    </record>
+
+    <menuitem id="pan_dashboards_receivable_menu"
+              action="pan_dashboards_receivable_action"
+              parent="account.account_reports_management_menu"
+              sequence="30"/>
+</odoo>
