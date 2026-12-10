@@ -27,7 +27,15 @@ CUSTOMER_INVOICES = [
     ["move_type", "in", ["out_invoice", "out_refund"]],
 ]
 OVERDUE = [["age_bucket", "!=", "not_due"], ["amount_residual", ">", 0]]
-CASH = [["parent_state", "=", "posted"], ["account_id.account_type", "=", "asset_cash"]]
+# The bank, and the payments registered but not yet on a bank statement
+# (Outstanding Receipts and Payments): without them the cash card drops on
+# the day a customer pays.
+CASH = [
+    ["parent_state", "=", "posted"],
+    "|",
+    ["account_id.account_type", "=", "asset_cash"],
+    ["account_id.pan_in_transit", "=", True],
+]
 OPEN_OPPORTUNITIES = [["type", "=", "opportunity"], ["won_status", "=", "pending"]]
 WON = [["type", "=", "opportunity"], ["won_status", "=", "won"]]
 
@@ -158,7 +166,7 @@ def receivables():
     )
     dso_cell, dso_raw = d.kpi("DSO (days)", days)
     d.data_cells[dso_cell.split("!")[1]] = f'=CONCATENATE({dso_raw}, _t(" days"))'
-    d.card("Cash and bank", cash_cell, "posted balance")
+    d.card("Cash and bank", cash_cell, "incl. payments not yet on a statement")
     d.card("Open receivables", open_cell, "unpaid customer invoices")
     d.card("Overdue", overdue_cell, "past the due date")
     d.card("DSO", dso_cell, "last 90 days of invoicing")

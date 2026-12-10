@@ -17,6 +17,19 @@
         <field name="auto_expand_accounts" eval="True"/>
         <field name="auto_expand_accounts_style_id" ref="mis_style_detail"/>
     </record>
+    <!-- A registered payment waits on Outstanding Receipts or Outstanding Payments until it is matched with the bank statement. Without this line the net position drops on the day a customer pays. -->
+    <record id="mis_kpi_cash_in_transit" model="mis.report.kpi">
+        <field name="report_id" ref="mis_report_cash"/>
+        <field name="sequence">15</field>
+        <field name="name">in_transit</field>
+        <field name="description">Payments not yet on a bank statement</field>
+        <field name="expression">bale[('pan_in_transit', '=', True)]</field>
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">none</field>
+        <field name="auto_expand_accounts" eval="True"/>
+        <field name="auto_expand_accounts_style_id" ref="mis_style_detail"/>
+    </record>
     <record id="mis_kpi_cash_receivable" model="mis.report.kpi">
         <field name="report_id" ref="mis_report_cash"/>
         <field name="sequence">20</field>
@@ -56,7 +69,7 @@
         <field name="sequence">50</field>
         <field name="name">position</field>
         <field name="description">Net position</field>
-        <field name="expression">cash + receivable - payable - credit_card</field>
+        <field name="expression">cash + in_transit + receivable - payable - credit_card</field>
         <field name="type">num</field>
         <field name="compare_method">pct</field>
         <field name="accumulation_method">none</field>
@@ -66,7 +79,7 @@
         <field name="report_id" ref="mis_report_cash"/>
         <field name="sequence">60</field>
         <field name="name">cash_in</field>
-        <field name="description">Received in bank</field>
+        <field name="description">Received in bank (per bank statement)</field>
         <field name="expression">debp[('account_type', '=', 'asset_cash')]</field>
         <field name="type">num</field>
         <field name="compare_method">pct</field>
@@ -76,7 +89,7 @@
         <field name="report_id" ref="mis_report_cash"/>
         <field name="sequence">70</field>
         <field name="name">cash_out</field>
-        <field name="description">Paid from bank</field>
+        <field name="description">Paid from bank (per bank statement)</field>
         <field name="expression">crdp[('account_type', '=', 'asset_cash')]</field>
         <field name="type">num</field>
         <field name="compare_method">pct</field>

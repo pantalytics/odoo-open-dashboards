@@ -46,7 +46,8 @@ Added here:
   and the Pipeline dashboard appears on the next restart. A dashboard you
   delete stays deleted; Settings, General Settings, Management dashboards,
   **Refresh dashboards** puts back the missing ones without touching the
-  others.
+  others. Uninstall an app and its dashboard is unpublished until the app
+  is back.
 - **Receivables by age** (Invoicing, Reporting, Management, Receivables by age): every
   open receivable with its due date, days late and age bucket, counted
   against today, as a list and a pivot. The Cash and receivables dashboard
@@ -59,9 +60,13 @@ Added here:
     expenses, net profit and margin. The instance *Management P&L, last 12
     months* shows each month and the 12-month total. Each line opens per
     account.
-  - *Cash and receivables*: cash and bank, receivable, payable, credit
+  - *Cash and receivables*: cash and bank, payments not yet on a bank
+    statement (Outstanding Receipts and Payments, where Odoo books a
+    registered payment until it is matched), receivable, payable, credit
     cards and the net position at each month end, and the money in and out
-    of the bank in the month. Instance: *Cash and receivables, last 6
+    of the bank in the month. Registering a payment moves it from receivable
+    to in transit, so the net position does not drop on the day a customer
+    pays. The Cash and bank card on the dashboard counts it the same way. Instance: *Cash and receivables, last 6
     months*.
 
 ![Cash and receivables](docs/screenshots/dashboard-receivables.png)

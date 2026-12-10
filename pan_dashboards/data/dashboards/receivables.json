@@ -66,10 +66,16 @@
      "=",
      "posted"
     ],
+    "|",
     [
      "account_id.account_type",
      "=",
      "asset_cash"
+    ],
+    [
+     "account_id.pan_in_transit",
+     "=",
+     true
     ]
    ],
    "fieldMatching": {},
@@ -288,7 +294,7 @@
       "baselineColorDown": "#DC6965",
       "baselineColorUp": "#00A04A",
       "baselineDescr": {
-       "text": "posted balance"
+       "text": "incl. payments not yet on a statement"
       },
       "baselineMode": "text",
       "chartId": "0a7e2753-b039-5aed-b8c5-285714f2b0fb",

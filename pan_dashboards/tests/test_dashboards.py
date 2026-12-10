@@ -106,20 +106,91 @@ class TestDashboards(TransactionCase):
             name, _raw = self.Dashboard._pan_pick_file(spec)
         self.assertEqual(name, "helpdesk.json")
 
-    def test_unresolvable_file_is_reported_not_made(self):
-        spec = dict(
+    def broken_sales(self):
+        return dict(
             next(s for s in self.Dashboard._pan_specs() if s["key"] == "sales"),
             key="sales_broken",
         )
+
+    def test_unresolvable_file_is_reported_not_made(self):
+        spec = self.broken_sales()
         with (
             patch.object(
                 module, "problems", lambda env, data, label="": [f"{label}: broken"]
             ),
-            self.assertLogs(module.__name__, "ERROR"),
+            self.assertLogs(module.__name__, "WARNING"),
         ):
             made, skipped = self.Dashboard._pan_create_dashboards([spec])
         self.assertFalse(made)
-        self.assertEqual(skipped, ["sales.json: broken"])
+        self.assertEqual(skipped, {"Sales": ["sales.json: broken"]})
+
+    def test_failed_is_not_retried_at_every_start(self):
+        """A dashboard no file fits is tried once; the next registry load
+        leaves it alone instead of logging the same lines again."""
+        spec = self.broken_sales()
+        specs = [*self.Dashboard._pan_specs(), spec]
+        Model = type(self.Dashboard)
+        with (
+            patch.object(
+                module, "problems", lambda env, data, label="": [f"{label}: broken"]
+            ),
+            patch.object(Model, "_pan_specs", lambda self: specs),
+        ):
+            with self.assertLogs(module.__name__, "WARNING"):
+                self.Dashboard._register_hook()
+            self.assertIn("sales_broken", self.Dashboard._pan_keys(module.FAILED_PARAM))
+            with self.assertNoLogs(module.__name__, "WARNING"):
+                self.Dashboard._register_hook()
+            # Refresh still tries it.
+            with self.assertLogs(module.__name__, "WARNING"):
+                result = self.Dashboard.pan_refresh_dashboards()
+        self.assertEqual(result["not_made"], ["Sales"])
+        self.assertEqual(result["problems"], ["sales.json: broken"])
+
+    def test_settings_say_which_not_how(self):
+        """The administrator reads the dashboard's name and a sentence, not
+        file, model or field names."""
+        self.dashboard("helpdesk").unlink()
+        with (
+            patch.object(
+                module,
+                "problems",
+                lambda env, data, label="": [
+                    f"{label}: pivot 5: helpdesk.ticket has no field sla_expired"
+                ],
+            ),
+            self.assertLogs(module.__name__, "WARNING"),
+        ):
+            action = (
+                self.env["res.config.settings"]
+                .create({})
+                .action_pan_refresh_dashboards()
+            )
+        message = action["params"]["message"]
+        self.assertEqual(action["params"]["type"], "warning")
+        self.assertIn("Helpdesk", message)
+        for word in (".json", "helpdesk.ticket", "sla_expired", "pivot"):
+            self.assertNotIn(word, message)
+
+    def test_uninstalled_app_unpublishes(self):
+        """A dashboard whose app is gone is unpublished, and published again
+        when the app is back. One a person unpublished stays unpublished."""
+        crm, sales = self.dashboard("crm"), self.dashboard("sales")
+        sales.is_published = False
+        real = module.models_of
+
+        def crm_gone(data):
+            found = real(data)
+            return {"crm.lead.gone" if m == "crm.lead" else m for m in found}
+
+        with patch.object(module, "models_of", crm_gone):
+            self.Dashboard._register_hook()
+        self.assertFalse(crm.is_published)
+        self.assertIn("crm", self.Dashboard._pan_keys(module.HIDDEN_PARAM))
+        self.Dashboard._register_hook()
+        self.assertTrue(crm.is_published)
+        self.assertFalse(sales.is_published)
+        self.assertNotIn("crm", self.Dashboard._pan_keys(module.HIDDEN_PARAM))
 
     def test_deleted_stays_deleted_until_refresh(self):
         self.dashboard("crm").unlink()
@@ -129,7 +200,7 @@ class TestDashboards(TransactionCase):
             "the registry hook must not bring back a deleted dashboard",
         )
         result = self.Dashboard.pan_refresh_dashboards()
-        self.assertEqual(result, {"made": ["Pipeline"], "problems": []})
+        self.assertEqual(result, {"made": ["Pipeline"], "not_made": [], "problems": []})
         self.assertTrue(self.dashboard("crm").can_edit)
 
     def test_app_installed_later(self):

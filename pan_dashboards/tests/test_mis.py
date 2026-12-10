@@ -1,6 +1,9 @@
 # Copyright 2026 Pantalytics
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 
+import json
+from pathlib import Path
+
 from odoo import fields
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.tests import TransactionCase, tagged
@@ -83,20 +86,91 @@ class TestManagementReports(AccountTestInvoicingCommon):
         self.assertAlmostEqual(this["net_margin"], 0.6)
         self.assertEqual(month["revenue"]["Last 12 months"], 1000)
 
+    def pay(self, invoice, amount):
+        self.env["account.payment.register"].with_context(
+            active_model="account.move", active_ids=invoice.ids
+        ).create({"amount": amount})._create_payments()
+        self.env.flush_all()
+
     def test_cash_and_receivables_figures(self):
+        """A registered payment sits on Outstanding Receipts until the bank
+        statement is matched: the receivable goes down, money in transit
+        goes up, and the net position does not move."""
         instance = self.instance("mis_instance_cash")
         today = fields.Date.context_today(self.env.user)
         invoice = self._create_invoice_one_line(
             price_unit=1000, tax_ids=[], invoice_date=today, post=True
         )
-        self.env["account.payment.register"].with_context(
-            active_model="account.move", active_ids=invoice.ids
-        ).create({"amount": 250})._create_payments()
         self.env.flush_all()
-        this = {
-            name: cols["This month"] for name, cols in self.values(instance).items()
-        }
-        self.assertEqual(this["receivable"], 750)
+
+        def this_month():
+            return {
+                name: cols["This month"] for name, cols in self.values(instance).items()
+            }
+
+        before = this_month()
+        self.assertEqual(before["receivable"], 1000)
+        self.pay(invoice, 250)
+        after = this_month()
+        self.assertEqual(after["receivable"], 750)
+        self.assertEqual(after["in_transit"], 250)
+        self.assertEqual(after["cash"], before["cash"])
+        self.assertEqual(after["position"], before["position"])
         self.assertEqual(
-            this["position"], this["cash"] + 750 - this["payable"] - this["credit_card"]
+            after["position"],
+            after["cash"]
+            + after["in_transit"]
+            + 750
+            - after["payable"]
+            - after["credit_card"],
         )
+
+    def test_in_transit_accounts(self):
+        """The company's two outstanding accounts, and not every current
+        asset or the bank itself."""
+        Account = self.env["account.account"]
+        transit = Account.search([("pan_in_transit", "=", True)])
+        company = self.env.company
+        chart = self.env["account.chart.template"].with_company(company)
+        for ref in (
+            "account_journal_payment_debit_account_id",
+            "account_journal_payment_credit_account_id",
+        ):
+            account = chart.ref(ref)
+            self.assertIn(account, transit, ref)
+            self.assertTrue(account.pan_in_transit)
+        bank = self.company_data["default_journal_bank"].default_account_id
+        self.assertNotIn(bank, transit)
+        self.assertFalse(bank.pan_in_transit)
+        self.assertIn(bank, Account.search([("pan_in_transit", "=", False)]))
+        others = Account.search(
+            [("account_type", "=", "asset_current"), ("id", "not in", transit.ids)]
+        )
+        self.assertTrue(others, "a current asset that is not in transit")
+
+    def test_cash_card_keeps_a_payment(self):
+        """The dashboard's cash card counts payments in transit too, so cash
+        plus receivables does not drop when a payment is registered."""
+        data = json.loads(
+            (
+                Path(__file__).parent.parent / "data/dashboards/receivables.json"
+            ).read_text()
+        )
+        cash = next(p for p in data["pivots"].values() if p["name"] == "Cash and bank")
+        company = [("company_id", "=", self.env.company.id)]
+
+        def total():
+            Line = self.env["account.move.line"]
+            [(money,)] = Line._read_group(cash["domain"] + company, [], ["balance:sum"])
+            receivable = self.env["pan.dashboards.receivable"].search(company)
+            return (money or 0) + sum(receivable.mapped("amount_residual"))
+
+        today = fields.Date.context_today(self.env.user)
+        invoice = self._create_invoice_one_line(
+            price_unit=1000, tax_ids=[], invoice_date=today, post=True
+        )
+        self.env.flush_all()
+        before = total()
+        self.pay(invoice, 250)
+        self.env.invalidate_all()
+        self.assertEqual(total(), before)

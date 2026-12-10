@@ -23,6 +23,14 @@ _logger = logging.getLogger(__name__)
 
 MODULE = "pan_dashboards"
 CREATED_PARAM = "pan_dashboards.created"
+# Dashboards no file could be made for in this database (another helpdesk
+# module than the one the file is built for, say). The registry hook does
+# not try them again at every start; Refresh dashboards does.
+FAILED_PARAM = "pan_dashboards.failed"
+# Dashboards this module unpublished because an app they read was
+# uninstalled; published again when it comes back. One a person
+# unpublished is not in here and stays as they left it.
+HIDDEN_PARAM = "pan_dashboards.hidden"
 
 # key, name, the model that says the app is installed, who sees it, the
 # files to try in order (the first whose every model and field resolves).
@@ -74,26 +82,63 @@ class SpreadsheetDashboard(models.Model):
     def _register_hook(self):
         """An app installed after this module: its dashboard appears at the
         next registry load. Only dashboards never made before, so one a
-        person deleted stays deleted (Refresh dashboards brings it back)."""
+        person deleted stays deleted (Refresh dashboards brings it back).
+        An app uninstalled: its dashboard is unpublished until it is back."""
         res = super()._register_hook()
-        made = self._pan_made_keys()
+        done = self._pan_keys(CREATED_PARAM) | self._pan_keys(FAILED_PARAM)
         todo = [
             s
             for s in self._pan_specs()
-            if s["key"] not in made and s["app_model"] in self.env
+            if s["key"] not in done and s["app_model"] in self.env
         ]
         if todo:
             self.sudo()._pan_create_dashboards(todo)
+        self.sudo()._pan_sync_published()
         return res
+
+    @api.model
+    def _pan_keys(self, param):
+        value = self.env["ir.config_parameter"].sudo().get_param(param, "")
+        return set(filter(None, value.split(",")))
+
+    @api.model
+    def _pan_set_keys(self, param, keys):
+        if keys != self._pan_keys(param):
+            self.env["ir.config_parameter"].sudo().set_param(
+                param, ",".join(sorted(keys))
+            )
+
+    @api.model
+    def _pan_sync_published(self):
+        """Unpublish a Management dashboard whose models are gone, so nobody
+        opens a sheet of errors; publish it again when they are back."""
+        hidden = self._pan_keys(HIDDEN_PARAM)
+        for spec in self._pan_specs():
+            dashboard = self._pan_existing(spec["key"])
+            if not dashboard:
+                continue
+            try:
+                data = json.loads(base64.b64decode(dashboard.spreadsheet_binary_data))
+            except (TypeError, ValueError):
+                continue
+            missing = {m for m in models_of(data) if m not in self.env}
+            if missing and dashboard.is_published:
+                dashboard.is_published = False
+                hidden.add(spec["key"])
+                _logger.info(
+                    "Dashboard %s unpublished: %s not installed",
+                    spec["key"],
+                    ", ".join(sorted(missing)),
+                )
+            elif not missing and spec["key"] in hidden:
+                dashboard.is_published = True
+                hidden.discard(spec["key"])
+                _logger.info("Dashboard %s published again", spec["key"])
+        self._pan_set_keys(HIDDEN_PARAM, hidden)
 
     @api.model
     def _pan_specs(self):
         return DASHBOARDS
-
-    @api.model
-    def _pan_made_keys(self):
-        value = self.env["ir.config_parameter"].sudo().get_param(CREATED_PARAM, "")
-        return set(filter(None, value.split(",")))
 
     @api.model
     def _pan_existing(self, key):
@@ -115,17 +160,23 @@ class SpreadsheetDashboard(models.Model):
     @api.model
     def _pan_create_dashboards(self, specs=None):
         """Make the dashboard of every installed app that has none. Returns
-        the dashboards made and the problems that stopped one."""
-        made, skipped = self.browse(), []
-        keys = self._pan_made_keys()
+        the dashboards made, and per dashboard name that could not be made
+        the problems that stopped it."""
+        made, skipped = self.browse(), {}
+        keys = self._pan_keys(CREATED_PARAM)
+        failed = self._pan_keys(FAILED_PARAM)
         group = self.env.ref(f"{MODULE}.dashboard_group_management")
         for spec in specs if specs is not None else self._pan_specs():
             if spec["app_model"] not in self.env or self._pan_existing(spec["key"]):
                 continue
             name, raw = self._pan_pick_file(spec)
             if name is None:
-                _logger.error("Dashboard %s not made:\n%s", spec["key"], "\n".join(raw))
-                skipped += raw
+                # A warning, once: the registry hook does not try it again.
+                _logger.warning(
+                    "Dashboard %s not made:\n%s", spec["key"], "\n".join(raw)
+                )
+                skipped[spec["name"]] = raw
+                failed.add(spec["key"])
                 continue
             data = json.loads(raw)
             dashboard = self.create(
@@ -160,9 +211,9 @@ class SpreadsheetDashboard(models.Model):
             _logger.info("Dashboard %s made from %s", spec["key"], name)
             made |= dashboard
             keys.add(spec["key"])
-        self.env["ir.config_parameter"].sudo().set_param(
-            CREATED_PARAM, ",".join(sorted(keys))
-        )
+            failed.discard(spec["key"])
+        self._pan_set_keys(CREATED_PARAM, keys)
+        self._pan_set_keys(FAILED_PARAM, failed)
         return made, skipped
 
     @api.model
@@ -175,4 +226,8 @@ class SpreadsheetDashboard(models.Model):
                 self.env._("Only an administrator can refresh the dashboards.")
             )
         made, skipped = self.sudo()._pan_create_dashboards()
-        return {"made": made.mapped("name"), "problems": skipped}
+        return {
+            "made": made.mapped("name"),
+            "not_made": list(skipped),
+            "problems": [line for lines in skipped.values() for line in lines],
+        }

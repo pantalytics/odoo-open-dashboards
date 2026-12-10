@@ -9,10 +9,17 @@ class ResConfigSettings(models.TransientModel):
 
     def action_pan_refresh_dashboards(self):
         result = self.env["spreadsheet.dashboard"].pan_refresh_dashboards()
-        if result["problems"]:
+        if result["not_made"]:
+            # The detail (files, fields) is in the server log, not on screen.
             message = self.env._(
-                "Some dashboards could not be made:\n%s", "\n".join(result["problems"])
+                "Not made: %s. The app installed for it is not the one this "
+                "dashboard is built for.",
+                ", ".join(result["not_made"]),
             )
+            if result["made"]:
+                message += " " + self.env._(
+                    "Dashboards added: %s.", ", ".join(result["made"])
+                )
             kind = "warning"
         elif result["made"]:
             message = self.env._("Dashboards added: %s.", ", ".join(result["made"]))

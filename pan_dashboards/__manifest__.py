@@ -9,6 +9,8 @@
     "website": "https://github.com/pantalytics/odoo-open-dashboards",
     "license": "LGPL-3",
     "depends": [
+        "account",
+        "base_setup",
         "spreadsheet_dashboard_oca",
         "mis_builder",
     ],
