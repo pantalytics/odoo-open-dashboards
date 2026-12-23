@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 from odoo.addons.pan_dashboards.models import spreadsheet_dashboard as module
 from odoo.exceptions import AccessError
+from odoo.service.model import call_kw
 from odoo.tests import TransactionCase, new_test_user, tagged
 
 MODULE = "pan_dashboards"
@@ -241,3 +242,46 @@ class TestDashboards(TransactionCase):
             self.env["res.config.settings"].create({}).action_pan_refresh_dashboards()
         )
         self.assertEqual(action["params"]["type"], "info")
+
+    def test_shares_follow_the_groups_of_the_dashboard(self):
+        """Who manages dashboards finds shared copies of the dashboards they are in
+        the groups of, and their own."""
+
+        manager = "spreadsheet_dashboard.group_dashboard_manager"
+        keeper = new_test_user(
+            self.env, "keeper", f"{manager},sales_team.group_sale_manager"
+        )
+        maker = new_test_user(
+            self.env, "maker", f"{manager},account.group_account_manager"
+        )
+        sales = self.env.ref("pan_dashboards.dashboard_sales")
+        cash = self.env.ref("pan_dashboards.dashboard_receivables")
+        Share = self.env["spreadsheet.dashboard.share"]
+        of_sales = Share.create({"dashboard_id": sales.id})
+        of_cash = Share.create({"dashboard_id": cash.id})
+        own = Share.with_user(keeper).create({"dashboard_id": cash.id})
+
+        def seen(user, method, *args):
+            return call_kw(Share.with_user(user), method, list(args), {})
+
+        def ids(user):
+            found = seen(user, "search_read", [], ["dashboard_id"])
+            return {row["id"] for row in found} & {of_sales.id, of_cash.id, own.id}
+
+        self.assertEqual(ids(keeper), {of_sales.id, own.id})
+        self.assertEqual(ids(maker), {of_cash.id, own.id})
+        listed = seen(keeper, "action_get_dashboard_shares", cash.id)
+        self.assertEqual([row["id"] for row in listed], own.ids)
+        counts = seen(keeper, "action_get_share_counts")
+        self.assertEqual(counts[cash.id], 1)
+        for method, args in (
+            ("read", [["access_token"]]),
+            ("write", [{"access_token": "x"}]),
+            ("unlink", []),
+        ):
+            with self.subTest(method), self.assertRaises(AccessError):
+                seen(keeper, method, of_cash.ids, *args)
+        with self.assertRaises(AccessError):
+            seen(keeper, "action_unshare", of_cash.ids)
+        seen(keeper, "action_unshare", of_sales.ids)
+        self.assertFalse(of_sales.exists())
