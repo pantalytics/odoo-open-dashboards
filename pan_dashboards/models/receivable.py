@@ -30,12 +30,16 @@ AGE_BUCKETS = [
 #   a bank, cash or credit card journal that are not those of a payment. Not always
 #   the bank line itself: OCA's account_reconcile_oca can make an entry beside it,
 # - in the currency of the payment when the open items have that one too, else in
-#   the company's (`member`).
+#   the company's (`own` in `member`).
 #
 # A payment that covers a credit note along with the invoices settles them all.
+#
+# There is no join of one CTE with another: PostgreSQL does not know how many rows
+# those have, and may compare each with each. Every step looks up by an index
+# (`item` is not materialized for that, OFFSET 0 keeps it per invoice), or groups.
 OPEN_ITEMS = SQL(
     """
-    WITH item AS (
+    WITH item AS NOT MATERIALIZED (
         SELECT aml.id,
                aml.move_id,
                aml.partner_id,
@@ -79,65 +83,63 @@ OPEN_ITEMS = SQL(
                SUM(amount_company) AS amount_company
         FROM payment
         GROUP BY move_ids, currency_id, sign
-    ), link AS (
-        SELECT id, UNNEST(move_ids) AS move_id FROM registered
-    ), own AS (
-        SELECT registered.id,
-               BOOL_AND(item.currency_id = registered.currency_id) AS currency
-        FROM registered
-        JOIN link ON link.id = registered.id
-        JOIN item ON item.move_id = link.move_id
-        GROUP BY registered.id
     ), arrived AS (
-        SELECT registered.id,
-               SUM(CASE WHEN aml.id = part.debit_move_id
-                        THEN part.debit_amount_currency
-                        ELSE -part.credit_amount_currency END) AS amount,
-               SUM(CASE WHEN aml.id = part.debit_move_id
-                        THEN part.amount ELSE -part.amount END) AS amount_company
-        FROM registered
-        JOIN link ON link.id = registered.id
-        JOIN account_move_line aml ON aml.move_id = link.move_id
-        JOIN account_account account ON account.id = aml.account_id
-             AND account.account_type = 'asset_receivable'
-        JOIN account_partial_reconcile part
-             ON aml.id IN (part.debit_move_id, part.credit_move_id)
-             AND part.create_date >= registered.since
-        JOIN account_move_line other
-             ON other.id = part.debit_move_id + part.credit_move_id - aml.id
-        JOIN account_move bank ON bank.id = other.move_id
-             AND bank.origin_payment_id IS NULL
-        JOIN account_journal journal ON journal.id = bank.journal_id
-             AND journal.type IN ('bank', 'cash', 'credit')
-        GROUP BY registered.id
+        SELECT link.*,
+               SUM(bank.amount) OVER registration AS arrived,
+               SUM(bank.amount_company) OVER registration AS arrived_company
+        FROM (SELECT *, UNNEST(move_ids) AS move_id FROM registered) link
+        CROSS JOIN LATERAL (
+            SELECT COALESCE(SUM(CASE WHEN aml.id = part.debit_move_id
+                                     THEN part.debit_amount_currency
+                                     ELSE -part.credit_amount_currency END), 0)
+                       AS amount,
+                   COALESCE(SUM(CASE WHEN aml.id = part.debit_move_id
+                                     THEN part.amount ELSE -part.amount END), 0)
+                       AS amount_company
+            FROM account_move_line aml
+            JOIN account_account account ON account.id = aml.account_id
+                 AND account.account_type = 'asset_receivable'
+            JOIN account_partial_reconcile part
+                 ON aml.id IN (part.debit_move_id, part.credit_move_id)
+                 AND part.create_date >= link.since
+            JOIN account_move_line other
+                 ON other.id = part.debit_move_id + part.credit_move_id - aml.id
+            JOIN account_move move ON move.id = other.move_id
+                 AND move.origin_payment_id IS NULL
+            JOIN account_journal journal ON journal.id = move.journal_id
+                 AND journal.type IN ('bank', 'cash', 'credit')
+            WHERE aml.move_id = link.move_id
+        ) bank
+        WINDOW registration AS (PARTITION BY link.id)
     ), member AS (
-        SELECT registered.id AS registered_id,
-               registered.sign,
-               item.id AS item_id,
-               item.date_due,
-               CASE WHEN own.currency
-                    THEN registered.amount
-                         - registered.sign * COALESCE(arrived.amount, 0)
-                    ELSE registered.amount_company
-                         - registered.sign * COALESCE(arrived.amount_company, 0)
-               END AS coming,
-               registered.sign * CASE WHEN own.currency
-                    THEN item.amount_residual_currency
-                    ELSE item.amount_residual
-               END AS size
-        FROM registered
-        JOIN own ON own.id = registered.id
-        JOIN link ON link.id = registered.id
-        JOIN item ON item.move_id = link.move_id
-        LEFT JOIN arrived ON arrived.id = registered.id
+        SELECT id AS registered_id,
+               item_id,
+               date_due,
+               CASE WHEN own THEN amount - sign * arrived
+                    ELSE amount_company - sign * arrived_company END AS coming,
+               sign * CASE WHEN own THEN amount_residual_currency
+                           ELSE amount_residual END AS size
+        FROM (
+            SELECT arrived.*,
+                   item.id AS item_id,
+                   item.date_due,
+                   item.amount_residual,
+                   item.amount_residual_currency,
+                   BOOL_AND(item.currency_id = arrived.currency_id)
+                       OVER (PARTITION BY arrived.id) AS own
+            FROM arrived
+            CROSS JOIN LATERAL (
+                SELECT * FROM item WHERE item.move_id = arrived.move_id OFFSET 0
+            ) item
+        ) line
     ), covered AS (
         SELECT item_id,
-               SUM(CASE
+               CASE
                    WHEN coming <= 0 THEN 0
                    WHEN total > 0 AND coming >= total THEN 1
                    WHEN size <= 0 THEN 0
                    ELSE LEAST(GREATEST(coming - before, 0), size) / size
-               END) AS part
+               END AS part
         FROM (
             SELECT member.*,
                    SUM(size) OVER (PARTITION BY registered_id) AS total,
@@ -147,22 +149,27 @@ OPEN_ITEMS = SQL(
                    ), 0) AS before
             FROM member
         ) line
-        GROUP BY item_id
+    ), open_part AS (
+        SELECT id, 1 - LEAST(SUM(part), 1) AS part
+        FROM (
+            SELECT id, 0 AS part FROM item
+            UNION ALL
+            SELECT item_id, part FROM covered
+        ) line
+        GROUP BY id
     )
     SELECT * FROM (
-        SELECT item.id,
-               item.move_id,
-               item.partner_id,
-               item.company_id,
-               item.date_due,
-               ROUND(
-                   item.amount_residual * (1 - LEAST(COALESCE(covered.part, 0), 1)),
-                   currency.decimal_places
-               ) AS amount_residual
-        FROM item
-        JOIN res_company company ON company.id = item.company_id
+        SELECT aml.id,
+               aml.move_id,
+               aml.partner_id,
+               aml.company_id,
+               COALESCE(aml.date_maturity, aml.date) AS date_due,
+               ROUND(aml.amount_residual * open_part.part, currency.decimal_places)
+                   AS amount_residual
+        FROM open_part
+        JOIN account_move_line aml ON aml.id = open_part.id
+        JOIN res_company company ON company.id = aml.company_id
         JOIN res_currency currency ON currency.id = company.currency_id
-        LEFT JOIN covered ON covered.item_id = item.id
     ) line
     WHERE amount_residual != 0
     """

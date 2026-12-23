@@ -303,8 +303,6 @@ class TestReceivables(AccountTestInvoicingCommon):
         self.env.cr.execute("ANALYZE account_move__account_payment")
         self.assertEqual(self.dso().open_receivable, 200 * (count + 1))
         query = self.env["pan.dashboards.receivable"]._table_query
-        self.env.cr.execute(SQL("EXPLAIN (ANALYZE, FORMAT JSON) %s", query))
-        [[plan]] = self.env.cr.fetchone()
 
         def work(node):
             """The rows this step and those below it went through."""
@@ -313,7 +311,17 @@ class TestReceivables(AccountTestInvoicingCommon):
             )
             return rows * node["Actual Loops"] + sum(map(work, node.get("Plans", [])))
 
-        self.assertLess(work(plan["Plan"]), 100 * count)
+        # Also without hash joins: PostgreSQL leaves them out when it expects a few
+        # rows, and it cannot know better in a query like this one.
+        self.env.cr.execute("SET LOCAL enable_mergejoin = off")
+        for off in ("enable_material", "enable_hashjoin"):
+            with self.subTest(off):
+                self.env.cr.execute(SQL("SET LOCAL %s = off", SQL.identifier(off)))
+                self.env.cr.execute(SQL("EXPLAIN (ANALYZE, FORMAT JSON) %s", query))
+                [[plan]] = self.env.cr.fetchone()
+                self.env.cr.execute(SQL("SET LOCAL %s = on", SQL.identifier(off)))
+                self.assertLess(work(plan["Plan"]), count * count / 5)
+        self.env.cr.execute("SET LOCAL enable_mergejoin = on")
 
     def test_one_payment_without_an_entry_for_more(self):
         self.without_entry()
