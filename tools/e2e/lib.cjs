@@ -38,6 +38,23 @@ function prepare() {
     }
 }
 
+/** The two companies and the Management dashboards. */
+function ids() {
+    const found = {};
+    for (const [name, value] of sql(
+        `SELECT name, id FROM res_company WHERE name LIKE 'E2E%'`
+    )) {
+        found[name === "E2E Dollar" ? "dollar" : "euro"] = Number(value);
+    }
+    for (const [name, value] of sql(
+        `SELECT name, res_id FROM ir_model_data WHERE module = 'pan_dashboards'
+            AND name LIKE 'dashboard\\_%' AND model = 'spreadsheet.dashboard'`
+    )) {
+        found[name.replace("dashboard_", "")] = Number(value);
+    }
+    return found;
+}
+
 async function user(login, options = {}) {
     browser ||= await chromium.launch();
     const context = await browser.newContext({
@@ -70,6 +87,7 @@ async function user(login, options = {}) {
         await page.fill("input[name=password]", login);
         await page.click("button[type=submit]");
         await page.waitForSelector(".o_web_client, .o_portal", {timeout: 60000});
+        await page.waitForFunction(() => odoo.__WOWL_DEBUG__?.root, null, {timeout: 60000});
     }
     page.rpc = (model, method, args = [], kwargs = {}) =>
         page.evaluate(
@@ -122,7 +140,7 @@ async function settle(page) {
             const {getters} = window.sheet;
             let busy = false;
             for (const sheetId of getters.getSheetIds()) {
-                for (const cell of Object.values(getters.getEvaluatedCells(sheetId))) {
+                for (const cell of getters.getEvaluatedCells(sheetId)) {
                     busy ||= /^Loading/.test(String(cell.message || cell.value));
                 }
             }
@@ -247,11 +265,11 @@ const errorsIn = (page) =>
         const {getters} = window.sheet;
         const found = [];
         for (const sheetId of getters.getSheetIds()) {
-            for (const [key, value] of Object.entries(
-                getters.getEvaluatedCells(sheetId)
-            )) {
+            for (const position of getters.getEvaluatedCellsPositions(sheetId)) {
+                const value = getters.getEvaluatedCell(position);
                 if (value.type === "error") {
-                    found.push(`${key}: ${value.value} ${value.message || ""}`);
+                    const {col, row} = position;
+                    found.push(`${col},${row}: ${value.value} ${value.message || ""}`);
                 }
             }
         }
@@ -318,6 +336,6 @@ async function run(tests, setup) {
 }
 
 module.exports = {
-    URL_, cell, chart, close, editSheet, errorsIn, figures, grab, openDashboard,
+    URL_, cell, chart, close, editSheet, errorsIn, figures, grab, ids, openDashboard,
     period, prepare, run, same, settle, shell, shot, sleep, sql, table, until, user,
 };

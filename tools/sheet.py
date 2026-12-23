@@ -30,8 +30,9 @@ CARD_COLORS = ("#EFF6FF", "#FFF7ED", "#F0FDF4", "#FEF2F2")
 CARD_WIDTH, CARD_HEIGHT, CARD_GAP = 220, 105, 10
 DEFAULT_ROW = 23
 # Two blocks of three columns (a pivot is a label and two measures) with a
-# gap between them; a list runs across both.
-COLUMNS = (260, 130, 130, 110, 260, 130, 130, 110)
+# gap between them; a list runs across both. All of it fits beside the list of
+# dashboards on a screen of 1440.
+COLUMNS = (240, 130, 130, 110, 240, 130, 130, 110)
 FULL_WIDTH = sum(COLUMNS[:7])
 HALF_WIDTH = sum(COLUMNS[:3])
 

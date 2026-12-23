@@ -8,6 +8,7 @@ Age is counted against today in SQL: a spreadsheet domain cannot say
 """
 
 from odoo import fields, models, tools
+from odoo.tools import SQL
 
 AGE_BUCKETS = [
     ("not_due", "Not due"),
@@ -47,6 +48,19 @@ class PanDashboardsReceivable(models.Model):
     age_bucket = fields.Selection(AGE_BUCKETS, string="Age", readonly=True)
     amount_residual = fields.Monetary(string="Open", readonly=True)
     amount_overdue = fields.Monetary(string="Overdue", readonly=True)
+
+    def _read_group_orderby(self, order, groupby_terms, query):
+        """Ages from young to old, and not by the letters of their keys."""
+        terms = dict(groupby_terms)
+        if "age_bucket" in terms:
+            keys = [key for key, _label in AGE_BUCKETS]
+            terms["age_bucket"] = SQL(
+                "array_position(%s::text[], %s::text)", keys, terms["age_bucket"]
+            )
+        orderby = super()._read_group_orderby(order, terms, query)
+        # Odoo adds the terms it sorts a customer or a company on.
+        groupby_terms.update({k: v for k, v in terms.items() if k != "age_bucket"})
+        return orderby
 
     def init(self):
         tools.drop_view_if_exists(self.env.cr, self._table)

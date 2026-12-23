@@ -289,12 +289,5 @@ for (const key of Object.keys(DASHBOARDS)) {
 e2e.run(TESTS, async () => {
     e2e.prepare();
     today = sql(`SELECT (now() AT TIME ZONE '${TZ}')::date`)[0][0];
-    for (const [name, value] of sql(`SELECT name, id FROM res_company WHERE name LIKE 'E2E%'`)) {
-        id[name === "E2E Dollar" ? "dollar" : "euro"] = Number(value);
-    }
-    for (const [name, value] of sql(
-        `SELECT name, res_id FROM ir_model_data WHERE module = 'pan_dashboards' AND name LIKE 'dashboard\\_%' AND model = 'spreadsheet.dashboard'`
-    )) {
-        id[name.replace("dashboard_", "")] = Number(value);
-    }
+    Object.assign(id, e2e.ids());
 });

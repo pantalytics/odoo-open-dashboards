@@ -71,6 +71,30 @@ class TestReceivables(AccountTestInvoicingCommon):
                 self.assertEqual(row.amount_overdue, 100 if bucket != "not_due" else 0)
                 self.assertEqual(row.date_due, self.today - timedelta(days=days_late))
 
+    def test_ages_from_young_to_old(self):
+        for days_late in (120, 61, 45, 1, -5):
+            self.invoice(100, days_late)
+        self.env.flush_all()
+        Receivable = self.env["pan.dashboards.receivable"]
+        domain = [("company_id", "=", self.env.company.id)]
+        ages = ["not_due", "1_30", "31_60", "61_90", "over_90"]
+        for order, wanted in (
+            ("", ages),
+            ("age_bucket", ages),
+            ("age_bucket desc", ages[::-1]),
+        ):
+            with self.subTest(order=order):
+                rows = Receivable.formatted_read_group(
+                    domain, ["age_bucket"], ["__count"], order=order
+                )
+                self.assertEqual([r["age_bucket"] for r in rows], wanted)
+        both = Receivable._read_group(domain, ["partner_id", "age_bucket"], ["__count"])
+        self.assertEqual([age for _partner, age, _count in both], ages)
+        sets = Receivable.formatted_read_grouping_sets(
+            domain, [[], ["age_bucket"], ["partner_id", "age_bucket"]], ["__count"]
+        )
+        self.assertEqual([r["age_bucket"] for r in sets[1]], ages)
+
     def test_customer_is_the_company(self):
         """A debtor is the company, not the contact the invoice went to."""
         self.assertEqual(self.rows(self.invoice(100, 10)).partner_id, self.customer)

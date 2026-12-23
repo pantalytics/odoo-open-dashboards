@@ -10,6 +10,7 @@ shipped version back over their changes.
 """
 
 import base64
+import hashlib
 import json
 import logging
 
@@ -294,6 +295,22 @@ class SpreadsheetDashboard(models.Model):
         self._pan_set_keys(CREATED_PARAM, keys)
         self._pan_set_keys(FAILED_PARAM, failed)
         return made, skipped
+
+    @api.model
+    def _pan_update_untouched(self, shipped):
+        """Give the Management dashboards nobody changed the file of today: those
+        whose content is a file shipped before (`shipped`, their sha256)."""
+        for spec in self._pan_specs():
+            dashboard = self._pan_existing(spec["key"])
+            if not dashboard or spec["app_model"] not in self.env:
+                continue
+            content = base64.b64decode(dashboard.spreadsheet_binary_data or b"")
+            if hashlib.sha256(content).hexdigest() not in shipped:
+                continue
+            name, raw = self._pan_pick_file(spec)
+            if name and not dashboard._pan_changes():
+                dashboard.spreadsheet_binary_data = base64.b64encode(raw)
+                _logger.info("Dashboard %s updated from %s", spec["key"], name)
 
     @api.model
     def pan_refresh_dashboards(self):

@@ -2,6 +2,9 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 """An upgrade goes on, and leaves alone what somebody deleted or changed."""
 
+import base64
+import hashlib
+
 from odoo.modules import Manifest
 from odoo.tests import TransactionCase, tagged
 from odoo.tools.convert import convert_file
@@ -113,3 +116,38 @@ class TestUpgrade(TransactionCase):
         self.env.ref(ACTION).context = "{'search_default_mysheets': 1}"
         self.upgrade()
         self.assertEqual(self.env.ref(ACTION).context, "{}")
+
+    def test_new_layout_only_where_nobody_changed_anything(self):
+        Dashboard = self.env["spreadsheet.dashboard"]
+        sales, receivables, crm = (
+            self.env.ref(f"pan_dashboards.dashboard_{key}")
+            for key in ("sales", "receivables", "crm")
+        )
+        # What an earlier version shipped: the same file but for one title.
+        before = {}
+        for dashboard in (sales, receivables, crm):
+            now = base64.b64decode(dashboard.spreadsheet_binary_data)
+            old = now.replace(b'"Dashboard"', b'"Before"')
+            self.assertNotEqual(old, now)
+            dashboard.spreadsheet_binary_data = base64.b64encode(old)
+            before[dashboard] = (old, now)
+        shipped = {hashlib.sha256(old).hexdigest() for old, _now in before.values()}
+        # Saved by somebody, and typed in but not saved yet.
+        receivables.spreadsheet_raw = dict(receivables.spreadsheet_raw, mine=1)
+        mine = receivables.spreadsheet_binary_data
+        crm.send_spreadsheet_message(
+            {
+                "type": "REMOTE_REVISION",
+                "version": 1,
+                "clientId": "x",
+                "serverRevisionId": "START_REVISION",
+                "nextRevisionId": "later",
+                "commands": [],
+            }
+        )
+        Dashboard._pan_update_untouched(shipped)
+        content = base64.b64decode(sales.spreadsheet_binary_data)
+        self.assertEqual(content, before[sales][1])
+        self.assertEqual(receivables.spreadsheet_binary_data, mine)
+        content = base64.b64decode(crm.spreadsheet_binary_data)
+        self.assertEqual(content, before[crm][0])

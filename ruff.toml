@@ -12,3 +12,5 @@ known-first-party = ["odoo"]
 [lint.per-file-ignores]
 # Odoo loads a module's files through these imports, in this order.
 "__init__.py" = ["F401", "I001"]
+# Read by an Odoo shell, which gives it `env`.
+"tools/e2e/data.py" = ["F821"]
