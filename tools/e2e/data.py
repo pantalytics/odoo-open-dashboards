@@ -391,4 +391,6 @@ else:
                     )
                     line.invalidate_recordset()
             env.cr.commit()
+    # A shell does not tell the running Odoo what to read again, such as languages.
+    env.registry.signal_changes()
     print("E2E-DATA-READY")
