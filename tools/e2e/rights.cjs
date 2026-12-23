@@ -51,14 +51,21 @@ const TESTS = {
         sql(`INSERT INTO res_groups_spreadsheet_dashboard_rel (spreadsheet_dashboard_id, res_groups_id)
             SELECT d, (SELECT res_id FROM ir_model_data WHERE module = 'base' AND name = 'group_user')
             FROM unnest(ARRAY[${id.sales}, ${id.receivables}]) d ON CONFLICT DO NOTHING`);
-        const page = await e2e.user("e2e_plain", {companies: [id.dollar, id.euro]});
-        for (const key of ["sales", "receivables"]) {
-            await e2e.openDashboard(page, id[key]);
-            const numbers = Object.entries(await e2e.figures(page)).filter(
-                ([, value]) => typeof value === "number" && value
-            );
-            same(`figures of ${key}`, numbers, []);
-            await e2e.shot(page, `rights-${key}`);
+        try {
+            const page = await e2e.user("e2e_plain", {companies: [id.dollar, id.euro]});
+            for (const key of ["sales", "receivables"]) {
+                await e2e.openDashboard(page, id[key]);
+                const numbers = Object.entries(await e2e.figures(page)).filter(
+                    ([, value]) => typeof value === "number" && value
+                );
+                same(`figures of ${key}`, numbers, []);
+                await e2e.shot(page, `rights-${key}`);
+            }
+        } finally {
+            sql(`DELETE FROM res_groups_spreadsheet_dashboard_rel
+                WHERE spreadsheet_dashboard_id IN (${id.sales}, ${id.receivables})
+                AND res_groups_id = (SELECT res_id FROM ir_model_data
+                    WHERE module = 'base' AND name = 'group_user')`);
         }
     },
     async "a seller sees the totals of their own orders only"() {

@@ -79,6 +79,26 @@ const TESTS = {
         await e2e.shot(last, "helpdesk-back");
         same("no errors", last.errors, []);
     },
+    async "Dashboards Pro itself is uninstalled and installed again"() {
+        const page = await e2e.user("admin");
+        const count = () => {
+            const [[found]] = sql(`SELECT COUNT(*) FROM ir_model_data
+                WHERE module = 'pan_dashboards' AND model = 'spreadsheet.dashboard'`);
+            return Number(found);
+        };
+        const before = count();
+        await module(page, "pan_dashboards", "button_immediate_uninstall");
+        same("none left", count(), 0);
+        await module(await e2e.user("admin"), "pan_dashboards", "button_immediate_install");
+        same("made again", count(), before);
+        Object.assign(id, e2e.ids());
+        const last = await e2e.user("admin");
+        for (const key of ["sales", "receivables", "crm", "helpdesk"]) {
+            await e2e.openDashboard(last, id[key]);
+            same(`${key}: errors`, await e2e.errorsIn(last), []);
+        }
+        same("no errors", last.errors, []);
+    },
 };
 
 e2e.run(TESTS, async () => {

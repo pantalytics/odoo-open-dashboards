@@ -60,6 +60,12 @@ Added here:
   meantime, or colleagues opened and left the spreadsheet twice or more: the
   message says so, and what was typed stays on the screen to copy.
   Undo needs the server: until it answers, the spreadsheet takes no new typing.
+- **One currency.** Amounts in another currency, of an order or of a second
+  company, are converted to that of the company in front, at Odoo's own rates.
+- **Texts stay texts.** A reference 00123 or a name that starts with = is the same
+  in a shared copy and in an xlsx. An uploaded Excel file keeps its texts, also
+  when another program wrote it.
+- **A dashboard prints on two pages** of A4 on its side (Ctrl+P).
 - **Shared spreadsheets are in the list.** Spreadsheets opens on everything
   you may see, not on My Sheets only.
 - **Only for apps you have.** A dashboard is made only when its app is
@@ -72,7 +78,8 @@ Added here:
 - **An upgrade keeps what you did.** The dashboards, the Management group, the
   MIS reports and the menu Receivables by age are yours: changed, renamed,
   hidden or deleted, an upgrade leaves them so. It does put back the module's
-  own screens (`ir.ui.view`) and access rights. Spreadsheets loses its filter
+  own screens (`ir.ui.view`) and access rights, and a new version of a dashboard
+  goes only to dashboards nobody changed. Spreadsheets loses its filter
   My Sheets again when an update of its own module put it back.
 - **Uninstalling removes the Management dashboards**, the ones you edited too.
   Copy a dashboard first to keep it: a copy stays.
@@ -105,6 +112,8 @@ Added here:
 
 ## Not there yet
 
+- Our titles and labels are in English only.
+- Days change at midnight UTC in the ages of receivables and the DSO.
 - A dashboard that is open does not follow somebody who is editing it: the
   reader sees the changes after opening it again.
 - No comments in cells and no named versions of a spreadsheet to go back to.
@@ -154,6 +163,8 @@ empty card.
 | `tools/build_dashboards.py`, `tools/helpdesk_dashboard.py`, `tools/sheet.py` | Write the dashboards; `--check` fails on a stale file |
 | `tools/ci_test.sh` | Installs the module with Sales, CRM, Invoicing and the OCA helpdesk in a fresh database with demo data and runs its tests. Docker by default; `ODOO_SRC=` for a local Odoo |
 | `tools/browser_test.cjs` | Types in Chromium while the connection fails, answers get lost and the server restarts (Playwright, against a running Odoo; by hand, not in CI) |
+| `tools/e2e/` | Checks every figure against SQL, and rights, sharing, editing, export, printing and installing, in a browser. `run.sh` runs all of it, by hand, on a database to throw away |
+| `docs/SCENARIOS.md` | What people do, what must happen, and which test runs it |
 | `tools/ci_version_bump.sh` | Fails when the module changed and its version did not go up |
 | `docs/screenshots/` | Each dashboard and both MIS reports, from a demo database |
 

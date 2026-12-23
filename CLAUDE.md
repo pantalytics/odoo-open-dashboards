@@ -15,6 +15,7 @@ python3 tools/build_dashboards.py --check         # the committed JSON is what t
 BASE_REF=origin/main tools/ci_version_bump.sh
 ruff check . && ruff format --check .
 ODOO_URL=http://127.0.0.1:8069 ODOO_RESTART="docker restart odoo" node tools/browser_test.cjs   # by hand: after a change to static/ or spreadsheet_abstract.py
+ODOO_URL=... ODOO_PSQL="docker exec -i db psql -U odoo mydb -At" ODOO_SHELL="..." ODOO_RESTART="..." tools/e2e/run.sh   # by hand, about 25 minutes, on a database to throw away (tools/e2e/lib.cjs)
 ```
 
 `OCA_DIR` holds checkouts named as on GitHub: `spreadsheet`, `mis-builder`,
@@ -34,6 +35,10 @@ ODOO_URL=http://127.0.0.1:8069 ODOO_RESTART="docker restart odoo" node tools/bro
 - A figure that needs today (age, "last 90 days") goes in a SQL view model
   (`models/receivable.py`), not in a spreadsheet domain: a domain cannot say
   "older than 30 days", and a model is something a person's AI can read too.
+- A change to the JSON reaches new installs only. For the others: a migration
+  that calls `_pan_update_untouched` with the sha256 of the files shipped before
+  (see `migrations/19.0.1.3.0`).
+- A new thing people can do gets a line in `docs/SCENARIOS.md` and a test.
 - MIS templates select accounts by `account_type`, never by code.
 - Fields we add to Odoo or OCA models carry the `pan_` prefix.
 - Bump `version` in `pan_dashboards/__manifest__.py` on every change to the

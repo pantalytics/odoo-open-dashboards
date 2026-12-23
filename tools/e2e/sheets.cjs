@@ -385,6 +385,70 @@ const TESTS = {
         ]);
         noErrors(page);
     },
+    async "names that look like something else, in an xlsx"() {
+        const page = await e2e.user("e2e_boss", {companies: [id.dollar]});
+        const names = ["00123", "TRUE", '=A1&"x"\\', `=${"y".repeat(300)}`, "12 Months"];
+        const made = await page.rpc("res.partner", "create", [
+            names.map((name) => ({name, comment: "E2E odd"})),
+        ]);
+        await act(page, {
+            type: "ir.actions.act_window",
+            name: "E2E odd names",
+            res_model: "res.partner",
+            views: [[false, "list"]],
+            domain: [["id", "in", made]],
+        });
+        await page.waitForSelector(".o_data_row");
+        await toSpreadsheet(page);
+        await insert(page);
+        await stored(page);
+        await page.locator(".o-topbar-menu", {hasText: "File"}).click();
+        const [download] = await Promise.all([
+            page.waitForEvent("download", {timeout: 20000}),
+            page.locator(".o-menu-item", {hasText: /xlsx/i}).first().click(),
+        ]);
+        const file = path.join(tmp, "names.xlsx");
+        await download.saveAs(file);
+        const [first] = Object.values(read(file));
+        const found = names.map((_, i) => first[`A${i + 2}`]?.value).sort();
+        same("the names", found, [...names].sort());
+        for (let i = 2; i < 7; i++) {
+            const {formula} = first[`A${i}`];
+            const outside = formula.replace(/"[^"]*"/g, "");
+            same(`only texts in ${formula.slice(0, 30)}`, /^(=?(CHAR\(\d+\)|&)*)$/.test(outside), true);
+        }
+        noErrors(page);
+    },
+    async "a list put in a spreadsheet that is there already"() {
+        const page = await e2e.user("e2e_boss", {companies: [id.dollar]});
+        const sheet = await create(page, {name: "E2E there already"});
+        await e2e.editSheet(page, sheet);
+        await type(page, "A1", "mine");
+        await stored(page);
+        await act(page, {
+            type: "ir.actions.act_window",
+            name: "E2E added",
+            res_model: "sale.order",
+            views: [[false, "list"]],
+        });
+        await page.waitForSelector(".o_data_row");
+        await toSpreadsheet(page);
+        await page.locator(".modal", {hasText: "Add to spreadsheet"}).waitFor();
+        await page.locator(".modal").getByText("Add to spreadsheet", {exact: true}).click();
+        const field = page.locator(".modal .o_field_widget[name=spreadsheet_id] input");
+        await field.fill("E2E there already");
+        await page.locator(".o-autocomplete--dropdown-item", {hasText: "E2E there already"}).first().click();
+        await insert(page);
+        same("on a sheet of its own", await holds(page), [2, 0, 1, 0]);
+        same("what was there", await cell(page, "Sheet1", "A1"), "mine");
+        await stored(page);
+        await page.reload();
+        await e2e.grab(page);
+        await e2e.settle(page);
+        same("after a refresh", await holds(page), [2, 0, 1, 0]);
+        await page.rpc("spreadsheet.spreadsheet", "unlink", [[sheet]]);
+        noErrors(page);
+    },
     async "upload an xlsx, and files that are none"() {
         const page = await e2e.user("e2e_boss");
         const good = path.join(tmp, "good.xlsx");
@@ -470,7 +534,7 @@ b = openpyxl.Workbook(); s = b.active; s.title = "Data"; s["A1"] = "büro 🚀";
         const page = await e2e.user("admin");
         const copy = [].concat(await page.rpc("spreadsheet.dashboard", "copy", [[id.sales]]))[0];
         await e2e.editSheet(page, copy, "spreadsheet.dashboard");
-        await type(page, "A60", "edited by hand");
+        await type(page, "A45", "edited by hand");
         await page.evaluate(() => {
             const {getters} = window.sheet;
             const matching = Object.fromEntries(
@@ -491,7 +555,7 @@ b = openpyxl.Workbook(); s = b.active; s.title = "Data"; s["A1"] = "büro 🚀";
             WHERE ${SALE}1 AND user_id IS NOT NULL GROUP BY 1 ORDER BY 2 LIMIT 1`);
         const reader = await e2e.user("admin");
         await e2e.openDashboard(reader, copy);
-        same("the text", (await e2e.table(reader, "A60", 1, 1))[0][0], "edited by hand");
+        same("the text", (await e2e.table(reader, "A45", 1, 1))[0][0], "edited by hand");
         await e2e.period(reader, undefined);
         await reader.evaluate((who) => {
             window.sheet.dispatch("SET_GLOBAL_FILTER_VALUE", {id: "e2e", value: {operator: "in", ids: [who]}});

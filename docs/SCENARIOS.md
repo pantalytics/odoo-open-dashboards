@@ -1,0 +1,146 @@
+# Scenarios
+
+What people do with the dashboards and spreadsheets, and what must happen. The last
+column says what runs it:
+
+- `unit`: `pan_dashboards/tests/` (`tools/ci_test.sh`)
+- `browser`: `tools/browser_test.cjs` and the scripts in `tools/e2e/`, all of them with
+  `tools/e2e/run.sh` against a running Odoo
+- `✗`: nobody ran it, with the reason
+
+Who: *manager* sees every Management dashboard, *seller* their own documents, *employee*
+no app at all, *admin* the administrator, *visitor* is not signed in.
+
+## The figures
+
+| Id | Who | Does | Expected | Runs |
+|---|---|---|---|---|
+| F1 | manager | opens Sales for five periods | revenue, orders, average, quotations, chart and tables equal SQL | `browser` numbers |
+| F2 | manager | opens Cash and receivables for five periods | cash, open, overdue, DSO, ages and debtors equal SQL, credit notes and payments counted | `browser` numbers |
+| F3 | manager | opens Pipeline for five periods | expected, weighted, count, won, stages and salespeople equal SQL | `browser` numbers |
+| F4 | manager | opens Helpdesk for five periods | open, unassigned, new, closed and late tickets equal SQL | `browser` numbers |
+| F5 | manager | switches to a company that keeps its books in euro | the same, in euro | `browser` numbers |
+| F6 | manager | selects two companies with other currencies | amounts converted to the company in front, never added as they are | `browser` numbers |
+| F7 | manager | swaps which of the two is in front | the same amounts in the other currency | `browser` numbers |
+| F8 | manager | has an order in another currency than the company | converted | `browser` numbers |
+| F9 | manager | reads receivables by age | not due first, over 90 days last, also when sorted the other way | `unit` |
+| F10 | manager | has an invoice due today, 1, 30, 45, 61 and 120 days late | each in its own age | `unit` |
+| F11 | manager | invoices a contact of a company | the company is the debtor | `unit` |
+| F12 | manager | registers a part payment, then the rest | the open amount drops, then the row goes | `unit` |
+| F13 | manager | registers a payment not yet on a statement | cash plus receivables does not move | `unit` |
+| F14 | manager | reads the DSO | open divided by the last 90 days invoiced, times 90 | `unit` |
+| F15 | manager | opens the P&L for each month | revenue, costs and expenses equal SQL | `browser` screens |
+| F16 | manager | opens the P&L for a year that starts in July | equal to SQL over those twelve months | `browser` screens |
+| F17 | manager | computes both MIS reports on demo data | no error in any cell | `unit` |
+| F18 | manager | clicks each title of each dashboard | the records behind it, as many as counted | `browser` screens |
+| F19 | manager | opens the dashboards in a company without a record | zeros, no error | `browser` apps |
+| F20 | manager | works around midnight in another time zone | ages follow the day of the server (UTC) | ✗ known: the day changes at midnight UTC |
+| F21 | manager | opens Odoo's own Warehouse Metrics and Timesheets | equal to SQL | ✗ not ours: Odoo's files, no change by us but the currency |
+
+## Reading a dashboard
+
+| Id | Who | Does | Expected | Runs |
+|---|---|---|---|---|
+| R1 | manager | reads in Dutch | dates 31-12-2026, amounts with a comma | `browser` screens |
+| R2 | manager | reads in Dutch | our titles in Dutch | ✗ there is no translation yet, they are English |
+| R3 | manager | opens all four on a phone of 390 px | figures and charts fit the width | `browser` screens |
+| R4 | manager | clicks through four dashboards before they load | the last one clicked is shown | `browser` screens |
+| R5 | manager | changes the period without a connection | no old figure under the new period; back after a refresh | `browser` screens |
+| R6 | manager | has customers with HTML, emoji, Arabic, 100 characters | shown as text | `browser` numbers, sheets |
+| R7 | manager | opens a dashboard a colleague is editing | sees what was typed until now | `unit` |
+| R8 | manager | leaves it open while a colleague edits | sees it after opening it again | ✗ known limit, in the README |
+| R9 | manager | reads a dashboard with a broken undo | it opens | `unit`, `browser` |
+| R10 | manager | adds a filter on salesperson, picks one | the count equals SQL for that person | `browser` sheets |
+| R11 | manager | opens a link to a deleted dashboard | a message, the others stay | `browser` apps |
+
+## Rights and sharing
+
+| Id | Who | Does | Expected | Runs |
+|---|---|---|---|---|
+| S1 | employee | asks for the Management dashboards, also by address | none, refused | `browser` rights |
+| S2 | employee | reads the receivables or DSO over the API | refused | `browser` rights |
+| S3 | employee | is given a dashboard of figures they may not read | not one figure | `browser` rights |
+| S4 | seller | is let in to Sales | totals of their own orders only | `browser` rights |
+| S5 | manager | turns a company off | its records are not counted | `unit`, `browser` rights |
+| S6 | visitor | opens the link of a shared copy | the figures of that moment, no query left in it | `browser` rights |
+| S7 | visitor | guesses the link | refused | `browser` rights |
+| S8 | manager | revokes the link | gone | `browser` rights |
+| S9 | visitor | opens it after who shared it lost the right | refused | `browser` rights |
+| S10 | employee | looks for shared copies of others | none | `browser` rights |
+| S11 | manager | clicks Share twice | one copy | `browser` screens |
+| S12 | employee | reads, writes, copies, deletes a spreadsheet of somebody else | refused, also its changes | `unit`, `browser` rights |
+| S13 | employee | opens a spreadsheet as reader | read only, a change over the API refused | `unit`, `browser` rights |
+| S14 | manager | loses the right while typing | a message that says so | `browser` |
+| S15 | manager of dashboards | edits and copies a dashboard | may, without being administrator | `unit` |
+| S16 | everybody | opens Spreadsheets | shared ones are in the list too | `unit` |
+
+## Making a spreadsheet
+
+| Id | Who | Does | Expected | Runs |
+|---|---|---|---|---|
+| M1 | manager | New, a name with emoji, HTML and Arabic, Edit | opens, stored | `browser` sheets |
+| M2 | manager | puts a pivot in a new spreadsheet | the total equals SQL | `browser` sheets |
+| M3 | manager | puts a list in one, with a name that starts with = | the name as it is | `browser` sheets |
+| M4 | manager | puts a graph in one | one chart | `browser` sheets |
+| M5 | manager | refreshes right after that | the same spreadsheet, with it in once | `browser` sheets |
+| M6 | manager | opens its address in another tab | the same spreadsheet | `browser` sheets |
+| M7 | manager | goes to a record and back by the breadcrumbs | in once, and the name is in the breadcrumbs | `browser` sheets |
+| M8 | manager | uploads an Excel file | texts, numbers and formulas | `browser` sheets |
+| M9 | manager | uploads one written by another program | the texts are there | `unit`, `browser` sheets |
+| M10 | manager | uploads an empty, half or other file | "is not an Excel file" | `unit`, `browser` sheets |
+| M11 | manager | adds to an existing spreadsheet | on a new sheet, once, what was there stays | `browser` sheets |
+| M12 | manager | makes a dashboard of a spreadsheet | with the last changes | `unit` |
+
+## Editing
+
+| Id | Who | Does | Expected | Runs |
+|---|---|---|---|---|
+| E1 | two managers | type in the same spreadsheet at once | both have everything | `unit`, `browser` |
+| E2 | two managers | type at once while the network fails | the same | `browser` |
+| E3 | manager | types while a change does not reach the server | a message, sent again, stored once | `browser` |
+| E4 | manager | types and the answer gets lost | stored once | `browser` |
+| E5 | manager | types while the server restarts | stored after it | `browser` |
+| E6 | manager | gets the connection back after a colleague typed | theirs first, then their own | `unit`, `browser` |
+| E7 | manager | gets it back after the content was replaced | a message, the text stays to copy | `browser` |
+| E8 | manager | leaves with changes not stored | is asked first | `browser` |
+| E9 | manager | closes the browser with changes not stored | is asked first | `browser` |
+| E10 | manager | is signed out while typing | a message, Try again works after signing in | `browser` |
+| E11 | manager | undoes after saving | no broken spreadsheet | `unit`, `browser` |
+| E12 | manager | types 1/0, a circle, an unknown function, a pivot that is not there | an error in that cell, the rest works, the same after opening again | `browser` sheets |
+| E13 | manager | types HTML and a link with a script | text; nothing runs | `browser` sheets |
+| E14 | manager | types 1234,5 and =SUM(A1;0,5) in Dutch | understood, and right for a colleague in English | `browser` sheets |
+| E15 | manager | pastes 40,000 cells | stored; a colleague opens it in seconds | `browser` sheets |
+| E16 | manager | refreshes a dashboard being edited | the same dashboard | `browser` sheets |
+| E17 | manager | copies a spreadsheet, deletes the first | the copy is whole, no changes left behind | `unit`, `browser` sheets |
+| E18 | manager | types in one a colleague deleted | a message | `browser` sheets |
+| E19 | manager | types in one a colleague archived | stored, there after restoring | `browser` sheets |
+| E20 | manager | edits on a phone | - | ✗ the editor is made for a desk, as in Odoo |
+
+## Out of Odoo
+
+| Id | Who | Does | Expected | Runs |
+|---|---|---|---|---|
+| X1 | manager | downloads a dashboard as xlsx, opens it | the same figures and tables | `browser` sheets |
+| X2 | manager | has names and references such as =1+1 Trading and 00123 | texts in the xlsx and the shared copy | `browser` sheets |
+| X3 | manager | downloads a spreadsheet with a name such as / *? | a file with values and formulas | `browser` sheets |
+| X4 | manager | prints each dashboard (Ctrl+P) | two pages of A4 on its side, no menus, no empty page | `browser` screens |
+| X5 | manager | prints with the menu of the browser | the same | ✗ prints what is on the screen, menus too: Odoo prepares only Ctrl+P |
+
+## Installing and upgrading
+
+| Id | Who | Does | Expected | Runs |
+|---|---|---|---|---|
+| I1 | admin | installs with some apps | a dashboard per app that is there | `unit` |
+| I2 | admin | installs an app later | its dashboard comes | `unit`, `browser` apps |
+| I3 | admin | uninstalls the helpdesk | its dashboard goes, the others work | `unit`, `browser` apps |
+| I4 | admin | installs it again | the dashboard is back, without errors | `browser` apps |
+| I5 | admin | has another helpdesk without SLA | the version without that card | `unit` |
+| I6 | admin | deletes a dashboard, upgrades | stays deleted | `unit` |
+| I7 | admin | clicks Refresh dashboards, twice | the missing ones are back, once | `unit`, `browser` apps |
+| I8 | manager | clicks Refresh dashboards over the API | refused | `unit` |
+| I9 | admin | upgrades with a dashboard nobody changed | gets the new layout | `unit`, by hand from 19.0.1.2.1 |
+| I10 | admin | upgrades with one somebody changed or is changing | left alone | `unit` |
+| I11 | admin | upgrades after renaming, hiding or deleting anything | left as it is | `unit` |
+| I12 | admin | starts Odoo with a dashboard nobody can read | Odoo starts | `unit` |
+| I13 | admin | uninstalls and reinstalls the module itself | the dashboards are made new | `browser` apps |
+| I14 | admin | updates Odoo so that a field a dashboard reads is gone | the tests fail, not the card | `unit` |
