@@ -201,19 +201,21 @@ const TESTS = {
         // On to a record and back through the breadcrumbs.
         await act(page, {
             type: "ir.actions.act_window",
+            name: "E2E orders",
             res_model: "sale.order",
             views: [[false, "list"]],
         });
         await page.waitForSelector(".o_data_row");
         await toSpreadsheet(page);
         await insert(page);
+        const title = "E2E orders";
         await act(page, {
             type: "ir.actions.act_window",
             res_model: "res.partner",
             views: [[false, "list"]],
         });
         await page.waitForSelector(".o_list_view .o_data_row");
-        await page.goBack();
+        await page.locator(".breadcrumb a", {hasText: title}).last().click();
         await page.waitForSelector(".o-grid");
         await e2e.grab(page);
         await e2e.settle(page);
@@ -465,7 +467,7 @@ b = openpyxl.Workbook(); s = b.active; s.title = "Data"; s["A1"] = "büro 🚀";
         noErrors(page);
     },
     async "a dashboard edited: readers see it, a filter added works"() {
-        const page = await e2e.user("e2e_boss", {companies: [id.dollar]});
+        const page = await e2e.user("admin");
         const copy = [].concat(await page.rpc("spreadsheet.dashboard", "copy", [[id.sales]]))[0];
         await e2e.editSheet(page, copy, "spreadsheet.dashboard");
         await type(page, "A60", "edited by hand");
@@ -485,8 +487,9 @@ b = openpyxl.Workbook(); s = b.active; s.title = "Data"; s["A1"] = "büro 🚀";
             });
         });
         await stored(page);
-        const [[seller]] = sql(`SELECT id FROM res_users WHERE login = 'e2e_seller'`);
-        const reader = await e2e.user("e2e_boss", {companies: [id.dollar]});
+        const [[seller, orders]] = sql(`SELECT user_id, COUNT(*) FROM sale_order
+            WHERE ${SALE}1 AND user_id IS NOT NULL GROUP BY 1 ORDER BY 2 LIMIT 1`);
+        const reader = await e2e.user("admin");
         await e2e.openDashboard(reader, copy);
         same("the text", (await e2e.table(reader, "A60", 1, 1))[0][0], "edited by hand");
         await e2e.period(reader, undefined);
@@ -495,7 +498,6 @@ b = openpyxl.Workbook(); s = b.active; s.title = "Data"; s["A1"] = "büro 🚀";
         }, Number(seller));
         await reader.waitForTimeout(400);
         await e2e.settle(reader);
-        const [[orders]] = sql(`SELECT COUNT(*) FROM sale_order WHERE ${SALE}${id.dollar} AND user_id = ${seller}`);
         close("orders of the seller", (await e2e.figures(reader)).Orders, orders);
         await page.rpc("spreadsheet.dashboard", "unlink", [[copy]]);
     },

@@ -6,6 +6,7 @@ import io
 import zipfile
 
 from odoo.exceptions import UserError
+from odoo.service.model import call_kw
 from odoo.tests import TransactionCase, tagged
 
 MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
@@ -29,9 +30,10 @@ class TestUpload(TransactionCase):
     def upload(self, content, name="figures.xlsx"):
         attachment = self.env["ir.attachment"].create({"name": name, "raw": content})
         Spreadsheet = self.env["spreadsheet.spreadsheet"]
-        return Spreadsheet.browse(
-            Spreadsheet.create_document_from_attachment(attachment.ids)["res_id"]
-        )
+        # As the button Upload does.
+        method = "create_document_from_attachment"
+        action = call_kw(Spreadsheet, method, ["", attachment.ids], {})
+        return Spreadsheet.browse(action["res_id"])
 
     def test_texts_in_the_cells(self):
         sheet = self.upload(

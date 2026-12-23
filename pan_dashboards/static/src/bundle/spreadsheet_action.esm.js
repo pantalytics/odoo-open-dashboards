@@ -1,6 +1,7 @@
 // Copyright 2026 Pantalytics
 // License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 import {ActionSpreadsheetOca} from "@spreadsheet_oca/spreadsheet/bundle/spreadsheet_action.esm";
+import {onMounted} from "@odoo/owl";
 import {patch} from "@web/core/utils/patch";
 
 // The address of an editor held the id of the record it was opened from: after a
@@ -19,6 +20,8 @@ patch(ActionSpreadsheetOca.prototype, {
                 spreadsheet_model: this.model,
             });
         }
+        // Its name in the breadcrumbs and the browser tab, not "Unnamed".
+        onMounted(() => this.env.config.setDisplayName?.(this.record.name || ""));
     },
     /** Once: whoever comes back through the breadcrumbs has it already. */
     async importData(model) {

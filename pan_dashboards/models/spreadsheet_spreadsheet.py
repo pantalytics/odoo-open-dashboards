@@ -7,7 +7,7 @@ import zipfile
 
 from lxml import etree
 
-from odoo import api, models
+from odoo import models
 from odoo.exceptions import UserError
 
 INLINE = b"inlineStr"
@@ -56,7 +56,6 @@ def _readable(content):
 class SpreadsheetSpreadsheet(models.Model):
     _inherit = "spreadsheet.spreadsheet"
 
-    @api.model
     def create_document_from_attachment(self, attachment_ids):
         for attachment in self.env["ir.attachment"].browse(attachment_ids):
             content = attachment.raw or b""
