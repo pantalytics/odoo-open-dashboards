@@ -10,4 +10,11 @@
         <field name="model_id" ref="model_pan_dashboards_dso"/>
         <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
+    <!-- What was typed since the last save is read and written through the
+         spreadsheet it belongs to (models/spreadsheet_abstract.py). -->
+    <record id="spreadsheet_oca_revision_rule" model="ir.rule">
+        <field name="name">Spreadsheet changes: through the spreadsheet only</field>
+        <field name="model_id" ref="spreadsheet_oca.model_spreadsheet_oca_revision"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
 </odoo>

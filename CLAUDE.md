@@ -14,6 +14,7 @@ OCA_DIR=/path/to/oca19 ODOO_SRC=/path/to/odoo ODOO_PYTHON=/path/to/python tools/
 python3 tools/build_dashboards.py --check         # the committed JSON is what the script writes
 BASE_REF=origin/main tools/ci_version_bump.sh
 ruff check . && ruff format --check .
+ODOO_URL=http://127.0.0.1:8069 ODOO_RESTART="docker restart odoo" node tools/browser_test.cjs   # by hand: after a change to static/ or spreadsheet_abstract.py
 ```
 
 `OCA_DIR` holds checkouts named as on GitHub: `spreadsheet`, `mis-builder`,

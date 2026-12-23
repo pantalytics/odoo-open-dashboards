@@ -41,6 +41,27 @@ Added here:
 - **Editable.** The dashboards are made with an external id that an upgrade
   does not overwrite, which is what `spreadsheet_dashboard_oca` reads as
   "may be edited". Change a card, add a sheet; the next upgrade keeps it.
+  Whoever has the right Dashboard, Admin edits and copies them.
+- **What was typed is there at once.** Every change is stored when it is made.
+  Readers of a dashboard, copies and a dashboard made from a spreadsheet have
+  them all, also when the editor closed the browser. Two people can type at
+  the same moment: a change that does not follow the last one is sent again
+  after it. When the last editor leaves, the changes become part of the
+  spreadsheet, and from then on they cannot be undone one by one. Only people
+  who may open a spreadsheet can read its changes.
+- **A change that cannot be stored is not lost in silence.** Without a
+  connection, or while the server restarts, a message stays on the screen and
+  the change is sent again every few seconds until the server has it, once.
+  What colleagues did in the meantime is put in first. When the server refuses
+  a change (signed out, no longer allowed to edit) the message says why, and
+  Try again sends it. Leaving the spreadsheet or closing the browser before all
+  is stored asks first: stay, or leave without those changes. The one case where
+  a change cannot be added any more is when the content was replaced in the
+  meantime, or colleagues opened and left the spreadsheet twice or more: the
+  message says so, and what was typed stays on the screen to copy.
+  Undo needs the server: until it answers, the spreadsheet takes no new typing.
+- **Shared spreadsheets are in the list.** Spreadsheets opens on everything
+  you may see, not on My Sheets only.
 - **Only for apps you have.** A dashboard is made only when its app is
   installed and every model and field it reads is there. Install CRM later
   and the Pipeline dashboard appears on the next restart. A dashboard you
@@ -48,6 +69,13 @@ Added here:
   **Refresh dashboards** puts back the missing ones without touching the
   others. Uninstall an app and its dashboard is unpublished until the app
   is back.
+- **An upgrade keeps what you did.** The dashboards, the Management group, the
+  MIS reports and the menu Receivables by age are yours: changed, renamed,
+  hidden or deleted, an upgrade leaves them so. It does put back the module's
+  own screens (`ir.ui.view`) and access rights. Spreadsheets loses its filter
+  My Sheets again when an update of its own module put it back.
+- **Uninstalling removes the Management dashboards**, the ones you edited too.
+  Copy a dashboard first to keep it: a copy stays.
 - **Receivables by age** (Invoicing, Reporting, Management, Receivables by age): every
   open receivable with its due date, days late and age bucket, counted
   against today, as a list and a pivot. The Cash and receivables dashboard
@@ -74,6 +102,18 @@ Added here:
 ![Helpdesk](docs/screenshots/dashboard-helpdesk.png)
 ![Management P&L](docs/screenshots/mis-management-pl.png)
 ![Cash and receivables, MIS](docs/screenshots/mis-cash-receivables.png)
+
+## Not there yet
+
+- A dashboard that is open does not follow somebody who is editing it: the
+  reader sees the changes after opening it again.
+- No comments in cells and no named versions of a spreadsheet to go back to.
+- No thumbnail of a spreadsheet in the list of the Spreadsheets app.
+- No Management dashboards for Purchase, Inventory, Manufacturing, Project and
+  Timesheets. OCA has two for Purchase (`spreadsheet_dashboard_purchase_oca`,
+  `spreadsheet_dashboard_purchase_stock_oca`).
+- Spreadsheets do not live in folders: they have tags, an owner, contributors
+  and readers.
 
 ## For a person's AI
 
@@ -113,6 +153,7 @@ empty card.
 | `pan_dashboards/data/dashboards/` | The dashboards, generated |
 | `tools/build_dashboards.py`, `tools/helpdesk_dashboard.py`, `tools/sheet.py` | Write the dashboards; `--check` fails on a stale file |
 | `tools/ci_test.sh` | Installs the module with Sales, CRM, Invoicing and the OCA helpdesk in a fresh database with demo data and runs its tests. Docker by default; `ODOO_SRC=` for a local Odoo |
+| `tools/browser_test.cjs` | Types in Chromium while the connection fails, answers get lost and the server restarts (Playwright, against a running Odoo; by hand, not in CI) |
 | `tools/ci_version_bump.sh` | Fails when the module changed and its version did not go up |
 | `docs/screenshots/` | Each dashboard and both MIS reports, from a demo database |
 
@@ -122,8 +163,8 @@ From OCA, branch 19.0, on the addons path (tested against these commits):
 
 - [OCA/spreadsheet](https://github.com/OCA/spreadsheet) `e9206c9`:
   `spreadsheet_dashboard_oca`, `spreadsheet_oca`
-- [OCA/mis-builder](https://github.com/OCA/mis-builder) `e8e7e92`: `mis_builder`
-- [OCA/server-ux](https://github.com/OCA/server-ux) `853b478`: `date_range`
+- [OCA/mis-builder](https://github.com/OCA/mis-builder) `ed6414a`: `mis_builder`
+- [OCA/server-ux](https://github.com/OCA/server-ux) `c3fa728`: `date_range`
 - [OCA/reporting-engine](https://github.com/OCA/reporting-engine) `8f62a3d`: `report_xlsx`
 
 `base_sparse_field`, `spreadsheet`, `spreadsheet_dashboard` and `account`
@@ -142,3 +183,5 @@ from OCA or from Odoo Enterprise. The dashboards were written from scratch
 in the format of Odoo Community's own (LGPL) dashboard files. The OCA
 modules it depends on are AGPL-3.0, so an installation that runs them
 together runs AGPL code; that is the OCA's licence, not ours.
+
+Written by Rutger's AI agent (Pantalytics), not reviewed by a human.

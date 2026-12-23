@@ -91,10 +91,88 @@ class SpreadsheetDashboard(models.Model):
             for s in self._pan_specs()
             if s["key"] not in done and s["app_model"] in self.env
         ]
-        if todo:
-            self.sudo()._pan_create_dashboards(todo)
-        self.sudo()._pan_sync_published()
+        # A dashboard that cannot be read must never keep Odoo from starting.
+        try:
+            with self.env.cr.savepoint():
+                if todo:
+                    self.sudo()._pan_create_dashboards(todo)
+                self.sudo()._pan_sync_published()
+        except Exception:
+            _logger.exception("The Management dashboards were not brought up to date")
         return res
+
+    def _compute_can_edit(self):
+        """As spreadsheet_dashboard_oca: what an upgrade puts back is not
+        edited. Here for everyone who manages dashboards, not only for who may
+        read external ids, and for a dashboard with more than one of those."""
+        fixed = set(self._pan_fixed_ids())
+        for dashboard in self:
+            dashboard.can_edit = dashboard._origin.id not in fixed
+
+    @api.model
+    def _search_can_edit(self, operator, value):
+        if operator not in ("in", "not in"):
+            return NotImplemented
+        editable = (True in value) == (operator == "in")
+        return [("id", "not in" if editable else "in", self._pan_fixed_ids())]
+
+    @api.model
+    def _pan_fixed_ids(self):
+        data = (
+            self.env["ir.model.data"]
+            .sudo()
+            .search(
+                [
+                    ("model", "=", self._name),
+                    ("module", "!=", "__export__"),
+                    ("noupdate", "=", False),
+                ]
+            )
+        )
+        return data.mapped("res_id")
+
+    def _get_serialized_readonly_dashboard(self):
+        """Readers get the changes made since the content was written too."""
+        body = super()._get_serialized_readonly_dashboard()
+        if pending := self._pan_messages():
+            body = json.dumps(dict(json.loads(body), revisions=pending))
+        return body
+
+    @api.model
+    def _get_view(self, view_id=None, view_type="form", **options):
+        """Who manages dashboards edits and copies them. Here and not in a view
+        of our own: an upgrade does not stop when the list looks different."""
+        arch, view = super()._get_view(view_id, view_type, **options)
+        for button in arch.xpath(
+            "//button[@name='open_spreadsheet' or @name='copy'][@groups]"
+        ):
+            button.set("groups", "spreadsheet_dashboard.group_dashboard_manager")
+        return arch, view
+
+    @api.model
+    def _pan_show_all_spreadsheets(self):
+        """Without the filter My Sheets, which hides what is shared with you.
+        An action somebody changed, or deleted, is left as it is."""
+        action = self.env.ref(
+            "spreadsheet_oca.spreadsheet_spreadsheet_act_window",
+            raise_if_not_found=False,
+        )
+        if action and action.context == "{'search_default_mysheets': 1}":
+            action.context = "{}"
+
+    @api.model
+    def _pan_group(self):
+        """The group Management, made again when a dashboard needs it."""
+        xml_id = f"{MODULE}.dashboard_group_management"
+        group = self.env.ref(xml_id, raise_if_not_found=False)
+        if not group:
+            group = self.env["spreadsheet.dashboard.group"].create(
+                {"name": "Management", "sequence": 5}
+            )
+            self.env["ir.model.data"]._update_xmlids(
+                [{"xml_id": xml_id, "record": group, "noupdate": True}]
+            )
+        return group
 
     @api.model
     def _pan_keys(self, param):
@@ -119,9 +197,11 @@ class SpreadsheetDashboard(models.Model):
                 continue
             try:
                 data = json.loads(base64.b64decode(dashboard.spreadsheet_binary_data))
-            except (TypeError, ValueError):
+                missing = {m for m in models_of(data) if m not in self.env}
+            except (AttributeError, KeyError, TypeError, ValueError):
+                # Somebody's own edit, a link typed by hand say: left alone.
+                _logger.warning("Dashboard %s cannot be read", spec["key"])
                 continue
-            missing = {m for m in models_of(data) if m not in self.env}
             if missing and dashboard.is_published:
                 dashboard.is_published = False
                 hidden.add(spec["key"])
@@ -165,7 +245,6 @@ class SpreadsheetDashboard(models.Model):
         made, skipped = self.browse(), {}
         keys = self._pan_keys(CREATED_PARAM)
         failed = self._pan_keys(FAILED_PARAM)
-        group = self.env.ref(f"{MODULE}.dashboard_group_management")
         for spec in specs if specs is not None else self._pan_specs():
             if spec["app_model"] not in self.env or self._pan_existing(spec["key"]):
                 continue
@@ -182,7 +261,7 @@ class SpreadsheetDashboard(models.Model):
             dashboard = self.create(
                 {
                     "name": spec["name"],
-                    "dashboard_group_id": group.id,
+                    "dashboard_group_id": self._pan_group().id,
                     "sequence": spec["sequence"],
                     "spreadsheet_binary_data": base64.b64encode(raw),
                     "group_ids": [

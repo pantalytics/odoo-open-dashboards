@@ -3,7 +3,7 @@
 {
     "name": "Dashboards Pro",
     "summary": "Management dashboards for Odoo Community: sales, cash and receivables, pipeline and helpdesk as editable spreadsheets, and a monthly management P&L",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.2.1",
     "category": "Productivity/Dashboard",
     "author": "Pantalytics",
     "website": "https://github.com/pantalytics/odoo-open-dashboards",
@@ -22,8 +22,14 @@
         "data/mis_cash_receivables.xml",
         "views/res_config_settings_views.xml",
         "views/receivable_views.xml",
+        "views/spreadsheet_views.xml",
     ],
+    "assets": {
+        "spreadsheet.o_spreadsheet": [
+            "pan_dashboards/static/src/bundle/*.esm.js",
+        ],
+    },
     "post_init_hook": "post_init_hook",
     "installable": True,
-    "application": False,
+    "application": True,
 }
