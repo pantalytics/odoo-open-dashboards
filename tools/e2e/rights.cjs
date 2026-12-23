@@ -28,6 +28,26 @@ async function share(page, label = "Share") {
     return (await made.json()).result.replace(/^https?:\/\/[^/]+/, e2e.URL_);
 }
 
+/** Lets a group in to some dashboards while `call` runs. */
+async function letIn(module, group, keys, call) {
+    const [[who]] = sql(`SELECT res_id FROM ir_model_data
+        WHERE module = '${module}' AND name = '${group}'`);
+    const added = sql(`INSERT INTO res_groups_spreadsheet_dashboard_rel
+            (spreadsheet_dashboard_id, res_groups_id)
+        SELECT d, ${who} FROM unnest(ARRAY[${keys.map((key) => id[key])}]) d
+        ON CONFLICT DO NOTHING RETURNING spreadsheet_dashboard_id`)
+        .map(([found]) => found)
+        .filter((found) => /^\d+$/.test(found));
+    try {
+        await call();
+    } finally {
+        if (added.length) {
+            sql(`DELETE FROM res_groups_spreadsheet_dashboard_rel
+                WHERE res_groups_id = ${who} AND spreadsheet_dashboard_id IN (${added})`);
+        }
+    }
+}
+
 const TESTS = {
     async "an employee has no Management dashboards"() {
         const page = await e2e.user("e2e_plain");
@@ -48,37 +68,37 @@ const TESTS = {
         }
     },
     async "a dashboard given to an employee shows no figure they may not read"() {
-        sql(`INSERT INTO res_groups_spreadsheet_dashboard_rel (spreadsheet_dashboard_id, res_groups_id)
-            SELECT d, (SELECT res_id FROM ir_model_data WHERE module = 'base' AND name = 'group_user')
-            FROM unnest(ARRAY[${id.sales}, ${id.receivables}]) d ON CONFLICT DO NOTHING`);
-        try {
+        await letIn("base", "group_user", ["sales", "receivables"], async () => {
             const page = await e2e.user("e2e_plain", {companies: [id.dollar, id.euro]});
             for (const key of ["sales", "receivables"]) {
                 await e2e.openDashboard(page, id[key]);
                 const numbers = Object.entries(await e2e.figures(page)).filter(
-                    ([, value]) => typeof value === "number" && value
+                    ([, value]) => typeof value === "number"
                 );
                 same(`figures of ${key}`, numbers, []);
                 await e2e.shot(page, `rights-${key}`);
             }
-        } finally {
-            sql(`DELETE FROM res_groups_spreadsheet_dashboard_rel
-                WHERE spreadsheet_dashboard_id IN (${id.sales}, ${id.receivables})
-                AND res_groups_id = (SELECT res_id FROM ir_model_data
-                    WHERE module = 'base' AND name = 'group_user')`);
-        }
+        });
     },
     async "a seller sees the totals of their own orders only"() {
-        const page = await e2e.user("e2e_seller", {companies: [id.dollar]});
-        await e2e.openDashboard(page, id.sales);
-        await e2e.period(page, undefined);
-        const found = await e2e.figures(page);
-        const [[count]] = sql(`SELECT COUNT(*) FROM sale_order WHERE state = 'sale'
-            AND company_id = ${id.dollar} AND user_id = (SELECT id FROM res_users WHERE login = 'e2e_seller')`);
-        close("orders", found.Orders, count);
-        const [[quotes]] = sql(`SELECT COUNT(*) FROM sale_order WHERE state IN ('draft', 'sent')
-            AND company_id = ${id.dollar} AND user_id = (SELECT id FROM res_users WHERE login = 'e2e_seller')`);
-        close("quotations", found["Open quotations (count)"], quotes);
+        await letIn("sales_team", "group_sale_salesman", ["sales", "receivables"], async () => {
+            const page = await e2e.user("e2e_seller", {companies: [id.dollar]});
+            await e2e.openDashboard(page, id.sales);
+            await e2e.period(page, undefined);
+            const found = await e2e.figures(page);
+            const count = (states) =>
+                sql(`SELECT COUNT(*) FROM sale_order WHERE state IN (${states})
+                    AND company_id = ${id.dollar}
+                    AND user_id = (SELECT id FROM res_users WHERE login = 'e2e_seller')`)[0][0];
+            close("orders", found.Orders, count("'sale'"));
+            close("quotations", found["Open quotations (count)"], count("'draft', 'sent'"));
+            // No receivables: an error, and not an empty bank beside it.
+            await e2e.openDashboard(page, id.receivables);
+            const numbers = Object.entries(await e2e.figures(page)).filter(
+                ([, value]) => typeof value === "number"
+            );
+            same("no figure of the receivables", numbers, []);
+        });
     },
     async "a company that is off is not in the figures"() {
         const page = await e2e.user("e2e_boss", {companies: [id.euro]});
@@ -117,6 +137,36 @@ const TESTS = {
         await boss.rpc("spreadsheet.dashboard.share", "action_unshare", [[Number(shareId)]]);
         const after = await visitor.request.get(`${e2e.URL_}/dashboard/data/${shareId}/${token}`);
         same("after revoking", after.status(), 404);
+    },
+    async "who manages dashboards finds shared copies of the dashboards they are in, and their own"() {
+        const model = "spreadsheet.dashboard.share";
+        const boss = await e2e.user("e2e_boss", {companies: [id.dollar]});
+        const made = {};
+        for (const key of ["sales", "receivables"]) {
+            await e2e.openDashboard(boss, id[key]);
+            made[key] = Number((await share(boss)).match(/share\/(\d+)/)[1]);
+        }
+        const keeper = await e2e.user("e2e_keeper", {companies: [id.dollar]});
+        const found = await keeper.rpc(model, "search_read", [
+            [["id", "in", Object.values(made)]],
+            ["dashboard_id"],
+        ]);
+        same("found", found.map((row) => row.id), [made.sales]);
+        same("listed", await keeper.rpc(model, "action_get_dashboard_shares", [id.receivables]), []);
+        const counts = await keeper.rpc(model, "action_get_share_counts");
+        same("counted", [id.sales, id.receivables].map((key) => key in counts), [true, false]);
+        for (const [method, args] of [
+            ["read", [["access_token", "full_url"]]],
+            ["write", [{name: "x"}]],
+            ["unlink", []],
+            ["action_unshare", []],
+        ]) {
+            await refused(method, () => keeper.rpc(model, method, [[made.receivables], ...args]));
+        }
+        await keeper.rpc(model, "action_unshare", [[made.sales]]);
+        const left = sql(`SELECT id FROM spreadsheet_dashboard_share
+            WHERE id IN (${Object.values(made)})`);
+        same("left", left.map(([share]) => Number(share)), [made.receivables]);
     },
     async "a shared copy stops when who shared it may no longer see the dashboard"() {
         const seller = await e2e.user("e2e_dutch", {companies: [id.dollar]});

@@ -16,26 +16,28 @@ no app at all, *admin* the administrator, *visitor* is not signed in.
 | Id | Who | Does | Expected | Runs |
 |---|---|---|---|---|
 | F1 | manager | opens Sales for five periods | revenue, orders, average, quotations, chart and tables equal SQL | `browser` numbers |
-| F2 | manager | opens Cash and receivables for five periods | cash, open, overdue, DSO, ages and debtors equal SQL, credit notes and payments counted | `browser` numbers |
+| F2 | manager | opens Cash and receivables for five periods | cash, open, overdue, DSO, ages and debtors equal SQL; credit notes, part payments and payments without an entry taken off | `browser` numbers |
 | F3 | manager | opens Pipeline for five periods | expected, weighted, count, won, stages and salespeople equal SQL | `browser` numbers |
 | F4 | manager | opens Helpdesk for five periods | open, unassigned, new, closed and late tickets equal SQL | `browser` numbers |
 | F5 | manager | switches to a company that keeps its books in euro | the same, in euro | `browser` numbers |
-| F6 | manager | selects two companies with other currencies | amounts converted to the company in front, never added as they are | `browser` numbers |
+| F6 | manager | selects two companies with other currencies | amounts converted to the company in front, once, never added as they are; purchases too, which Odoo converts itself | `browser` numbers, sheets |
 | F7 | manager | swaps which of the two is in front | the same amounts in the other currency | `browser` numbers |
 | F8 | manager | has an order in another currency than the company | converted | `browser` numbers |
 | F9 | manager | reads receivables by age | not due first, over 90 days last, also when sorted the other way | `unit` |
 | F10 | manager | has an invoice due today, 1, 30, 45, 61 and 120 days late | each in its own age | `unit` |
 | F11 | manager | invoices a contact of a company | the company is the debtor | `unit` |
 | F12 | manager | registers a part payment, then the rest | the open amount drops, then the row goes | `unit` |
-| F13 | manager | registers a payment not yet on a statement | cash plus receivables does not move | `unit` |
+| F13 | manager | registers a payment that is booked on an outstanding account | cash plus receivables does not move | `unit` |
 | F14 | manager | reads the DSO | open divided by the last 90 days invoiced, times 90 | `unit` |
 | F15 | manager | opens the P&L for each month | revenue, costs and expenses equal SQL | `browser` screens |
 | F16 | manager | opens the P&L for a year that starts in July | equal to SQL over those twelve months | `browser` screens |
 | F17 | manager | computes both MIS reports on demo data | no error in any cell | `unit` |
 | F18 | manager | clicks each title of each dashboard | the records behind it, as many as counted | `browser` screens |
 | F19 | manager | opens the dashboards in a company without a record | zeros, no error | `browser` apps |
-| F20 | manager | works around midnight in another time zone | ages follow the day of the server (UTC) | ✗ known: the day changes at midnight UTC |
-| F21 | manager | opens Odoo's own Warehouse Metrics and Timesheets | equal to SQL | ✗ not ours: Odoo's files, no change by us but the currency |
+| F20 | manager | works around midnight in another time zone | ages and DSO follow the day of the reader | `unit`, `browser` numbers |
+| F21 | manager | opens Odoo's own dashboards | amounts in the currency of the company in front | ✗ no script: Odoo's files, of which we change only how other currencies are added up (`browser` numbers, sheets test that on ours) |
+| F22 | manager | registers a payment without an entry (a bank journal without outstanding accounts, with an app that matches payments on the statement) | the invoice leaves the receivables at once, cash follows with the statement | `unit`, `browser` numbers |
+| F23 | manager | pays part of an invoice so, or several at once, or in another currency; the bank line comes later | what is left stays, the oldest is paid first, nothing is taken off twice | `unit` |
 
 ## Reading a dashboard
 
@@ -52,6 +54,7 @@ no app at all, *admin* the administrator, *visitor* is not signed in.
 | R9 | manager | reads a dashboard with a broken undo | it opens | `unit`, `browser` |
 | R10 | manager | adds a filter on salesperson, picks one | the count equals SQL for that person | `browser` sheets |
 | R11 | manager | opens a link to a deleted dashboard | a message, the others stay | `browser` apps |
+| R12 | manager | opens each dashboard on a screen of 1440 | every column whole, beside the list of dashboards | `browser` screens |
 
 ## Rights and sharing
 
@@ -60,7 +63,7 @@ no app at all, *admin* the administrator, *visitor* is not signed in.
 | S1 | employee | asks for the Management dashboards, also by address | none, refused | `browser` rights |
 | S2 | employee | reads the receivables or DSO over the API | refused | `browser` rights |
 | S3 | employee | is given a dashboard of figures they may not read | not one figure | `browser` rights |
-| S4 | seller | is let in to Sales | totals of their own orders only | `browser` rights |
+| S4 | seller | is let in to Sales and to Cash and receivables | totals of their own orders only; no figure of the receivables, not a 0 either | `browser` rights |
 | S5 | manager | turns a company off | its records are not counted | `unit`, `browser` rights |
 | S6 | visitor | opens the link of a shared copy | the figures of that moment, no query left in it | `browser` rights |
 | S7 | visitor | guesses the link | refused | `browser` rights |
@@ -73,6 +76,7 @@ no app at all, *admin* the administrator, *visitor* is not signed in.
 | S14 | manager | loses the right while typing | a message that says so | `browser` |
 | S15 | manager of dashboards | edits and copies a dashboard | may, without being administrator | `unit` |
 | S16 | everybody | opens Spreadsheets | shared ones are in the list too | `unit` |
+| S17 | manager of dashboards | looks for shared copies of others | only of dashboards whose groups they are in | `unit`, `browser` rights |
 
 ## Making a spreadsheet
 
@@ -85,11 +89,12 @@ no app at all, *admin* the administrator, *visitor* is not signed in.
 | M5 | manager | refreshes right after that | the same spreadsheet, with it in once | `browser` sheets |
 | M6 | manager | opens its address in another tab | the same spreadsheet | `browser` sheets |
 | M7 | manager | goes to a record and back by the breadcrumbs | in once, and the name is in the breadcrumbs | `browser` sheets |
-| M8 | manager | uploads an Excel file | texts, numbers and formulas | `browser` sheets |
-| M9 | manager | uploads one written by another program | the texts are there | `unit`, `browser` sheets |
+| M8 | manager | uploads an Excel file | numbers and formulas; texts as they are, also 00123, =1+1, 12E5, 10-12 and TRUE | `unit`, `browser` sheets |
+| M9 | manager | uploads one written by another program, with its texts in the cells | the same | `unit` |
 | M10 | manager | uploads an empty, half or other file | "is not an Excel file" | `unit`, `browser` sheets |
 | M11 | manager | adds to an existing spreadsheet | on a new sheet, once, what was there stays | `browser` sheets |
 | M12 | manager | makes a dashboard of a spreadsheet | with the last changes | `unit` |
+| M13 | manager | uploads a file that is too big unpacked | a message | `unit` |
 
 ## Editing
 
@@ -121,9 +126,9 @@ no app at all, *admin* the administrator, *visitor* is not signed in.
 | Id | Who | Does | Expected | Runs |
 |---|---|---|---|---|
 | X1 | manager | downloads a dashboard as xlsx, opens it | the same figures and tables | `browser` sheets |
-| X2 | manager | has names and references such as =1+1 Trading and 00123 | texts in the xlsx and the shared copy | `browser` sheets |
+| X2 | manager | has names, references and filters such as =1+1 Trading, 00123, 12E5, 3:30 PM and 12/25/2026 | texts in the shared copy and the xlsx, also after LibreOffice computed it again | `browser` sheets |
 | X3 | manager | downloads a spreadsheet with a name such as / *? | a file with values and formulas | `browser` sheets |
-| X4 | manager | prints each dashboard (Ctrl+P) | two pages of A4 on its side, no menus, no empty page | `browser` screens |
+| X4 | manager | prints each dashboard (Ctrl+P) | exactly two pages of A4 on its side, no menus | `browser` screens |
 | X5 | manager | prints with the menu of the browser | the same | ✗ prints what is on the screen, menus too: Odoo prepares only Ctrl+P |
 
 ## Installing and upgrading

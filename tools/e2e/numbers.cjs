@@ -107,43 +107,51 @@ const DASHBOARDS = {
             JOIN account_account a ON a.id = l.account_id
             JOIN res_company c ON c.id = l.company_id
             WHERE m.state = 'posted' AND l.company_id IN (${inn})`;
-        const open = `${lines} AND a.account_type = 'asset_receivable' AND l.amount_residual <> 0`;
-        const late = `AND COALESCE(l.date_maturity, l.date) < CURRENT_DATE`;
+        // A payment without an entry (its method has no outstanding account) leaves
+        // the invoice open: here each is for one invoice, in its currency.
+        const due = `(l.amount_residual * (1 - LEAST(1, COALESCE((
+            SELECT SUM(p.amount) FROM account_payment p
+            JOIN account_move__account_payment r ON r.payment_id = p.id
+            WHERE r.invoice_id = m.id AND p.move_id IS NULL
+              AND p.state IN ('in_process', 'paid')), 0) / NULLIF(l.amount_residual_currency, 0))))`;
+        const open = `${lines} AND a.account_type = 'asset_receivable'
+            AND l.amount_residual <> 0 AND ROUND(${due}, 2) <> 0`;
+        const late = `AND COALESCE(l.date_maturity, l.date) < date '${today}'`;
         const transit = `(SELECT payment_account_id FROM account_payment_method_line
                 WHERE payment_account_id IS NOT NULL
             UNION SELECT res_id FROM ir_model_data WHERE model = 'account.account'
                 AND name ~ '_account_journal_payment_(debit|credit)_account_id$')`;
-        const receivable = one(`SELECT SUM(l.amount_residual ${own}) ${open}`);
+        const receivable = one(`SELECT SUM(${due} ${own}) ${open}`);
         const invoiced = one(`SELECT SUM(m.amount_total_signed ${own}) FROM account_move m
             JOIN res_company c ON c.id = m.company_id
             WHERE m.state = 'posted' AND m.move_type IN ('out_invoice', 'out_refund')
-              AND m.company_id IN (${inn}) AND m.invoice_date > CURRENT_DATE - 90`);
+              AND m.company_id IN (${inn}) AND m.invoice_date > date '${today}' - 90`);
         const bought = `FROM account_move_line l JOIN account_move m ON m.id = l.move_id
             JOIN res_company c ON c.id = l.company_id
             WHERE m.state = 'posted' AND m.move_type IN ('out_invoice', 'out_refund')
               AND l.display_type = 'product' AND l.company_id IN (${inn})
               AND m.invoice_date BETWEEN '${p.from}' AND '${p.to}'`;
-        const age = `CURRENT_DATE - COALESCE(l.date_maturity, l.date)`;
+        const age = `date '${today}' - COALESCE(l.date_maturity, l.date)`;
         return {
             figures: {
                 "Cash and bank": one(`SELECT SUM(l.balance ${own}) ${lines}
                     AND (a.account_type = 'asset_cash' OR a.id IN ${transit})`),
                 "Open receivables": receivable,
-                Overdue: one(`SELECT SUM(l.amount_residual ${own}) ${open} ${late}`),
+                Overdue: one(`SELECT SUM(${due} ${own}) ${open} ${late}`),
                 "DSO (days)": invoiced > 0 ? Math.round((receivable / invoiced) * 90) : 0,
             },
             tables: [
                 {
                     at: "E4",
                     width: 3,
-                    rows: sql(`SELECT SUM(l.amount_residual ${own}),
-                            COALESCE(SUM(l.amount_residual ${own}) FILTER (WHERE TRUE ${late}), 0)
+                    rows: sql(`SELECT SUM(${due} ${own}),
+                            COALESCE(SUM(${due} ${own}) FILTER (WHERE TRUE ${late}), 0)
                         ${open} GROUP BY (SELECT commercial_partner_id FROM res_partner p
                             WHERE p.id = l.partner_id) ORDER BY 1 DESC LIMIT 10`),
                 },
             ],
             charts: {
-                "Open receivables by age": sql(`SELECT SUM(l.amount_residual ${own}) ${open}
+                "Open receivables by age": sql(`SELECT SUM(${due} ${own}) ${open}
                     GROUP BY CASE WHEN ${age} <= 0 THEN 0 WHEN ${age} <= 30 THEN 1
                         WHEN ${age} <= 60 THEN 2 WHEN ${age} <= 90 THEN 3 ELSE 4 END`),
                 "Invoiced by month": sql(`SELECT SUM(-l.balance ${own}) ${bought}
@@ -264,7 +272,18 @@ async function compare(page, key, companies, p) {
     return wrong;
 }
 
-const TESTS = {};
+const TESTS = {
+    async "the data has payments without an entry, in full and in part"() {
+        const [[full, part]] = sql(`SELECT
+                COUNT(*) FILTER (WHERE p.amount = m.amount_total),
+                COUNT(*) FILTER (WHERE p.amount < m.amount_total)
+            FROM account_payment p JOIN account_move__account_payment r ON r.payment_id = p.id
+            JOIN account_move m ON m.id = r.invoice_id
+            WHERE p.move_id IS NULL AND p.payment_type = 'inbound' AND m.amount_residual > 0
+              AND m.company_id IN (${id.dollar}, ${id.euro})`);
+        same("both", Number(full) > 0 && Number(part) > 0, true);
+    },
+};
 for (const key of Object.keys(DASHBOARDS)) {
     for (const [name, companies] of Object.entries(CASES)) {
         TESTS[`${key}, ${name}`] = async () => {

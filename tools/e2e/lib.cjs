@@ -8,6 +8,7 @@
 //   SHOTS        a folder for screenshots (none without it)
 const {execSync} = require("child_process");
 const fs = require("fs");
+const os = require("os");
 const path = require("path");
 const {chromium} = require("playwright");
 
@@ -27,6 +28,13 @@ function shell(code) {
     } catch (error) {
         throw new Error(`${error.stdout}\n${error.stderr}`.slice(-3000));
     }
+}
+
+/** A folder for files, gone when the script ends. */
+function folder() {
+    const made = fs.mkdtempSync(path.join(os.tmpdir(), "e2e-dashboards-"));
+    process.on("exit", () => fs.rmSync(made, {recursive: true, force: true}));
+    return made;
 }
 
 /** The records every script reads: random, the same at every run (data.py). */
@@ -336,6 +344,6 @@ async function run(tests, setup) {
 }
 
 module.exports = {
-    URL_, cell, chart, close, editSheet, errorsIn, figures, grab, ids, openDashboard,
+    URL_, cell, chart, close, editSheet, errorsIn, figures, folder, grab, ids, openDashboard,
     period, prepare, run, same, settle, shell, shot, sleep, sql, table, until, user,
 };

@@ -4,16 +4,16 @@
 //
 //   ODOO_URL=... ODOO_PSQL=... ODOO_SHELL=... node tools/e2e/sheets.cjs [name]
 //
-// Needs python3 with openpyxl, which opens what was downloaded.
+// Needs the app Purchase, and python3 with openpyxl, which opens what was downloaded, and LibreOffice
+// (soffice), which computes it again.
 const {execFileSync} = require("child_process");
 const fs = require("fs");
-const os = require("os");
 const path = require("path");
 const e2e = require("./lib.cjs");
 const {cell, close, same, sql, until} = e2e;
 
 const id = {};
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "e2e-"));
+const tmp = e2e.folder();
 const SALE = `state = 'sale' AND company_id = `;
 
 async function type(page, xc, text, enter = true) {
@@ -82,6 +82,22 @@ const holds = (page) =>
 
 const noErrors = (page, allowed = /^$/) =>
     same("no error for the user", page.errors.filter((e) => !allowed.test(e)), []);
+
+/** The file as another program saves it, with every formula computed again. */
+function recalculated(file) {
+    const out = path.join(tmp, "recalculated");
+    const profile = `-env:UserInstallation=file://${path.join(tmp, "office")}`;
+    const options = {stdio: "ignore", timeout: 120000};
+    execFileSync("soffice", [profile, "--headless", "--convert-to", "ods", "--outdir", out, file], options);
+    const between = path.join(out, `${path.basename(file, ".xlsx")}.ods`);
+    execFileSync("soffice", [profile, "--headless", "--convert-to", "xlsx", "--outdir", out, between], options);
+    return path.join(out, path.basename(file));
+}
+
+/** Texts the engine may take for a number, a date, a time, true or a formula. */
+const ODD = [
+    "00123", "12E5", "1e5", "10 AM", "3:30 PM", "12/25/2026", "1 2", "5\u00a0000", "TRUE", "=1+1",
+];
 
 const TESTS = {
     async "a new spreadsheet from the button New"() {
@@ -387,7 +403,10 @@ const TESTS = {
     },
     async "names that look like something else, in an xlsx"() {
         const page = await e2e.user("e2e_boss", {companies: [id.dollar]});
-        const names = ["00123", "TRUE", '=A1&"x"\\', `=${"y".repeat(300)}`, "12 Months"];
+        const admin = await e2e.user("admin");
+        const names = [
+            ...ODD, '=A1&"x"\\', '12/25/2026"', `=${"y".repeat(300)}`, "12 Months",
+        ];
         const made = await page.rpc("res.partner", "create", [
             names.map((name) => ({name, comment: "E2E odd"})),
         ]);
@@ -409,15 +428,163 @@ const TESTS = {
         ]);
         const file = path.join(tmp, "names.xlsx");
         await download.saveAs(file);
-        const [first] = Object.values(read(file));
-        const found = names.map((_, i) => first[`A${i + 2}`]?.value).sort();
-        same("the names", found, [...names].sort());
-        for (let i = 2; i < 7; i++) {
-            const {formula} = first[`A${i}`];
-            const outside = formula.replace(/"[^"]*"/g, "");
-            same(`only texts in ${formula.slice(0, 30)}`, /^(=?(CHAR\(\d+\)|&)*)$/.test(outside), true);
+        for (const [when, book] of [["as made", file], ["recalculated", recalculated(file)]]) {
+            const [first] = Object.values(read(book));
+            const cells = names.map((_, i) => first[`A${i + 2}`]);
+            same(`the names, ${when}`, cells.map((c) => c?.value).sort(), [...names].sort());
+            for (const {type: kind, formula, value} of cells) {
+                same(`${value} is a text, ${when}`, kind === "s" || kind === "f", true);
+                const outside = formula.replace(/"[^"]*"/g, "");
+                same(`only texts in ${formula.slice(0, 30)}`, /^(=?(CHAR\(\d+\)|&)*)$/.test(outside), true);
+            }
         }
+        await admin.rpc("res.partner", "unlink", [made]);
         noErrors(page);
+    },
+    async "names and a filter that look like something else, in a shared copy"() {
+        const page = await e2e.user("e2e_boss", {companies: [id.dollar]});
+        const admin = await e2e.user("admin");
+        const products = await page.rpc("product.product", "search", [
+            [["name", "=", "E2E product 1"]],
+        ]);
+        const partners = await page.rpc("res.partner", "create", [
+            ODD.map((name) => ({name, comment: "E2E odd"})),
+        ]);
+        const context = {allowed_company_ids: [id.dollar]};
+        const quotations = await page.rpc(
+            "sale.order",
+            "create",
+            [
+                partners.map((partner, i) => ({
+                    partner_id: partner,
+                    company_id: id.dollar,
+                    order_line: [[0, 0, {product_id: products[0], price_unit: 9e6 - i}]],
+                })),
+            ],
+            {context}
+        );
+        const copy = [].concat(await admin.rpc("spreadsheet.dashboard", "copy", [[id.sales]]))[0];
+        try {
+            await e2e.editSheet(admin, copy, "spreadsheet.dashboard");
+            await admin.evaluate(() => {
+                for (const [i, value] of ["00123", "10-12"].entries()) {
+                    window.sheet.dispatch("ADD_GLOBAL_FILTER", {
+                        filter: {
+                            id: `odd${i}`,
+                            type: "text",
+                            label: i ? "12E5" : "Reference",
+                            defaultValue: {operator: "ilike", strings: [value]},
+                        },
+                    });
+                }
+            });
+            await stored(admin);
+            await e2e.openDashboard(page, copy);
+            await e2e.shot(page, "odd-names");
+            const [made] = await Promise.all([
+                page.waitForResponse((r) => r.url().includes("action_get_share_url")),
+                page.locator(".o_control_panel button", {hasText: "Share"}).click(),
+            ]);
+            const link = (await made.json()).result.replace(/^https?:\/\/[^/]+/, e2e.URL_);
+            // What the page behind the link does: it opens the data in the engine.
+            const shown = await page.evaluate(async (url) => {
+                const {Model} = odoo.loader.modules.get("@odoo/o-spreadsheet");
+                const data = await (await fetch(url)).json();
+                const {getters} = new Model(data, {mode: "readonly"});
+                const sheets = getters.getSheetIds();
+                const at = (sheetId, col, row) => {
+                    const {type, value} = getters.getEvaluatedCell({sheetId, col, row});
+                    return [type, value];
+                };
+                return {
+                    texts: [...getters.getEvaluatedCells(sheets[0])]
+                        .filter(({type}) => type === "text")
+                        .map(({value}) => value),
+                    filters: [[0, 2], [1, 2], [0, 3], [1, 3]].map(([c, r]) => at(sheets.at(-1), c, r)),
+                    dates: [at(sheets.at(-1), 1, 1), at(sheets.at(-1), 2, 1)],
+                };
+            }, link.replace("/share/", "/data/"));
+            same("names that changed", ODD.filter((name) => !shown.texts.includes(name)), []);
+            const wanted = ["Reference", "00123", "12E5", "10-12"];
+            same("the filters", shown.filters, wanted.map((text) => ["text", text]));
+            same("the period", shown.dates.map(([kind]) => kind), ["number", "number"]);
+            const answer = await page.request.get(link.replace("/share/", "/download/"));
+            const file = path.join(tmp, "shared.xlsx");
+            fs.writeFileSync(file, await answer.body());
+            for (const [when, name] of [["as made", file], ["recalculated", recalculated(file)]]) {
+                const book = Object.values(read(name));
+                const cells = ["A3", "B3", "A4", "B4"].map((xc) => book.at(-1)[xc]);
+                same(`the filters in the xlsx, ${when}`, cells.map((c) => c?.value), wanted);
+                same("texts", cells.every((c) => c.type === "s" || c.type === "f"), true);
+                const texts = Object.values(book[0])
+                    .filter(({type}) => type === "s" || type === "f")
+                    .map(({value}) => value);
+                same(`names that changed in the xlsx, ${when}`, ODD.filter((n) => !texts.includes(n)), []);
+            }
+            noErrors(page);
+        } finally {
+            await admin.rpc("spreadsheet.dashboard", "unlink", [[copy]]);
+            await page.rpc("sale.order", "unlink", [quotations]);
+            await admin.rpc("res.partner", "unlink", [partners]);
+        }
+    },
+    async "purchases of two companies: in the currency of the one in front, once"() {
+        for (const companies of [
+            [id.dollar, id.euro],
+            [id.euro, id.dollar],
+            [id.euro],
+        ]) {
+            const [front] = companies;
+            const [[wanted]] = sql(`SELECT SUM(l.price_subtotal / COALESCE(o.currency_rate, 1)
+                    / CASE WHEN o.company_id = ${front} THEN 1 ELSE (
+                        SELECT rate FROM res_currency_rate r
+                        WHERE r.company_id = ${front} AND r.name <= CURRENT_DATE AND r.currency_id = (
+                            SELECT currency_id FROM res_company WHERE id = o.company_id)
+                        ORDER BY r.name DESC LIMIT 1) END)
+                FROM purchase_order_line l JOIN purchase_order o ON o.id = l.order_id
+                WHERE o.state = 'purchase' AND o.company_id IN (${companies})`);
+            same("there are purchases", Number(wanted) > 0, true);
+            const page = await e2e.user("e2e_boss", {companies});
+            for (const view of ["pivot", "graph"]) {
+                await page.evaluate(
+                    (v) =>
+                        odoo.__WOWL_DEBUG__.root.env.services.action.doAction(
+                            {
+                                type: "ir.actions.act_window",
+                                name: `E2E purchases ${v}`,
+                                res_model: "purchase.report",
+                                views: [[false, v]],
+                                domain: [["state", "=", "purchase"]],
+                                context: {
+                                    pivot_measures: ["untaxed_total"],
+                                    pivot_row_groupby: ["company_id"],
+                                    pivot_column_groupby: [],
+                                    graph_measure: "untaxed_total",
+                                    graph_groupbys: ["company_id"],
+                                },
+                            },
+                            {clearBreadcrumbs: true}
+                        ),
+                    view
+                );
+                await page.waitForSelector(".o_pivot table, .o_graph_renderer canvas");
+                await toSpreadsheet(page);
+                await insert(page);
+                const found = await page.evaluate(() => {
+                    const {getters} = window.sheet;
+                    const sheetId = getters.getActiveSheetId();
+                    const [chart] = getters.getChartIds(sheetId);
+                    if (chart) {
+                        const {data} = getters.getChartRuntime(chart).chartJsConfig;
+                        return data.datasets.flatMap((set) => set.data).reduce((a, b) => a + (b || 0), 0);
+                    }
+                    const values = [...getters.getEvaluatedCells(sheetId)].map((c) => c.value);
+                    return Math.max(...values.filter((v) => typeof v === "number"));
+                });
+                close(`${view}, company ${companies}`, found, wanted, 0.5);
+            }
+            noErrors(page);
+        }
     },
     async "a list put in a spreadsheet that is there already"() {
         const page = await e2e.user("e2e_boss", {companies: [id.dollar]});
@@ -454,7 +621,10 @@ const TESTS = {
         const good = path.join(tmp, "good.xlsx");
         execFileSync("python3", ["-I", "-c", `
 import sys, openpyxl
-b = openpyxl.Workbook(); s = b.active; s.title = "Data"; s["A1"] = "büro 🚀"; s["B1"] = 2; s["B2"] = "=B1*21"; b.save(sys.argv[1])`, good]);
+b = openpyxl.Workbook(); s = b.active; s.title = "Data"; s["A1"] = "büro 🚀"; s["B1"] = 2; s["B2"] = "=B1*21"
+for i, text in enumerate(sys.argv[2:]):
+    c = s.cell(3 + i, 1); c.value = text; c.data_type = "s"
+b.save(sys.argv[1])`, good, ...ODD, "0612345678", "10-12"]);
         const files = {
             "empty.xlsx": "",
             "text.xlsx": "this is no spreadsheet",
@@ -477,6 +647,9 @@ b = openpyxl.Workbook(); s = b.active; s.title = "Data"; s["A1"] = "büro 🚀";
         await e2e.settle(page);
         same("the text", await cell(page, "Data", "A1"), "büro 🚀");
         same("the formula", await cell(page, "Data", "B2"), 42);
+        const texts = [...ODD, "0612345678", "10-12"];
+        const found = await Promise.all(texts.map((_, i) => cell(page, "Data", `A${3 + i}`)));
+        same("texts that look like something else", found, texts);
         noErrors(page);
         for (const [name, content] of Object.entries(files)) {
             const file = path.join(tmp, name);

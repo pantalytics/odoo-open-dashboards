@@ -1,9 +1,10 @@
 # Runs in an Odoo shell (tools/e2e/lib.cjs). Random records, the same at every
 # run, in two companies of its own: E2E Dollar (USD) and E2E Euro (EUR), with
 # orders, invoices and quotations in both currencies. Users, password = login:
-#   e2e_boss   manages sales, invoicing and helpdesk, both companies, Auckland
+#   e2e_boss   manages sales, invoicing, purchases and helpdesk, both companies, Auckland
 #   e2e_dutch  the same in Dutch notation, Amsterdam
 #   e2e_plain  an employee without any app
+#   e2e_keeper manages dashboards and sales, no invoicing
 #   e2e_seller sees only their own orders and opportunities
 import random
 from datetime import datetime, time, timedelta
@@ -41,6 +42,7 @@ else:
         "sales_team.group_sale_manager",
         "account.group_account_manager",
         "helpdesk_mgmt.group_helpdesk_manager",
+        "purchase.group_purchase_user",
         "spreadsheet_oca.group_user",
         "base.group_multi_company",
         "base.group_multi_currency",
@@ -64,6 +66,14 @@ else:
             }
         )
 
+    person(
+        "e2e_keeper",
+        refs(
+            "base.group_user",
+            "sales_team.group_sale_manager",
+            "spreadsheet_dashboard.group_dashboard_manager",
+        ),
+    )
     boss = person("e2e_boss", managers, tz="Pacific/Auckland")
     env["base.language.install"].create(
         {
@@ -171,6 +181,38 @@ else:
             order.write({"state": state})
             order.write({"date_order": when})
         env.cr.commit()
+
+        if "purchase.order" in env:
+            if "stock.warehouse" in env and not env["stock.warehouse"].search(
+                [("company_id", "=", company.id)]
+            ):
+                env["stock.warehouse"].create(
+                    {
+                        "name": company.name,
+                        "code": company.currency_id.name,
+                        "company_id": company.id,
+                    }
+                )
+            for i in range(12):
+                purchase = cenv["purchase.order"].create(
+                    {
+                        "partner_id": rnd.choice(customers).id,
+                        "currency_id": rnd.choice([usd, eur]).id,
+                        "company_id": company.id,
+                        "order_line": [
+                            Command.create(
+                                {
+                                    "product_id": rnd.choice(products).id,
+                                    "product_qty": rnd.randint(1, 9),
+                                    "price_unit": round(rnd.uniform(1, 900), 2),
+                                    "tax_ids": False,
+                                }
+                            )
+                        ],
+                    }
+                )
+                purchase.button_confirm()
+            env.cr.commit()
 
         for i in range(80):
             kind = rnd.choice(

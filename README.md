@@ -62,8 +62,8 @@ Added here:
   Undo needs the server: until it answers, the spreadsheet takes no new typing.
 - **One currency.** Amounts in another currency, of an order or of a second
   company, are converted to that of the company in front, at Odoo's own rates.
-- **Texts stay texts.** A reference 00123 or a name that starts with = is the same
-  in a shared copy and in an xlsx. An uploaded Excel file keeps its texts, also
+- **Texts stay texts.** A reference 00123, 12E5 or 10-12, or a name that starts with
+  =, is the same in a shared copy, in an xlsx and in an uploaded Excel file, also
   when another program wrote it.
 - **A dashboard prints on two pages** of A4 on its side (Ctrl+P).
 - **Shared spreadsheets are in the list.** Spreadsheets opens on everything
@@ -85,7 +85,8 @@ Added here:
   Copy a dashboard first to keep it: a copy stays.
 - **Receivables by age** (Invoicing, Reporting, Management, Receivables by age): every
   open receivable with its due date, days late and age bucket, counted
-  against today, as a list and a pivot. The Cash and receivables dashboard
+  against today where the reader is, as a list and a pivot. A payment that Odoo
+  registers without a journal entry is taken off at once. The Cash and receivables dashboard
   reads it, and so can anyone with Invoicing access.
 - **Two MIS reports** (Invoicing, Reporting, MIS Reporting, MIS Reports), built on
   account types rather than account codes, so they work on any chart of
@@ -101,7 +102,10 @@ Added here:
     cards and the net position at each month end, and the money in and out
     of the bank in the month. Registering a payment moves it from receivable
     to in transit, so the net position does not drop on the day a customer
-    pays. The Cash and bank card on the dashboard counts it the same way. Instance: *Cash and receivables, last 6
+    pays. The Cash and bank card on the dashboard counts it the same way. When the
+    payment methods of the bank journal have no outstanding account, Odoo books
+    nothing until the bank statement: the invoice leaves the dashboard's receivables
+    when it is paid, and cash follows with the statement. Instance: *Cash and receivables, last 6
     months*.
 
 ![Cash and receivables](docs/screenshots/dashboard-receivables.png)
@@ -113,7 +117,6 @@ Added here:
 ## Not there yet
 
 - Our titles and labels are in English only.
-- Days change at midnight UTC in the ages of receivables and the DSO.
 - A dashboard that is open does not follow somebody who is editing it: the
   reader sees the changes after opening it again.
 - No comments in cells and no named versions of a spreadsheet to go back to.

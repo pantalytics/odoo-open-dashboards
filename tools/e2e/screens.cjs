@@ -6,14 +6,13 @@
 // Needs pdftotext and pdfinfo (poppler-utils).
 const {execFileSync} = require("child_process");
 const fs = require("fs");
-const os = require("os");
 const path = require("path");
 const e2e = require("./lib.cjs");
 const {close, same, sql} = e2e;
 
 const id = {};
 const KEYS = ["sales", "receivables", "crm", "helpdesk"];
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "e2e-"));
+const tmp = e2e.folder();
 
 /** The view links on the first sheet: {title: cell}. */
 const links = (page) =>
@@ -168,10 +167,34 @@ const TESTS = {
             const text = execFileSync("pdftotext", [file, "-"]).toString();
             same(`${key}: no menus`, /MANAGEMENT|Search\.\.\./.test(text), false);
             console.log(`      ${key}: ${pages} pages`);
-            same(`${key}: pages`, pages <= 3, true);
+            same(`${key}: pages`, pages, 2);
             await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
         }
         same("no errors", page.errors, []);
+    },
+    async "beside the list of dashboards, on a screen of 1440: every column whole"() {
+        const page = await e2e.user("e2e_boss", {companies: [id.dollar]});
+        for (const key of KEYS) {
+            await e2e.openDashboard(page, id[key]);
+            const [end, room] = await page.evaluate(() => {
+                const {getters} = window.sheet;
+                const [sheetId] = getters.getSheetIds();
+                let last = 0;
+                for (const {col} of getters.getEvaluatedCellsPositions(sheetId)) {
+                    last = Math.max(last, col);
+                }
+                // Up to here a column can be seen without scrolling.
+                const grid = document.querySelector(".o-grid-overlay").getBoundingClientRect();
+                const bar = document.querySelector(".o-scrollbar.vertical");
+                const right = Math.min(
+                    window.innerWidth,
+                    grid.right,
+                    bar ? bar.getBoundingClientRect().left : Infinity
+                );
+                return [getters.getColDimensions(sheetId, last).end, right - grid.left];
+            });
+            same(`${key}: the last column ends at ${end}, there is room for ${room}`, end <= room, true);
+        }
     },
     async "a phone: figures and charts fit, the period can be changed"() {
         const page = await e2e.user("e2e_boss", {
