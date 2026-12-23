@@ -138,35 +138,40 @@ const TESTS = {
         const after = await visitor.request.get(`${e2e.URL_}/dashboard/data/${shareId}/${token}`);
         same("after revoking", after.status(), 404);
     },
-    async "who manages dashboards finds shared copies of the dashboards they are in, and their own"() {
+    async "who manages dashboards finds the shared copies they made, the administrator all"() {
         const model = "spreadsheet.dashboard.share";
-        const boss = await e2e.user("e2e_boss", {companies: [id.dollar]});
         const made = {};
-        for (const key of ["sales", "receivables"]) {
-            await e2e.openDashboard(boss, id[key]);
-            made[key] = Number((await share(boss)).match(/share\/(\d+)/)[1]);
-        }
         const keeper = await e2e.user("e2e_keeper", {companies: [id.dollar]});
-        const found = await keeper.rpc(model, "search_read", [
-            [["id", "in", Object.values(made)]],
-            ["dashboard_id"],
-        ]);
-        same("found", found.map((row) => row.id), [made.sales]);
-        same("listed", await keeper.rpc(model, "action_get_dashboard_shares", [id.receivables]), []);
-        const counts = await keeper.rpc(model, "action_get_share_counts");
-        same("counted", [id.sales, id.receivables].map((key) => key in counts), [true, false]);
+        const boss = await e2e.user("e2e_boss", {companies: [id.dollar]});
+        for (const [who, page] of [["keeper", keeper], ["boss", boss]]) {
+            await e2e.openDashboard(page, id.sales);
+            made[who] = Number((await share(page)).match(/share\/(\d+)/)[1]);
+        }
+        const both = Object.values(made);
+        const find = async (page) => {
+            const found = await page.rpc(model, "search_read", [[["id", "in", both]], ["name"]]);
+            const listed = await page.rpc(model, "action_get_dashboard_shares", [id.sales]);
+            const ids = (rows) => rows.map((row) => row.id).filter((i) => both.includes(i)).sort((a, b) => a - b);
+            same("listed as found", ids(listed), ids(found));
+            return ids(found);
+        };
+        const admin = await e2e.user("admin");
+        same("found", await find(keeper), [made.keeper]);
+        same("found by the administrator", await find(admin), both);
         for (const [method, args] of [
             ["read", [["access_token", "full_url"]]],
             ["write", [{name: "x"}]],
             ["unlink", []],
             ["action_unshare", []],
         ]) {
-            await refused(method, () => keeper.rpc(model, method, [[made.receivables], ...args]));
+            await refused(method, () => keeper.rpc(model, method, [[made.boss], ...args]));
         }
-        await keeper.rpc(model, "action_unshare", [[made.sales]]);
-        const left = sql(`SELECT id FROM spreadsheet_dashboard_share
-            WHERE id IN (${Object.values(made)})`);
-        same("left", left.map(([share]) => Number(share)), [made.receivables]);
+        const left = () =>
+            sql(`SELECT id FROM spreadsheet_dashboard_share WHERE id IN (${both})`).map(([i]) => Number(i));
+        await keeper.rpc(model, "action_unshare", [[made.keeper]]);
+        same("left", left(), [made.boss]);
+        await admin.rpc(model, "action_unshare", [[made.boss]]);
+        same("left after the administrator", left(), []);
     },
     async "a shared copy stops when who shared it may no longer see the dashboard"() {
         const seller = await e2e.user("e2e_dutch", {companies: [id.dollar]});
