@@ -26,7 +26,9 @@ AGE_BUCKETS = [
 # So what such payments still bring in is taken off, the oldest item first:
 #
 # - payments for the same invoices count together (`registered`),
-# - less what the bank brought in for those invoices since (`arrived`),
+# - less what the bank brought in for those invoices since (`arrived`): entries in
+#   a bank, cash or credit card journal that are not those of a payment. Not always
+#   the bank line itself: OCA's account_reconcile_oca can make an entry beside it,
 # - in the currency of the payment when the open items have that one too, else in
 #   the company's (`member`).
 #
@@ -60,6 +62,12 @@ OPEN_ITEMS = SQL(
         JOIN account_move__account_payment rel ON rel.payment_id = pay.id
         WHERE pay.move_id IS NULL
           AND pay.state IN ('in_process', 'paid')
+          AND EXISTS (
+              SELECT 1
+              FROM account_move__account_payment open_rel
+              JOIN item ON item.move_id = open_rel.invoice_id
+              WHERE open_rel.payment_id = pay.id
+          )
         GROUP BY pay.id
     ), registered AS (
         SELECT ROW_NUMBER() OVER () AS id,
@@ -71,6 +79,15 @@ OPEN_ITEMS = SQL(
                SUM(amount_company) AS amount_company
         FROM payment
         GROUP BY move_ids, currency_id, sign
+    ), link AS (
+        SELECT id, UNNEST(move_ids) AS move_id FROM registered
+    ), own AS (
+        SELECT registered.id,
+               BOOL_AND(item.currency_id = registered.currency_id) AS currency
+        FROM registered
+        JOIN link ON link.id = registered.id
+        JOIN item ON item.move_id = link.move_id
+        GROUP BY registered.id
     ), arrived AS (
         SELECT registered.id,
                SUM(CASE WHEN aml.id = part.debit_move_id
@@ -79,7 +96,8 @@ OPEN_ITEMS = SQL(
                SUM(CASE WHEN aml.id = part.debit_move_id
                         THEN part.amount ELSE -part.amount END) AS amount_company
         FROM registered
-        JOIN account_move_line aml ON aml.move_id = ANY(registered.move_ids)
+        JOIN link ON link.id = registered.id
+        JOIN account_move_line aml ON aml.move_id = link.move_id
         JOIN account_account account ON account.id = aml.account_id
              AND account.account_type = 'asset_receivable'
         JOIN account_partial_reconcile part
@@ -88,7 +106,9 @@ OPEN_ITEMS = SQL(
         JOIN account_move_line other
              ON other.id = part.debit_move_id + part.credit_move_id - aml.id
         JOIN account_move bank ON bank.id = other.move_id
-             AND bank.statement_line_id IS NOT NULL
+             AND bank.origin_payment_id IS NULL
+        JOIN account_journal journal ON journal.id = bank.journal_id
+             AND journal.type IN ('bank', 'cash', 'credit')
         GROUP BY registered.id
     ), member AS (
         SELECT registered.id AS registered_id,
@@ -106,13 +126,10 @@ OPEN_ITEMS = SQL(
                     ELSE item.amount_residual
                END AS size
         FROM registered
-        JOIN item ON item.move_id = ANY(registered.move_ids)
+        JOIN own ON own.id = registered.id
+        JOIN link ON link.id = registered.id
+        JOIN item ON item.move_id = link.move_id
         LEFT JOIN arrived ON arrived.id = registered.id
-        CROSS JOIN LATERAL (
-            SELECT BOOL_AND(it.currency_id = registered.currency_id) AS currency
-            FROM item it
-            WHERE it.move_id = ANY(registered.move_ids)
-        ) own
     ), covered AS (
         SELECT item_id,
                SUM(CASE
@@ -163,6 +180,7 @@ DEPENDS = {
         "reconciled",
     ],
     "account.partial.reconcile": ["amount", "debit_move_id", "credit_move_id"],
+    "account.journal": ["type"],
     "account.payment": ["amount", "move_id", "state"],
 }
 

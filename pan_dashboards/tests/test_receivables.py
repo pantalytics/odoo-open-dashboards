@@ -6,9 +6,10 @@ from unittest.mock import patch
 
 from freezegun import freeze_time
 
-from odoo import fields
+from odoo import Command, fields
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.tests import tagged
+from odoo.tools import SQL
 
 
 @tagged("post_install", "-at_install")
@@ -153,6 +154,33 @@ class TestReceivables(AccountTestInvoicingCommon):
         suspense.account_id = receivable.account_id
         (suspense + receivable).reconcile()
 
+    def entry(self, moves, *amounts, journal=None):
+        """An entry that pays the invoices, each its amount."""
+        items = moves.line_ids.filtered(
+            lambda item: item.account_id.account_type == "asset_receivable"
+        )
+        journal = journal or self.journal
+        other = (
+            journal.default_account_id or self.company_data["default_account_assets"]
+        )
+        entry = self.env["account.move"].create(
+            {
+                "journal_id": journal.id,
+                "date": self.today,
+                "line_ids": [
+                    Command.create({"account_id": account.id, "balance": balance})
+                    for account, balance in [
+                        (other, sum(amounts)),
+                        *((items.account_id, -amount) for amount in amounts),
+                    ]
+                ],
+            }
+        )
+        entry.action_post()
+        paid = entry.line_ids.filtered(lambda item: item.account_id == items.account_id)
+        for item, line in zip(items.sorted("id"), paid.sorted("id"), strict=True):
+            (item + line).reconcile()
+
     def left(self, *moves):
         return [sum(self.rows(move).mapped("amount_residual")) for move in moves]
 
@@ -194,6 +222,98 @@ class TestReceivables(AccountTestInvoicingCommon):
         self.pay(move, 100)
         self.bank(move, 95)
         self.assertEqual(self.left(move), [200])
+
+    def test_the_bank_line_has_an_entry_of_its_own(self):
+        """OCA's account_reconcile_oca, with a bank journal that keeps its suspense
+        accounts, matches an entry in the bank journal and not the line itself."""
+        self.without_entry()
+        move = self.invoice(300, 40)
+        self.pay(move, 100)
+        self.entry(move, 100)
+        self.assertEqual(move.amount_residual, 200)
+        self.assertEqual(self.left(move), [200])
+        old, new = self.invoice(300, 40), self.invoice(500, 10)
+        self.pay(old + new, 350, group_payment=True)
+        self.assertEqual(self.left(old, new), [0, 450])
+        self.entry(old + new, 300, 50)
+        self.assertEqual(self.left(old, new), [0, 450])
+
+    def test_one_bank_line_for_more(self):
+        self.without_entry()
+        old, new = self.invoice(300, 40), self.invoice(500, 10)
+        self.pay(old + new, 350, group_payment=True)
+        self.bank(old + new, 350)
+        self.assertEqual(old.amount_residual + new.amount_residual, 450)
+        self.assertEqual(self.left(old, new), [0, 450])
+
+    def test_what_is_not_the_payment_counts_beside_it(self):
+        """A credit note and a miscellaneous entry matched with the invoice are not
+        the money of the payment: both come off, each once."""
+        self.without_entry()
+        move, other = self.invoice(300, 40), self.invoice(300, 40)
+        self.pay(move, 100)
+        self.pay(other, 100)
+        back = self.invoice(50, 5, move_type="out_refund")
+        items = (move + back).line_ids.filtered(
+            lambda item: item.account_id.account_type == "asset_receivable"
+        )
+        items.reconcile()
+        self.assertEqual(self.left(move, back), [150, 0])
+        self.entry(other, 50, journal=self.company_data["default_journal_misc"])
+        self.assertEqual(self.left(other), [150])
+
+    def copies(self, record, count, **values):
+        """Thousands of the same record, by SQL. `values` may use the number `n`."""
+        table = SQL.identifier(record._table)
+        changed = SQL(", ").join(
+            SQL("%s, %s", SQL("%s::text", name), SQL(value))
+            for name, value in {"id": "100000000 + n", **values}.items()
+        )
+        self.env.cr.execute(
+            SQL(
+                """INSERT INTO %(table)s
+                SELECT (jsonb_populate_record(old, jsonb_build_object(%(changed)s))).*
+                FROM %(table)s old, generate_series(1, %(count)s) n
+                WHERE old.id = %(id)s""",
+                table=table,
+                changed=changed,
+                count=count,
+                id=record.id,
+            )
+        )
+        self.env.cr.execute(SQL("ANALYZE %s", table))
+
+    def test_thousands_of_payments(self):
+        """The work grows with the invoices and the payments, not with the one times
+        the other: 2,000 of each are 4,000,000 pairs."""
+        self.without_entry()
+        move, count = self.invoice(300, 40), 2000
+        payment = self.pay(move, 100)
+        item = move.line_ids.filtered(lambda line: line.date_maturity)
+        self.env.flush_all()
+        moved = "100000000 + n"
+        self.copies(move, count, name="'COPY/' || n")
+        self.copies(item, count, move_id=moved)
+        self.copies(payment, count, name="'COPY/' || n")
+        self.env.cr.execute(
+            """INSERT INTO account_move__account_payment (invoice_id, payment_id)
+            SELECT 100000000 + n, 100000000 + n FROM generate_series(1, %s) n""",
+            [count],
+        )
+        self.env.cr.execute("ANALYZE account_move__account_payment")
+        self.assertEqual(self.dso().open_receivable, 200 * (count + 1))
+        query = self.env["pan.dashboards.receivable"]._table_query
+        self.env.cr.execute(SQL("EXPLAIN (ANALYZE, FORMAT JSON) %s", query))
+        [[plan]] = self.env.cr.fetchone()
+
+        def work(node):
+            """The rows this step and those below it went through."""
+            rows = node["Actual Rows"] + sum(
+                value for key, value in node.items() if key.startswith("Rows Removed")
+            )
+            return rows * node["Actual Loops"] + sum(map(work, node.get("Plans", [])))
+
+        self.assertLess(work(plan["Plan"]), 100 * count)
 
     def test_one_payment_without_an_entry_for_more(self):
         self.without_entry()
