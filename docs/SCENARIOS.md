@@ -38,6 +38,8 @@ no app at all, *admin* the administrator, *visitor* is not signed in.
 | F21 | manager | opens Odoo's own dashboards | amounts in the currency of the company in front | ✗ no script: Odoo's files, of which we change only how other currencies are added up (`browser` numbers, sheets test that on ours) |
 | F22 | manager | registers a payment without an entry (a bank journal without outstanding accounts, with an app that matches payments on the statement) | the invoice leaves the receivables at once, cash follows with the statement | `unit`, `browser` numbers |
 | F23 | manager | pays part of an invoice so, or several at once, or in another currency; the bank line comes later | what is left stays, the oldest is paid first, nothing is taken off twice | `unit` |
+| F24 | manager | has a bank journal that keeps its suspense accounts (OCA's account_reconcile_oca) | the bank entry takes the place of the payment, nothing is taken off twice; a credit note or miscellaneous entry comes off beside it | `unit` |
+| F25 | manager | has thousands of open invoices and payments without an entry | the dashboard opens as fast as without them | `unit`; by hand with 50,000 invoices and 5,000 payments |
 
 ## Reading a dashboard
 
@@ -76,7 +78,7 @@ no app at all, *admin* the administrator, *visitor* is not signed in.
 | S14 | manager | loses the right while typing | a message that says so | `browser` |
 | S15 | manager of dashboards | edits and copies a dashboard | may, without being administrator | `unit` |
 | S16 | everybody | opens Spreadsheets | shared ones are in the list too | `unit` |
-| S17 | manager of dashboards | looks for shared copies of others | only of dashboards whose groups they are in | `unit`, `browser` rights |
+| S17 | manager of dashboards | looks for shared copies of others | only their own, also of a dashboard they may read; the administrator finds all | `unit`, `browser` rights |
 
 ## Making a spreadsheet
 

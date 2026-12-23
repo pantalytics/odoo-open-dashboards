@@ -66,6 +66,8 @@ Added here:
   =, is the same in a shared copy, in an xlsx and in an uploaded Excel file, also
   when another program wrote it.
 - **A dashboard prints on two pages** of A4 on its side (Ctrl+P).
+- **A shared copy is for who made it.** Dashboards lists the copies you shared, and
+  the administrator sees and stops those of everybody. Who has the link sees the copy.
 - **Shared spreadsheets are in the list.** Spreadsheets opens on everything
   you may see, not on My Sheets only.
 - **Only for apps you have.** A dashboard is made only when its app is
@@ -86,7 +88,9 @@ Added here:
 - **Receivables by age** (Invoicing, Reporting, Management, Receivables by age): every
   open receivable with its due date, days late and age bucket, counted
   against today where the reader is, as a list and a pivot. A payment that Odoo
-  registers without a journal entry is taken off at once. The Cash and receivables dashboard
+  registers without a journal entry is taken off at once. Until its bank line is
+  matched, an early payment discount or an exchange difference may stay open, and
+  so may what is left when several payments cover the same invoices in part. The Cash and receivables dashboard
   reads it, and so can anyone with Invoicing access.
 - **Two MIS reports** (Invoicing, Reporting, MIS Reporting, MIS Reports), built on
   account types rather than account codes, so they work on any chart of
