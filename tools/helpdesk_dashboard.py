@@ -37,8 +37,8 @@ def helpdesk(with_sla):
     un_cell, _ = d.kpi("Unassigned", f'=PIVOT.VALUE({unassigned},"__count")')
     new_cell, _ = d.kpi("New in period", f'=PIVOT.VALUE({new},"__count")')
     closed_cell, _ = d.kpi("Closed in period", f'=PIVOT.VALUE({closed},"__count")')
-    d.card("Open tickets", open_cell, "not closed")
-    d.card("Unassigned", un_cell, "open, nobody on it")
+    d.card("Open tickets", open_cell)
+    d.card("Unassigned", un_cell)
     if with_sla:
         late = d.pivot(
             "SLA breached",
@@ -47,9 +47,9 @@ def helpdesk(with_sla):
             [("__count", "Breached")],
         )
         late_cell, _ = d.kpi("SLA breached", f'=PIVOT.VALUE({late},"__count")')
-        d.card("SLA breached", late_cell, "open and past the SLA")
-    d.card("New in period", new_cell, "created")
-    d.card("Closed in period", closed_cell, "closed")
+        d.card("SLA breached", late_cell)
+    d.card("New in period", new_cell)
+    d.card("Closed in period", closed_cell)
 
     d.title(
         "A2",

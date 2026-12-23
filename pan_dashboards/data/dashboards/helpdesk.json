@@ -325,7 +325,7 @@
    "colNumber": 8,
    "cols": {
     "0": {
-     "size": 240
+     "size": 230
     },
     "1": {
      "size": 130
@@ -337,7 +337,7 @@
      "size": 110
     },
     "4": {
-     "size": 240
+     "size": 230
     },
     "5": {
      "size": 130
@@ -359,9 +359,6 @@
       "background": "#EFF6FF",
       "baselineColorDown": "#DC6965",
       "baselineColorUp": "#00A04A",
-      "baselineDescr": {
-       "text": "not closed"
-      },
       "baselineMode": "text",
       "chartId": "78985782-ef5a-535c-8880-0e084944cf19",
       "humanize": false,
@@ -389,9 +386,6 @@
       "background": "#FFF7ED",
       "baselineColorDown": "#DC6965",
       "baselineColorUp": "#00A04A",
-      "baselineDescr": {
-       "text": "open, nobody on it"
-      },
       "baselineMode": "text",
       "chartId": "ca0e3b13-c294-5c4c-bea6-b465f40b69a9",
       "humanize": false,
@@ -419,9 +413,6 @@
       "background": "#F0FDF4",
       "baselineColorDown": "#DC6965",
       "baselineColorUp": "#00A04A",
-      "baselineDescr": {
-       "text": "created"
-      },
       "baselineMode": "text",
       "chartId": "e6a56e89-a325-5bb9-a36a-6bc9c348d7bf",
       "humanize": false,
@@ -449,9 +440,6 @@
       "background": "#FEF2F2",
       "baselineColorDown": "#DC6965",
       "baselineColorUp": "#00A04A",
-      "baselineDescr": {
-       "text": "closed"
-      },
       "baselineMode": "text",
       "chartId": "ad8c6aa2-560c-5495-a25d-f8788a5a96de",
       "humanize": false,
@@ -524,7 +512,7 @@
      },
      "row": 2,
      "tag": "chart",
-     "width": 500
+     "width": 490
     },
     {
      "col": 0,
@@ -580,7 +568,7 @@
      },
      "row": 18,
      "tag": "chart",
-     "width": 1110
+     "width": 1090
     }
    ],
    "formats": {},

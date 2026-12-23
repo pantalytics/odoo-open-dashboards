@@ -310,7 +310,7 @@
    "colNumber": 8,
    "cols": {
     "0": {
-     "size": 240
+     "size": 230
     },
     "1": {
      "size": 130
@@ -322,7 +322,7 @@
      "size": 110
     },
     "4": {
-     "size": 240
+     "size": 230
     },
     "5": {
      "size": 130
@@ -344,9 +344,6 @@
       "background": "#EFF6FF",
       "baselineColorDown": "#DC6965",
       "baselineColorUp": "#00A04A",
-      "baselineDescr": {
-       "text": "confirmed, untaxed"
-      },
       "baselineMode": "text",
       "chartId": "062a6041-2cf1-50c7-ac4b-1a302b7e31df",
       "humanize": false,
@@ -374,9 +371,6 @@
       "background": "#FFF7ED",
       "baselineColorDown": "#DC6965",
       "baselineColorUp": "#00A04A",
-      "baselineDescr": {
-       "text": "confirmed"
-      },
       "baselineMode": "text",
       "chartId": "deb97ceb-b591-57af-98dd-7a1cb6a09573",
       "humanize": false,
@@ -404,9 +398,6 @@
       "background": "#F0FDF4",
       "baselineColorDown": "#DC6965",
       "baselineColorUp": "#00A04A",
-      "baselineDescr": {
-       "text": "untaxed"
-      },
       "baselineMode": "text",
       "chartId": "9e36da08-c65e-5332-bf87-9464d3f6f81d",
       "humanize": false,
@@ -519,7 +510,7 @@
      },
      "row": 2,
      "tag": "chart",
-     "width": 1110
+     "width": 1090
     }
    ],
    "formats": {},
@@ -583,7 +574,7 @@
     "B1": "=_t(\"Value\")",
     "B2": "=PIVOT.VALUE(1,\"price_subtotal\")",
     "B3": "=PIVOT.VALUE(1,\"order_reference\")",
-    "B4": "=IFERROR(B2/B3, 0)",
+    "B4": "=IF(ISERROR(B2), B2, IFERROR(B2/B3, 0))",
     "B5": "=PIVOT.VALUE(2,\"amount_untaxed\")",
     "B6": "=PIVOT.VALUE(2,\"__count\")",
     "C1": "=_t(\"Shown\")",

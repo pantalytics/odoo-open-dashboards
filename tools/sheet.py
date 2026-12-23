@@ -31,8 +31,8 @@ CARD_WIDTH, CARD_HEIGHT, CARD_GAP = 220, 105, 10
 DEFAULT_ROW = 23
 # Two blocks of three columns (a pivot is a label and two measures) with a
 # gap between them; a list runs across both. All of it fits beside the list of
-# dashboards on a screen of 1440.
-COLUMNS = (240, 130, 130, 110, 240, 130, 130, 110)
+# dashboards and a scroll bar on a screen of 1440.
+COLUMNS = (230, 130, 130, 110, 230, 130, 130, 110)
 FULL_WIDTH = sum(COLUMNS[:7])
 HALF_WIDTH = sum(COLUMNS[:3])
 
@@ -165,6 +165,8 @@ class Dashboard:
 
     # -- the visible sheet ---------------------------------------------
     def card(self, title, key_cell, note=None, note_cell=None):
+        """A card. The note stands after the figure in `note_cell`, and is not
+        shown without one."""
         i = self.cards
         self.cards += 1
         fid = stable_id(self.key, "card", title)

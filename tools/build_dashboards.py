@@ -40,6 +40,12 @@ OPEN_OPPORTUNITIES = [["type", "=", "opportunity"], ["won_status", "=", "pending
 WON = [["type", "=", "opportunity"], ["won_status", "=", "won"]]
 
 
+def ratio(part, whole, formula="={}"):
+    """One figure over another: 0 when there is nothing to divide by, an error when
+    the reader may not see it."""
+    return formula.format(f"IF(ISERROR({part}), {part}, IFERROR({part}/{whole}, 0))")
+
+
 def sales():
     d = Dashboard("sales")
     orders = d.pivot(
@@ -58,16 +64,16 @@ def sales():
     )
     revenue, rev = d.kpi("Revenue", f'=PIVOT.VALUE({orders},"price_subtotal")')
     count, cnt = d.kpi("Orders", f'=PIVOT.VALUE({orders},"order_reference")')
-    average, _ = d.kpi("Average order", f"=IFERROR({rev}/{cnt}, 0)")
+    average, _ = d.kpi("Average order", ratio(rev, cnt))
     open_amount, _ = d.kpi(
         "Open quotations", f'=PIVOT.VALUE({quotes},"amount_untaxed")'
     )
     open_count, _ = d.kpi(
         "Open quotations (count)", f'=PIVOT.VALUE({quotes},"__count")'
     )
-    d.card("Revenue", revenue, "confirmed, untaxed")
-    d.card("Orders", count, "confirmed")
-    d.card("Average order", average, "untaxed")
+    d.card("Revenue", revenue)
+    d.card("Orders", count)
+    d.card("Average order", average)
     d.card("Open quotations", open_amount, "quotations", open_count)
 
     d.title(
@@ -157,19 +163,26 @@ def receivables():
         [],
         [("amount_residual", "Open"), ("amount_overdue", "Overdue")],
     )
-    cash_cell, _ = d.kpi("Cash and bank", f'=PIVOT.VALUE({cash},"balance")')
-    open_cell, _ = d.kpi("Open receivables", f'=PIVOT.VALUE({open_},"amount_residual")')
+    # Who may read orders but no receivables gets no error on journal items but
+    # nothing: an error here too, not 0 as if the bank is empty.
+    owed = f'PIVOT.VALUE({open_},"amount_residual")'
+    cash_cell, _ = d.kpi(
+        "Cash and bank",
+        f'=IF(ISERROR({owed}), {owed}, PIVOT.VALUE({cash},"balance"))',
+    )
+    open_cell, _ = d.kpi("Open receivables", f"={owed}")
     overdue_cell, _ = d.kpi("Overdue", f'=PIVOT.VALUE({open_},"amount_overdue")')
-    days = (
-        f'=ROUND(IFERROR(PIVOT.VALUE({dso},"open_receivable")'
-        f'/PIVOT.VALUE({dso},"invoiced_last_90_days")*90, 0))'
+    days = ratio(
+        f'PIVOT.VALUE({dso},"open_receivable")',
+        f'PIVOT.VALUE({dso},"invoiced_last_90_days")',
+        "=ROUND({}*90)",
     )
     dso_cell, dso_raw = d.kpi("DSO (days)", days)
     d.data_cells[dso_cell.split("!")[1]] = f'=CONCATENATE({dso_raw}, _t(" days"))'
-    d.card("Cash and bank", cash_cell, "incl. payments not yet on a statement")
-    d.card("Open receivables", open_cell, "unpaid customer invoices")
-    d.card("Overdue", overdue_cell, "past the due date")
-    d.card("DSO", dso_cell, "last 90 days of invoicing")
+    d.card("Cash and bank", cash_cell)
+    d.card("Open receivables", open_cell)
+    d.card("Overdue", overdue_cell)
+    d.card("DSO", dso_cell)
 
     d.title(
         "A2",
@@ -272,9 +285,9 @@ def crm():
     count, _ = d.kpi("Open opportunities", f'=PIVOT.VALUE({pipe},"__count")')
     won_cell, _ = d.kpi("Won", f'=PIVOT.VALUE({won},"expected_revenue")')
     won_count, _ = d.kpi("Won deals", f'=PIVOT.VALUE({won},"__count")')
-    d.card("Pipeline", expected, "expected revenue")
-    d.card("Weighted pipeline", weighted, "by probability")
-    d.card("Open opportunities", count, "in the pipeline")
+    d.card("Pipeline", expected)
+    d.card("Weighted pipeline", weighted)
+    d.card("Open opportunities", count)
     d.card("Won", won_cell, "deals won", won_count)
 
     d.title(

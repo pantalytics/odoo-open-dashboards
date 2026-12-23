@@ -360,7 +360,7 @@
    "colNumber": 8,
    "cols": {
     "0": {
-     "size": 240
+     "size": 230
     },
     "1": {
      "size": 130
@@ -372,7 +372,7 @@
      "size": 110
     },
     "4": {
-     "size": 240
+     "size": 230
     },
     "5": {
      "size": 130
@@ -394,9 +394,6 @@
       "background": "#EFF6FF",
       "baselineColorDown": "#DC6965",
       "baselineColorUp": "#00A04A",
-      "baselineDescr": {
-       "text": "not closed"
-      },
       "baselineMode": "text",
       "chartId": "7204d4fc-d9f4-5260-ac41-4192e88af64c",
       "humanize": false,
@@ -424,9 +421,6 @@
       "background": "#FFF7ED",
       "baselineColorDown": "#DC6965",
       "baselineColorUp": "#00A04A",
-      "baselineDescr": {
-       "text": "open, nobody on it"
-      },
       "baselineMode": "text",
       "chartId": "9d95cc4a-f77c-509a-be61-87c69a9f49b2",
       "humanize": false,
@@ -454,9 +448,6 @@
       "background": "#F0FDF4",
       "baselineColorDown": "#DC6965",
       "baselineColorUp": "#00A04A",
-      "baselineDescr": {
-       "text": "open and past the SLA"
-      },
       "baselineMode": "text",
       "chartId": "0f717d87-0620-535e-a8f1-fbeded1059bb",
       "humanize": false,
@@ -484,9 +475,6 @@
       "background": "#FEF2F2",
       "baselineColorDown": "#DC6965",
       "baselineColorUp": "#00A04A",
-      "baselineDescr": {
-       "text": "created"
-      },
       "baselineMode": "text",
       "chartId": "39f14605-81fb-5c51-ae6b-e7e824d763d6",
       "humanize": false,
@@ -514,9 +502,6 @@
       "background": "#EFF6FF",
       "baselineColorDown": "#DC6965",
       "baselineColorUp": "#00A04A",
-      "baselineDescr": {
-       "text": "closed"
-      },
       "baselineMode": "text",
       "chartId": "5caad245-0d5d-5cf1-b1a7-64dc76414b5c",
       "humanize": false,
@@ -589,7 +574,7 @@
      },
      "row": 2,
      "tag": "chart",
-     "width": 500
+     "width": 490
     },
     {
      "col": 0,
@@ -645,7 +630,7 @@
      },
      "row": 18,
      "tag": "chart",
-     "width": 1110
+     "width": 1090
     }
    ],
    "formats": {},
