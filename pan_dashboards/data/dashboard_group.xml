@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<odoo>
+<odoo noupdate="1">
     <!-- The dashboards themselves are made in Python, one per installed app
-         (models/spreadsheet_dashboard.py), so they stay editable. -->
-    <record id="dashboard_group_management" model="spreadsheet.dashboard.group">
+         (models/spreadsheet_dashboard.py), so they stay editable. noupdate and
+         forcecreate: an upgrade does not undo what somebody did to it. -->
+    <record id="dashboard_group_management" model="spreadsheet.dashboard.group" forcecreate="0">
         <field name="name">Management</field>
         <field name="sequence">5</field>
     </record>
