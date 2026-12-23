@@ -32,7 +32,7 @@ ODOO_URL=... ODOO_PSQL="docker exec -i db psql -U odoo mydb -At" ODOO_SHELL="...
 - Dashboards are made in Python with a `noupdate` external id, never as
   XML records: that is what keeps them editable in spreadsheet_dashboard_oca
   and absent when their app is not installed.
-- A figure that needs today (age, "last 90 days") goes in a SQL view model
+- A figure that needs today (age, "last 90 days") goes in a model with a query (`_table_query`)
   (`models/receivable.py`), not in a spreadsheet domain: a domain cannot say
   "older than 30 days", and a model is something a person's AI can read too.
 - A change to the JSON reaches new installs only. For the others: a migration

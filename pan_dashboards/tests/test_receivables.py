@@ -1,7 +1,10 @@
 # Copyright 2026 Pantalytics
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 
-from datetime import timedelta
+from datetime import date, timedelta
+from unittest.mock import patch
+
+from freezegun import freeze_time
 
 from odoo import fields
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
@@ -109,6 +112,141 @@ class TestReceivables(AccountTestInvoicingCommon):
             active_model="account.move", active_ids=move.ids
         ).create({})._create_payments()
         self.assertFalse(self.rows(move))
+
+    def without_entry(self):
+        """As with the apps that match payments on the bank statement (OCA's
+        account_payment_batch_oca): a payment has no entry of its own when its
+        method has no outstanding account, and those of a new journal have none."""
+        self.journal = self.env["account.journal"].create(
+            {"name": "Second bank", "type": "bank", "code": "BNK9"}
+        )
+        Move = type(self.env["account.move"])
+        patcher = patch.object(
+            Move, "_get_invoice_in_payment_state", lambda move: "in_payment"
+        )
+        self.startPatcher(patcher)
+
+    def pay(self, moves, amount=None, **vals):
+        wizard = self.env["account.payment.register"].with_context(
+            active_model="account.move", active_ids=moves.ids
+        )
+        payment = wizard.create({"journal_id": self.journal.id, **vals})
+        if amount:
+            payment.amount = amount
+        payment = payment._create_payments()
+        self.assertFalse(payment.move_id)
+        return payment
+
+    def bank(self, moves, amount):
+        """A line of the statement, matched with the invoices."""
+        line = self.env["account.bank.statement.line"].create(
+            {
+                "journal_id": self.journal.id,
+                "payment_ref": "In",
+                "amount": amount,
+            }
+        )
+        _liquidity, suspense, _other = line._seek_for_lines()
+        receivable = moves.line_ids.filtered(
+            lambda item: item.account_id.account_type == "asset_receivable"
+        )
+        suspense.account_id = receivable.account_id
+        (suspense + receivable).reconcile()
+
+    def left(self, *moves):
+        return [sum(self.rows(move).mapped("amount_residual")) for move in moves]
+
+    def dso(self):
+        self.env.flush_all()
+        self.env.invalidate_all()
+        return self.env["pan.dashboards.dso"].search(
+            [("company_id", "=", self.env.company.id)]
+        )
+
+    def test_paid_without_an_entry_leaves(self):
+        self.without_entry()
+        move, other = self.invoice(300, 40), self.invoice(50, 40)
+        payment = self.pay(move)
+        self.assertEqual(move.payment_state, "in_payment")
+        self.assertEqual(move.amount_residual, 300)
+        self.assertEqual(self.left(move, other), [0, 50])
+        self.assertEqual(self.dso().open_receivable, 50)
+        # Sent back by the bank: it is owed again.
+        payment.action_reject()
+        self.assertEqual(self.left(move), [300])
+
+    def test_paid_in_part_without_an_entry(self):
+        self.without_entry()
+        move = self.invoice(300, 40)
+        self.pay(move, 100)
+        self.assertEqual(self.left(move), [200])
+        self.assertEqual(self.rows(move).amount_overdue, 200)
+        # The bank line takes the place of the payment: not counted twice.
+        self.bank(move, 100)
+        self.assertEqual(move.amount_residual, 200)
+        self.assertEqual(self.left(move), [200])
+        self.pay(move, 200)
+        self.assertEqual(self.left(move), [0])
+
+    def test_paid_in_part_and_less_came_in(self):
+        self.without_entry()
+        move = self.invoice(300, 40)
+        self.pay(move, 100)
+        self.bank(move, 95)
+        self.assertEqual(self.left(move), [200])
+
+    def test_one_payment_without_an_entry_for_more(self):
+        self.without_entry()
+        old, new = self.invoice(100, 40), self.invoice(200, 10)
+        back = self.invoice(30, 5, move_type="out_refund")
+        self.assertEqual(self.left(old, new, back), [100, 200, -30])
+        payment = self.pay(old + new, 150, group_payment=True)
+        self.assertEqual(self.left(old, new), [0, 150])
+        payment.action_reject()
+        self.pay(old + new + back, group_payment=True)
+        self.assertEqual(self.left(old, new, back), [0, 0, 0])
+
+    def test_refund_paid_without_an_entry(self):
+        self.without_entry()
+        back = self.invoice(80, 5, move_type="out_refund")
+        self.pay(back, 30)
+        self.assertEqual(self.left(back), [-50])
+
+    def test_paid_without_an_entry_in_another_currency(self):
+        self.without_entry()
+        currency = self.setup_other_currency(
+            "EUR", rates=[("2016-01-01", 2.0), (self.today - timedelta(days=5), 4.0)]
+        )
+        move = self.invoice(300, 40)
+        move.button_draft()
+        move.currency_id = currency
+        move.invoice_line_ids.price_unit = 300
+        move.action_post()
+        self.assertEqual(self.left(move), [150])
+        self.pay(move, 100)  # euro, at another rate than the invoice
+        self.assertEqual(self.left(move), [100])
+        self.pay(move, 200)
+        self.assertEqual(self.left(move), [0])
+
+    @freeze_time("2026-06-10 13:00:00")
+    def test_the_day_is_that_of_the_reader(self):
+        """It is June 11 in Auckland, and June 10 in Brussels."""
+        self.today = date(2026, 6, 10)
+        move = self.invoice(100, 0, invoice_days_ago=89)
+        for tz, late, sold in (
+            ("Europe/Brussels", 0, 100),
+            ("Pacific/Auckland", 1, 0),
+        ):
+            with self.subTest(tz):
+                self.env.flush_all()
+                self.env.invalidate_all()
+                Receivable = self.env["pan.dashboards.receivable"].with_context(tz=tz)
+                row = Receivable.search([("move_id", "=", move.id)])
+                self.assertEqual(row.days_overdue, late)
+                self.assertEqual(row.age_bucket, "1_30" if late else "not_due")
+                dso = self.env["pan.dashboards.dso"].with_context(tz=tz)
+                dso = dso.search([("company_id", "=", self.env.company.id)])
+                self.assertEqual(dso.invoiced_last_90_days, sold)
 
     def test_credit_note_lowers_the_total(self):
         self.invoice(500, 10)

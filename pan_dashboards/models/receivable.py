@@ -1,13 +1,13 @@
 # Copyright 2026 Pantalytics
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
-"""Receivables as two read-only views, so a dashboard, a list in Odoo and a
+"""Receivables as two read-only models, so a dashboard, a list in Odoo and a
 person's AI (through the ORM) read the same numbers.
 
-Age is counted against today in SQL: a spreadsheet domain cannot say
-"older than 30 days", a view can.
+Age is counted in SQL against the day it is for the reader: a spreadsheet
+domain cannot say "older than 30 days", a query can.
 """
 
-from odoo import fields, models, tools
+from odoo import fields, models
 from odoo.tools import SQL
 
 AGE_BUCKETS = [
@@ -20,22 +20,158 @@ AGE_BUCKETS = [
 
 # Open receivable journal items: posted, on a receivable account, not
 # reconciled. Amounts in the company's currency.
-RECEIVABLE_FROM = """
-    account_move_line aml
-    JOIN account_account acc ON acc.id = aml.account_id
-"""
-RECEIVABLE_WHERE = """
-    aml.parent_state = 'posted'
-    AND acc.account_type = 'asset_receivable'
-    AND NOT aml.reconciled
-    AND aml.amount_residual != 0
-"""
+#
+# A payment registered without an outstanding account has no journal entry: the
+# invoice is In Payment, with all of it still open, until the bank line is there.
+# So what such payments still bring in is taken off, the oldest item first:
+#
+# - payments for the same invoices count together (`registered`),
+# - less what the bank brought in for those invoices since (`arrived`),
+# - in the currency of the payment when the open items have that one too, else in
+#   the company's (`member`).
+#
+# A payment that covers a credit note along with the invoices settles them all.
+OPEN_ITEMS = SQL(
+    """
+    WITH item AS (
+        SELECT aml.id,
+               aml.move_id,
+               aml.partner_id,
+               aml.company_id,
+               aml.currency_id,
+               COALESCE(aml.date_maturity, aml.date) AS date_due,
+               aml.amount_residual,
+               aml.amount_residual_currency
+        FROM account_move_line aml
+        JOIN account_account account ON account.id = aml.account_id
+        WHERE aml.parent_state = 'posted'
+          AND account.account_type = 'asset_receivable'
+          AND NOT aml.reconciled
+          AND aml.amount_residual != 0
+    ), payment AS (
+        SELECT pay.id,
+               pay.currency_id,
+               pay.create_date,
+               CASE WHEN pay.payment_type = 'inbound' THEN 1 ELSE -1 END AS sign,
+               pay.amount,
+               ABS(pay.amount_company_currency_signed) AS amount_company,
+               ARRAY_AGG(rel.invoice_id ORDER BY rel.invoice_id) AS move_ids
+        FROM account_payment pay
+        JOIN account_move__account_payment rel ON rel.payment_id = pay.id
+        WHERE pay.move_id IS NULL
+          AND pay.state IN ('in_process', 'paid')
+        GROUP BY pay.id
+    ), registered AS (
+        SELECT ROW_NUMBER() OVER () AS id,
+               move_ids,
+               currency_id,
+               sign,
+               MIN(create_date) AS since,
+               SUM(amount) AS amount,
+               SUM(amount_company) AS amount_company
+        FROM payment
+        GROUP BY move_ids, currency_id, sign
+    ), arrived AS (
+        SELECT registered.id,
+               SUM(CASE WHEN aml.id = part.debit_move_id
+                        THEN part.debit_amount_currency
+                        ELSE -part.credit_amount_currency END) AS amount,
+               SUM(CASE WHEN aml.id = part.debit_move_id
+                        THEN part.amount ELSE -part.amount END) AS amount_company
+        FROM registered
+        JOIN account_move_line aml ON aml.move_id = ANY(registered.move_ids)
+        JOIN account_account account ON account.id = aml.account_id
+             AND account.account_type = 'asset_receivable'
+        JOIN account_partial_reconcile part
+             ON aml.id IN (part.debit_move_id, part.credit_move_id)
+             AND part.create_date >= registered.since
+        JOIN account_move_line other
+             ON other.id = part.debit_move_id + part.credit_move_id - aml.id
+        JOIN account_move bank ON bank.id = other.move_id
+             AND bank.statement_line_id IS NOT NULL
+        GROUP BY registered.id
+    ), member AS (
+        SELECT registered.id AS registered_id,
+               registered.sign,
+               item.id AS item_id,
+               item.date_due,
+               CASE WHEN own.currency
+                    THEN registered.amount
+                         - registered.sign * COALESCE(arrived.amount, 0)
+                    ELSE registered.amount_company
+                         - registered.sign * COALESCE(arrived.amount_company, 0)
+               END AS coming,
+               registered.sign * CASE WHEN own.currency
+                    THEN item.amount_residual_currency
+                    ELSE item.amount_residual
+               END AS size
+        FROM registered
+        JOIN item ON item.move_id = ANY(registered.move_ids)
+        LEFT JOIN arrived ON arrived.id = registered.id
+        CROSS JOIN LATERAL (
+            SELECT BOOL_AND(it.currency_id = registered.currency_id) AS currency
+            FROM item it
+            WHERE it.move_id = ANY(registered.move_ids)
+        ) own
+    ), covered AS (
+        SELECT item_id,
+               SUM(CASE
+                   WHEN coming <= 0 THEN 0
+                   WHEN total > 0 AND coming >= total THEN 1
+                   WHEN size <= 0 THEN 0
+                   ELSE LEAST(GREATEST(coming - before, 0), size) / size
+               END) AS part
+        FROM (
+            SELECT member.*,
+                   SUM(size) OVER (PARTITION BY registered_id) AS total,
+                   COALESCE(SUM(GREATEST(size, 0)) OVER (
+                       PARTITION BY registered_id ORDER BY date_due, item_id
+                       ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
+                   ), 0) AS before
+            FROM member
+        ) line
+        GROUP BY item_id
+    )
+    SELECT * FROM (
+        SELECT item.id,
+               item.move_id,
+               item.partner_id,
+               item.company_id,
+               item.date_due,
+               ROUND(
+                   item.amount_residual * (1 - LEAST(COALESCE(covered.part, 0), 1)),
+                   currency.decimal_places
+               ) AS amount_residual
+        FROM item
+        JOIN res_company company ON company.id = item.company_id
+        JOIN res_currency currency ON currency.id = company.currency_id
+        LEFT JOIN covered ON covered.item_id = item.id
+    ) line
+    WHERE amount_residual != 0
+    """
+)
+DEPENDS = {
+    "account.move": ["state", "move_type", "invoice_date", "amount_total_signed"],
+    "account.move.line": [
+        "account_id",
+        "amount_residual",
+        "amount_residual_currency",
+        "date",
+        "date_maturity",
+        "parent_state",
+        "partner_id",
+        "reconciled",
+    ],
+    "account.partial.reconcile": ["amount", "debit_move_id", "credit_move_id"],
+    "account.payment": ["amount", "move_id", "state"],
+}
 
 
 class PanDashboardsReceivable(models.Model):
     _name = "pan.dashboards.receivable"
     _description = "Open receivable"
     _auto = False
+    _depends = DEPENDS
     _order = "days_overdue desc, date_due"
     _rec_name = "move_id"
 
@@ -62,38 +198,41 @@ class PanDashboardsReceivable(models.Model):
         groupby_terms.update({k: v for k, v in terms.items() if k != "age_bucket"})
         return orderby
 
-    def init(self):
-        tools.drop_view_if_exists(self.env.cr, self._table)
-        self.env.cr.execute(
-            f"""
-            CREATE VIEW {self._table} AS (
-                SELECT line.*,
-                       CASE WHEN line.days_late > 0 THEN line.amount_residual ELSE 0 END
-                           AS amount_overdue,
-                       GREATEST(line.days_late, 0) AS days_overdue,
-                       CASE
-                           WHEN line.days_late <= 0 THEN 'not_due'
-                           WHEN line.days_late <= 30 THEN '1_30'
-                           WHEN line.days_late <= 60 THEN '31_60'
-                           WHEN line.days_late <= 90 THEN '61_90'
-                           ELSE 'over_90'
-                       END AS age_bucket
-                FROM (
-                    SELECT aml.id,
-                           aml.move_id,
-                           COALESCE(partner.commercial_partner_id, aml.partner_id)
-                               AS partner_id,
-                           aml.company_id,
-                           COALESCE(aml.date_maturity, aml.date) AS date_due,
-                           CURRENT_DATE - COALESCE(aml.date_maturity, aml.date)
-                               AS days_late,
-                           aml.amount_residual
-                    FROM {RECEIVABLE_FROM}
-                    LEFT JOIN res_partner partner ON partner.id = aml.partner_id
-                    WHERE {RECEIVABLE_WHERE}
-                ) line
-            )
+    @property
+    def _table_query(self):
+        return SQL(
             """
+            SELECT line.id,
+                   line.move_id,
+                   line.partner_id,
+                   line.company_id,
+                   line.date_due,
+                   line.amount_residual,
+                   CASE WHEN line.days_late > 0 THEN line.amount_residual ELSE 0 END
+                       AS amount_overdue,
+                   GREATEST(line.days_late, 0) AS days_overdue,
+                   CASE
+                       WHEN line.days_late <= 0 THEN 'not_due'
+                       WHEN line.days_late <= 30 THEN '1_30'
+                       WHEN line.days_late <= 60 THEN '31_60'
+                       WHEN line.days_late <= 90 THEN '61_90'
+                       ELSE 'over_90'
+                   END AS age_bucket
+            FROM (
+                SELECT item.id,
+                       item.move_id,
+                       COALESCE(partner.commercial_partner_id, item.partner_id)
+                           AS partner_id,
+                       item.company_id,
+                       item.date_due,
+                       item.amount_residual,
+                       %(today)s::date - item.date_due AS days_late
+                FROM (%(items)s) item
+                LEFT JOIN res_partner partner ON partner.id = item.partner_id
+            ) line
+            """,
+            today=fields.Date.context_today(self),
+            items=OPEN_ITEMS,
         )
 
 
@@ -101,6 +240,7 @@ class PanDashboardsDso(models.Model):
     _name = "pan.dashboards.dso"
     _description = "Days sales outstanding"
     _auto = False
+    _depends = DEPENDS
     _rec_name = "company_id"
 
     company_id = fields.Many2one("res.company", readonly=True)
@@ -120,37 +260,33 @@ class PanDashboardsDso(models.Model):
         "days, times 90. Per company.",
     )
 
-    def init(self):
-        tools.drop_view_if_exists(self.env.cr, self._table)
-        self.env.cr.execute(
-            f"""
-            CREATE VIEW {self._table} AS (
-                SELECT company.id AS id,
-                       company.id AS company_id,
-                       totals.open_receivable,
-                       totals.invoiced_last_90_days,
-                       CASE WHEN totals.invoiced_last_90_days > 0
-                            THEN ROUND(totals.open_receivable
-                                       / totals.invoiced_last_90_days * 90)::int
-                            ELSE 0
-                       END AS dso_days
-                FROM res_company company,
-                LATERAL (
-                    SELECT COALESCE((
-                               SELECT SUM(aml.amount_residual)
-                               FROM {RECEIVABLE_FROM}
-                               WHERE {RECEIVABLE_WHERE}
-                                 AND aml.company_id = company.id
-                           ), 0) AS open_receivable,
-                           COALESCE((
-                               SELECT SUM(move.amount_total_signed)
-                               FROM account_move move
-                               WHERE move.company_id = company.id
-                                 AND move.state = 'posted'
-                                 AND move.move_type IN ('out_invoice', 'out_refund')
-                                 AND move.invoice_date > CURRENT_DATE - 90
-                           ), 0) AS invoiced_last_90_days
-                ) totals
-            )
+    @property
+    def _table_query(self):
+        return SQL(
             """
+            SELECT company.id AS id,
+                   company.id AS company_id,
+                   COALESCE(owed.amount, 0) AS open_receivable,
+                   COALESCE(sold.amount, 0) AS invoiced_last_90_days,
+                   CASE WHEN sold.amount > 0
+                        THEN ROUND(COALESCE(owed.amount, 0) / sold.amount * 90)::int
+                        ELSE 0
+                   END AS dso_days
+            FROM res_company company
+            LEFT JOIN (
+                SELECT item.company_id, SUM(item.amount_residual) AS amount
+                FROM (%(items)s) item
+                GROUP BY item.company_id
+            ) owed ON owed.company_id = company.id
+            LEFT JOIN (
+                SELECT move.company_id, SUM(move.amount_total_signed) AS amount
+                FROM account_move move
+                WHERE move.state = 'posted'
+                  AND move.move_type IN ('out_invoice', 'out_refund')
+                  AND move.invoice_date > %(today)s::date - 90
+                GROUP BY move.company_id
+            ) sold ON sold.company_id = company.id
+            """,
+            today=fields.Date.context_today(self),
+            items=OPEN_ITEMS,
         )
