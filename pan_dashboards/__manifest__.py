@@ -28,6 +28,9 @@
         "spreadsheet.o_spreadsheet": [
             "pan_dashboards/static/src/bundle/*.esm.js",
         ],
+        "spreadsheet.assets_print": [
+            "pan_dashboards/static/src/print/*.scss",
+        ],
     },
     "post_init_hook": "post_init_hook",
     "installable": True,
