@@ -10,6 +10,10 @@ import {OdooPivotModel} from "@spreadsheet/pivot/pivot_model";
 import {patch} from "@web/core/utils/patch";
 import {user} from "@web/core/user";
 
+/** The amounts of these are in the currency of the company in front already, while
+ * their currency is that of the company of the record. */
+const CONVERTED = new Set(["purchase.report"]);
+
 /** The sums of amounts among `specs`, and what tells their currency. */
 function amounts(specs, fields) {
     return specs.flatMap((spec) => {
@@ -27,12 +31,22 @@ function amounts(specs, fields) {
 
 /** Reads the groups (`read` gets the specs to ask for) with their amounts in the
  * currency of the company in front. */
-async function readGroups(specs, fields, read) {
+async function readGroups(model, specs, fields, read) {
     const found = amounts(specs, fields);
     const more = found.flatMap(({converted, currencies}) => [converted, currencies]);
     const result = await read([...new Set([...specs, ...more])]);
     const groups = result.flat();
     const own = user.activeCompany?.currency_id;
+    if (CONVERTED.has(model)) {
+        // Odoo's own chart asks for the converted amount: that is the amount.
+        for (const {spec, converted, currencies} of found) {
+            for (const group of groups) {
+                group[converted] = group[spec];
+                group[currencies] = [own];
+            }
+        }
+        return result;
+    }
     // For all groups or for none: the rows add up to the total.
     const other = found.filter(({currencies}) =>
         groups.some((group) => group[currencies]?.some((id) => id && id !== own))
@@ -52,7 +66,7 @@ patch(OdooPivotModel.prototype, {
         const {orm} = this;
         this.orm = Object.create(orm);
         this.orm.formattedReadGroupingSets = (model, domain, sets, specs, kwargs) =>
-            readGroups(specs, this.metaData.fields, (all) =>
+            readGroups(model, specs, this.metaData.fields, (all) =>
                 orm.formattedReadGroupingSets(model, domain, sets, all, kwargs)
             );
     },
@@ -63,7 +77,7 @@ patch(ChartDataSource.prototype, {
         const orm = super._orm;
         const own = Object.create(orm);
         own.formattedReadGroup = (model, domain, groupBy, specs, kwargs) =>
-            readGroups(specs, this._metaData.fields || {}, (all) =>
+            readGroups(model, specs, this._metaData.fields || {}, (all) =>
                 orm.formattedReadGroup(model, domain, groupBy, all, kwargs)
             );
         return own;
