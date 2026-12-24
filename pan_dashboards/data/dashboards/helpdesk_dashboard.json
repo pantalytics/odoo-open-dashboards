@@ -8,14 +8,14 @@
   }
  },
  "chartOdooMenusReferences": {
-  "a9541035-567d-50ab-a128-6df2b9bc36c8": "helpdesk_mgmt.helpdesk_ticket_main_menu"
+  "8535c90d-84f8-5408-a48b-9bd65499f615": "helpdesk_mgmt.helpdesk_ticket_main_menu"
  },
  "customTableStyles": {},
  "formats": {},
  "globalFilters": [
   {
    "defaultValue": "year_to_date",
-   "id": "b51a9d6a-88d2-5ce0-8081-468704f70308",
+   "id": "6bc6e495-6ce5-5083-b6a2-d2bca18e4c42",
    "label": "Period",
    "type": "date"
   }
@@ -37,17 +37,12 @@
      "stage_id.closed",
      "=",
      false
-    ],
-    [
-     "sla_expired",
-     "=",
-     true
     ]
    ],
    "fieldMatching": {},
    "id": "1",
    "model": "helpdesk.ticket",
-   "name": "Open tickets past their SLA",
+   "name": "Oldest open tickets",
    "orderBy": [
     {
      "asc": true,
@@ -56,7 +51,7 @@
    ]
   }
  },
- "pivotNextId": 8,
+ "pivotNextId": 7,
  "pivots": {
   "1": {
    "columns": [],
@@ -104,8 +99,7 @@
    "measures": [
     {
      "fieldName": "__count",
-     "id": "__count",
-     "userDefinedName": "Unassigned"
+     "id": "__count"
     }
    ],
    "model": "helpdesk.ticket",
@@ -118,7 +112,7 @@
    "context": {},
    "domain": [],
    "fieldMatching": {
-    "b51a9d6a-88d2-5ce0-8081-468704f70308": {
+    "6bc6e495-6ce5-5083-b6a2-d2bca18e4c42": {
      "chain": "create_date",
      "offset": 0,
      "type": "datetime"
@@ -129,12 +123,11 @@
    "measures": [
     {
      "fieldName": "__count",
-     "id": "__count",
-     "userDefinedName": "New"
+     "id": "__count"
     }
    ],
    "model": "helpdesk.ticket",
-   "name": "New tickets",
+   "name": "New in period",
    "rows": [],
    "type": "ODOO"
   },
@@ -149,7 +142,7 @@
     ]
    ],
    "fieldMatching": {
-    "b51a9d6a-88d2-5ce0-8081-468704f70308": {
+    "6bc6e495-6ce5-5083-b6a2-d2bca18e4c42": {
      "chain": "closed_date",
      "offset": 0,
      "type": "datetime"
@@ -160,12 +153,11 @@
    "measures": [
     {
      "fieldName": "__count",
-     "id": "__count",
-     "userDefinedName": "Closed"
+     "id": "__count"
     }
    ],
    "model": "helpdesk.ticket",
-   "name": "Closed tickets",
+   "name": "Closed in period",
    "rows": [],
    "type": "ODOO"
   },
@@ -177,11 +169,6 @@
      "stage_id.closed",
      "=",
      false
-    ],
-    [
-     "sla_expired",
-     "=",
-     true
     ]
    ],
    "fieldMatching": {},
@@ -191,12 +178,21 @@
     {
      "fieldName": "__count",
      "id": "__count",
-     "userDefinedName": "Breached"
+     "userDefinedName": "Open"
     }
    ],
    "model": "helpdesk.ticket",
-   "name": "SLA breached",
-   "rows": [],
+   "name": "By team",
+   "rows": [
+    {
+     "fieldName": "team_id"
+    }
+   ],
+   "sortedColumn": {
+    "domain": [],
+    "measure": "__count",
+    "order": "desc"
+   },
    "type": "ODOO"
   },
   "6": {
@@ -220,41 +216,7 @@
     }
    ],
    "model": "helpdesk.ticket",
-   "name": "Open tickets by team",
-   "rows": [
-    {
-     "fieldName": "team_id"
-    }
-   ],
-   "sortedColumn": {
-    "domain": [],
-    "measure": "__count",
-    "order": "desc"
-   },
-   "type": "ODOO"
-  },
-  "7": {
-   "columns": [],
-   "context": {},
-   "domain": [
-    [
-     "stage_id.closed",
-     "=",
-     false
-    ]
-   ],
-   "fieldMatching": {},
-   "formulaId": "7",
-   "id": "7",
-   "measures": [
-    {
-     "fieldName": "__count",
-     "id": "__count",
-     "userDefinedName": "Open"
-    }
-   ],
-   "model": "helpdesk.ticket",
-   "name": "Open tickets by priority",
+   "name": "By priority",
    "rows": [
     {
      "fieldName": "priority"
@@ -283,9 +245,9 @@
     "A35:F35": 1
    },
    "cells": {
-    "A18": "[New tickets by month](odoo://view/{\"viewType\":\"graph\",\"action\":{\"domain\":[],\"context\":{\"group_by\":[\"create_date:month\"]},\"modelName\":\"helpdesk.ticket\",\"views\":[[false,\"graph\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Tickets\"})",
-    "A2": "[Open tickets by stage](odoo://view/{\"viewType\":\"pivot\",\"action\":{\"domain\":[[\"stage_id.closed\",\"=\",false]],\"context\":{\"group_by\":[\"stage_id\"]},\"modelName\":\"helpdesk.ticket\",\"views\":[[false,\"pivot\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Tickets\"})",
-    "A34": "[Open tickets past their SLA](odoo://view/{\"viewType\":\"list\",\"action\":{\"domain\":[[\"stage_id.closed\",\"=\",false],[\"sla_expired\",\"=\",true]],\"context\":{},\"modelName\":\"helpdesk.ticket\",\"views\":[[false,\"list\"],[false,\"form\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Tickets\"})",
+    "A18": "[New tickets by month](odoo://view/{\"viewType\":\"graph\",\"action\":{\"domain\":[],\"context\":{\"group_by\":[\"create_date:month\"]},\"modelName\":\"helpdesk.ticket\",\"views\":[[false,\"graph\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"New tickets by month\"})",
+    "A2": "[Open tickets by stage](odoo://view/{\"viewType\":\"pivot\",\"action\":{\"domain\":[[\"stage_id.closed\",\"=\",false]],\"context\":{\"group_by\":[\"stage_id\"]},\"modelName\":\"helpdesk.ticket\",\"views\":[[false,\"pivot\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Open tickets by stage\"})",
+    "A34": "[Oldest open tickets](odoo://view/{\"viewType\":\"list\",\"action\":{\"domain\":[[\"stage_id.closed\",\"=\",false]],\"context\":{},\"modelName\":\"helpdesk.ticket\",\"views\":[[false,\"list\"],[false,\"form\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Oldest open tickets\"})",
     "A35": "=ODOO.LIST.HEADER(1, \"number\", _t(\"Ticket\"))",
     "A36": "=ODOO.LIST(1,1,\"number\")",
     "A37": "=ODOO.LIST(1,2,\"number\")",
@@ -330,10 +292,10 @@
     "D43": "=ODOO.LIST(1,8,\"team_id\")",
     "D44": "=ODOO.LIST(1,9,\"team_id\")",
     "D45": "=ODOO.LIST(1,10,\"team_id\")",
-    "E11": "By priority",
-    "E12": "=PIVOT(7, 4, FALSE, FALSE)",
-    "E2": "By team",
-    "E3": "=PIVOT(6, 6, FALSE, FALSE)",
+    "E11": "=_t(\"By priority\")",
+    "E12": "=PIVOT(6, 4, FALSE, FALSE)",
+    "E2": "=_t(\"By team\")",
+    "E3": "=PIVOT(5, 6, FALSE, FALSE)",
     "E35": "=ODOO.LIST.HEADER(1, \"user_id\")",
     "E36": "=ODOO.LIST(1,1,\"user_id\")",
     "E37": "=ODOO.LIST(1,2,\"user_id\")",
@@ -395,7 +357,7 @@
       "baselineColorDown": "#DC6965",
       "baselineColorUp": "#00A04A",
       "baselineMode": "text",
-      "chartId": "7204d4fc-d9f4-5260-ac41-4192e88af64c",
+      "chartId": "78985782-ef5a-535c-8880-0e084944cf19",
       "humanize": false,
       "keyValue": "Data!C2",
       "title": {
@@ -406,7 +368,7 @@
       "type": "scorecard"
      },
      "height": 105,
-     "id": "7204d4fc-d9f4-5260-ac41-4192e88af64c",
+     "id": "78985782-ef5a-535c-8880-0e084944cf19",
      "offset": {
       "x": 0,
       "y": 11
@@ -422,7 +384,7 @@
       "baselineColorDown": "#DC6965",
       "baselineColorUp": "#00A04A",
       "baselineMode": "text",
-      "chartId": "9d95cc4a-f77c-509a-be61-87c69a9f49b2",
+      "chartId": "ca0e3b13-c294-5c4c-bea6-b465f40b69a9",
       "humanize": false,
       "keyValue": "Data!C3",
       "title": {
@@ -433,7 +395,7 @@
       "type": "scorecard"
      },
      "height": 105,
-     "id": "9d95cc4a-f77c-509a-be61-87c69a9f49b2",
+     "id": "ca0e3b13-c294-5c4c-bea6-b465f40b69a9",
      "offset": {
       "x": 230,
       "y": 11
@@ -449,18 +411,18 @@
       "baselineColorDown": "#DC6965",
       "baselineColorUp": "#00A04A",
       "baselineMode": "text",
-      "chartId": "0f717d87-0620-535e-a8f1-fbeded1059bb",
+      "chartId": "e6a56e89-a325-5bb9-a36a-6bc9c348d7bf",
       "humanize": false,
-      "keyValue": "Data!C6",
+      "keyValue": "Data!C4",
       "title": {
        "bold": true,
        "color": "#434343",
-       "text": "SLA breached"
+       "text": "New in period"
       },
       "type": "scorecard"
      },
      "height": 105,
-     "id": "0f717d87-0620-535e-a8f1-fbeded1059bb",
+     "id": "e6a56e89-a325-5bb9-a36a-6bc9c348d7bf",
      "offset": {
       "x": 460,
       "y": 11
@@ -476,18 +438,18 @@
       "baselineColorDown": "#DC6965",
       "baselineColorUp": "#00A04A",
       "baselineMode": "text",
-      "chartId": "39f14605-81fb-5c51-ae6b-e7e824d763d6",
+      "chartId": "ad8c6aa2-560c-5495-a25d-f8788a5a96de",
       "humanize": false,
-      "keyValue": "Data!C4",
+      "keyValue": "Data!C5",
       "title": {
        "bold": true,
        "color": "#434343",
-       "text": "New in period"
+       "text": "Closed in period"
       },
       "type": "scorecard"
      },
      "height": 105,
-     "id": "39f14605-81fb-5c51-ae6b-e7e824d763d6",
+     "id": "ad8c6aa2-560c-5495-a25d-f8788a5a96de",
      "offset": {
       "x": 690,
       "y": 11
@@ -499,35 +461,8 @@
     {
      "col": 0,
      "data": {
-      "background": "#EFF6FF",
-      "baselineColorDown": "#DC6965",
-      "baselineColorUp": "#00A04A",
-      "baselineMode": "text",
-      "chartId": "5caad245-0d5d-5cf1-b1a7-64dc76414b5c",
-      "humanize": false,
-      "keyValue": "Data!C5",
-      "title": {
-       "bold": true,
-       "color": "#434343",
-       "text": "Closed in period"
-      },
-      "type": "scorecard"
-     },
-     "height": 105,
-     "id": "5caad245-0d5d-5cf1-b1a7-64dc76414b5c",
-     "offset": {
-      "x": 920,
-      "y": 11
-     },
-     "row": 0,
-     "tag": "chart",
-     "width": 220
-    },
-    {
-     "col": 0,
-     "data": {
       "background": "#FFFFFF",
-      "chartId": "28ea366b-2a3d-50bd-99bb-5970af8d02ce",
+      "chartId": "91f4cf19-1762-53ae-bd8c-1b2f470467f1",
       "dataSets": [
        {}
       ],
@@ -567,7 +502,7 @@
       "verticalAxisPosition": "left"
      },
      "height": 330,
-     "id": "28ea366b-2a3d-50bd-99bb-5970af8d02ce",
+     "id": "91f4cf19-1762-53ae-bd8c-1b2f470467f1",
      "offset": {
       "x": 0,
       "y": 8
@@ -580,13 +515,13 @@
      "col": 0,
      "data": {
       "background": "#FFFFFF",
-      "chartId": "a9541035-567d-50ab-a128-6df2b9bc36c8",
+      "chartId": "8535c90d-84f8-5408-a48b-9bd65499f615",
       "cumulatedStart": false,
       "dataSets": [
        {}
       ],
       "fieldMatching": {
-       "b51a9d6a-88d2-5ce0-8081-468704f70308": {
+       "6bc6e495-6ce5-5083-b6a2-d2bca18e4c42": {
         "chain": "create_date",
         "offset": 0,
         "type": "datetime"
@@ -623,7 +558,7 @@
       "verticalAxisPosition": "left"
      },
      "height": 330,
-     "id": "a9541035-567d-50ab-a128-6df2b9bc36c8",
+     "id": "8535c90d-84f8-5408-a48b-9bd65499f615",
      "offset": {
       "x": 0,
       "y": 8
@@ -694,19 +629,16 @@
     "A3": "=_t(\"Unassigned\")",
     "A4": "=_t(\"New in period\")",
     "A5": "=_t(\"Closed in period\")",
-    "A6": "=_t(\"SLA breached\")",
     "B1": "=_t(\"Value\")",
     "B2": "=PIVOT.VALUE(1,\"__count\")",
     "B3": "=PIVOT.VALUE(2,\"__count\")",
     "B4": "=PIVOT.VALUE(3,\"__count\")",
     "B5": "=PIVOT.VALUE(4,\"__count\")",
-    "B6": "=PIVOT.VALUE(5,\"__count\")",
     "C1": "=_t(\"Shown\")",
     "C2": "=FORMAT.LARGE.NUMBER(B2)",
     "C3": "=FORMAT.LARGE.NUMBER(B3)",
     "C4": "=FORMAT.LARGE.NUMBER(B4)",
-    "C5": "=FORMAT.LARGE.NUMBER(B5)",
-    "C6": "=FORMAT.LARGE.NUMBER(B6)"
+    "C5": "=FORMAT.LARGE.NUMBER(B5)"
    },
    "colNumber": 3,
    "cols": {

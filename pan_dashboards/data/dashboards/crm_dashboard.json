@@ -84,16 +84,15 @@
     {
      "fieldName": "prorated_revenue",
      "id": "prorated_revenue",
-     "userDefinedName": "Weighted"
+     "userDefinedName": "Weighted pipeline"
     },
     {
      "fieldName": "__count",
-     "id": "__count",
-     "userDefinedName": "Opportunities"
+     "id": "__count"
     }
    ],
    "model": "crm.lead",
-   "name": "Open pipeline",
+   "name": "Pipeline",
    "rows": [],
    "type": "ODOO"
   },
@@ -129,8 +128,7 @@
     },
     {
      "fieldName": "__count",
-     "id": "__count",
-     "userDefinedName": "Won deals"
+     "id": "__count"
     }
    ],
    "model": "crm.lead",
@@ -165,16 +163,15 @@
     {
      "fieldName": "prorated_revenue",
      "id": "prorated_revenue",
-     "userDefinedName": "Weighted"
+     "userDefinedName": "Weighted pipeline"
     },
     {
      "fieldName": "__count",
-     "id": "__count",
-     "userDefinedName": "Count"
+     "id": "__count"
     }
    ],
    "model": "crm.lead",
-   "name": "Pipeline by stage",
+   "name": "Stages",
    "rows": [
     {
      "fieldName": "stage_id"
@@ -209,11 +206,11 @@
     {
      "fieldName": "prorated_revenue",
      "id": "prorated_revenue",
-     "userDefinedName": "Weighted"
+     "userDefinedName": "Weighted pipeline"
     }
    ],
    "model": "crm.lead",
-   "name": "Pipeline by salesperson",
+   "name": "Salespeople",
    "rows": [
     {
      "fieldName": "user_id"
@@ -247,9 +244,9 @@
     "A37:E37": 1
    },
    "cells": {
-    "A2": "[Pipeline by stage](odoo://view/{\"viewType\":\"pivot\",\"action\":{\"domain\":[[\"type\",\"=\",\"opportunity\"],[\"won_status\",\"=\",\"pending\"]],\"context\":{\"group_by\":[\"stage_id\"]},\"modelName\":\"crm.lead\",\"views\":[[false,\"pivot\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Pipeline\"})",
-    "A20": "[Won by month](odoo://view/{\"viewType\":\"graph\",\"action\":{\"domain\":[[\"type\",\"=\",\"opportunity\"],[\"won_status\",\"=\",\"won\"]],\"context\":{\"group_by\":[\"date_closed:month\"]},\"modelName\":\"crm.lead\",\"views\":[[false,\"graph\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Won opportunities\"})",
-    "A36": "[Biggest open opportunities](odoo://view/{\"viewType\":\"list\",\"action\":{\"domain\":[[\"type\",\"=\",\"opportunity\"],[\"won_status\",\"=\",\"pending\"]],\"context\":{},\"modelName\":\"crm.lead\",\"views\":[[false,\"list\"],[false,\"form\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Opportunities\"})",
+    "A2": "[Pipeline by stage](odoo://view/{\"viewType\":\"pivot\",\"action\":{\"domain\":[[\"type\",\"=\",\"opportunity\"],[\"won_status\",\"=\",\"pending\"]],\"context\":{\"group_by\":[\"stage_id\"]},\"modelName\":\"crm.lead\",\"views\":[[false,\"pivot\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Pipeline by stage\"})",
+    "A20": "[Won by month](odoo://view/{\"viewType\":\"graph\",\"action\":{\"domain\":[[\"type\",\"=\",\"opportunity\"],[\"won_status\",\"=\",\"won\"]],\"context\":{\"group_by\":[\"date_closed:month\"]},\"modelName\":\"crm.lead\",\"views\":[[false,\"graph\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Won by month\"})",
+    "A36": "[Biggest open opportunities](odoo://view/{\"viewType\":\"list\",\"action\":{\"domain\":[[\"type\",\"=\",\"opportunity\"],[\"won_status\",\"=\",\"pending\"]],\"context\":{},\"modelName\":\"crm.lead\",\"views\":[[false,\"list\"],[false,\"form\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Biggest open opportunities\"})",
     "A37": "=ODOO.LIST.HEADER(1, \"name\", _t(\"Opportunity\"))",
     "A38": "=ODOO.LIST(1,1,\"name\")",
     "A39": "=ODOO.LIST(1,2,\"name\")",
@@ -294,9 +291,9 @@
     "D45": "=ODOO.LIST(1,8,\"user_id\")",
     "D46": "=ODOO.LIST(1,9,\"user_id\")",
     "D47": "=ODOO.LIST(1,10,\"user_id\")",
-    "E12": "Salespeople",
+    "E12": "=_t(\"Salespeople\")",
     "E13": "=PIVOT(4, 6, FALSE, FALSE)",
-    "E2": "Stages",
+    "E2": "=_t(\"Stages\")",
     "E3": "=PIVOT(3, 10, FALSE, FALSE)",
     "E37": "=ODOO.LIST.HEADER(1, \"expected_revenue\", _t(\"Expected\"))",
     "E38": "=ODOO.LIST(1,1,\"expected_revenue\")",

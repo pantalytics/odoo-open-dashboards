@@ -112,6 +112,10 @@ Added here:
     when it is paid, and cash follows with the statement. Instance: *Cash and receivables, last 6
     months*.
 
+In Dutch and English: each reader sees the titles, dates and amounts in their own
+language. A dashboard somebody makes or copies keeps the texts it was made with, and in
+the editor the head of a pivot shows its name as it is stored.
+
 ![Cash and receivables](docs/screenshots/dashboard-receivables.png)
 ![Pipeline](docs/screenshots/dashboard-crm.png)
 ![Helpdesk](docs/screenshots/dashboard-helpdesk.png)
@@ -120,7 +124,6 @@ Added here:
 
 ## Not there yet
 
-- Our titles and labels are in English only.
 - A dashboard that is open does not follow somebody who is editing it: the
   reader sees the changes after opening it again.
 - No comments in cells and no named versions of a spreadsheet to go back to.
@@ -151,7 +154,7 @@ The spreadsheets are JSON files in `pan_dashboards/data/dashboards/`,
 written by `tools/build_dashboards.py` from a short description of each
 dashboard (`tools/sheet.py` writes the o-spreadsheet format Odoo 19's own
 dashboards use). Change the description, run the script, commit both.
-`helpdesk_sla.json` and `helpdesk.json` are the two versions of the
+`helpdesk_sla_dashboard.json` and `helpdesk_dashboard.json` are the two versions of the
 Helpdesk dashboard; the first one whose fields exist is used.
 
 The guard is `pan_dashboards/dashboard_check.py`, run by the tests against a

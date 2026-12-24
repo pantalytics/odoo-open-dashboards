@@ -103,7 +103,9 @@ class TestDashboardFiles(TransactionCase):
         """The guard itself: a renamed field, a gone model, a wrong measure,
         a selection value that does not exist and a formula on a missing
         pivot are all reported."""
-        _name, data = next((n, d) for n, d in self.files() if n == "sales.json")
+        _name, data = next(
+            (n, d) for n, d in self.files() if n == "sales_dashboard.json"
+        )
         broken = copy.deepcopy(data)
         pivot = broken["pivots"]["1"]
         pivot["measures"][0]["fieldName"] = "price_subtotal_renamed"
@@ -111,7 +113,7 @@ class TestDashboardFiles(TransactionCase):
         broken["pivots"]["2"]["rows"] = [{"fieldName": "amount_untaxed_nostore"}]
         broken["lists"]["1"]["model"] = "sale.order.gone"
         broken["sheets"][1]["cells"]["B9"] = '=PIVOT.VALUE(99,"price_subtotal")'
-        found = "\n".join(problems(self.env, broken, label="sales.json"))
+        found = "\n".join(problems(self.env, broken, label="sales_dashboard.json"))
         self.assertIn("no field price_subtotal_renamed", found)
         self.assertIn("no value 'done_in_odoo_16'", found)
         self.assertIn("no field amount_untaxed_nostore", found)
@@ -119,7 +121,9 @@ class TestDashboardFiles(TransactionCase):
         self.assertIn("pivot 99 does not exist", found)
 
     def test_models_of(self):
-        _name, data = next((n, d) for n, d in self.files() if n == "receivables.json")
+        _name, data = next(
+            (n, d) for n, d in self.files() if n == "receivables_dashboard.json"
+        )
         self.assertEqual(
             models_of(data),
             {

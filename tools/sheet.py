@@ -113,8 +113,10 @@ class Dashboard:
         period=None,
         period_type="date",
     ):
-        """A pivot data source. `measures` are (field, label) pairs;
-        `period` is the date field the dashboard's Period filter narrows."""
+        """A pivot data source. `measures` are (field, label) pairs, without a label
+        for the name of the field; `period` is the date field the dashboard's Period
+        filter narrows. Odoo finds no text to translate in a pivot: only use a name
+        or a label that is a title, a card or a header too."""
         pid = str(len(self.pivots) + 1)
         pivot = {
             "type": "ODOO",
@@ -125,7 +127,11 @@ class Dashboard:
             "domain": domain,
             "context": {},
             "measures": [
-                {"id": f, "fieldName": f, "userDefinedName": label}
+                {
+                    "id": f,
+                    "fieldName": f,
+                    **({"userDefinedName": label} if label else {}),
+                }
                 for f, label in measures
             ],
             "rows": [{"fieldName": f} for f in rows],
@@ -202,7 +208,7 @@ class Dashboard:
     def title(self, cell, text, view=None):
         """A section title; with `view`, a link to the list or chart behind it."""
         if view:
-            model, view_type, domain, context, action_name = view
+            model, view_type, domain, context = view
             views = [[False, view_type], [False, "form"], [False, "search"]]
             if view_type != "list":
                 views = [[False, view_type], [False, "list"], [False, "search"]]
@@ -215,13 +221,13 @@ class Dashboard:
                     "views": views,
                 },
                 "threshold": 0,
-                "name": action_name,
+                "name": text,
             }
             self.cells[cell] = (
                 f"[{text}](odoo://view/{json.dumps(link, separators=(',', ':'))})"
             )
         else:
-            self.cells[cell] = text
+            self.cells[cell] = f'=_t("{text}")'
         self.styles[cell] = 1
         row = int("".join(ch for ch in cell if ch.isdigit())) - 1
         self.rows[str(row)] = {"size": 40}

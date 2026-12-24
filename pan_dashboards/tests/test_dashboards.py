@@ -84,7 +84,7 @@ class TestDashboards(TransactionCase):
             "name": "Fleet",
             "app_model": "fleet.vehicle.not.installed",
             "groups": ["base.group_user"],
-            "files": ["sales.json"],
+            "files": ["sales_dashboard.json"],
             "sequence": 99,
         }
         made, skipped = self.Dashboard._pan_create_dashboards([spec])
@@ -99,13 +99,15 @@ class TestDashboards(TransactionCase):
         real = module.problems
 
         def no_sla(env, data, label="dashboard"):
-            if label == "helpdesk_sla.json":
-                return ["helpdesk_sla.json: helpdesk.ticket has no field sla_expired"]
+            if label == "helpdesk_sla_dashboard.json":
+                return [
+                    "helpdesk_sla_dashboard.json: helpdesk.ticket has no field sla_expired"
+                ]
             return real(env, data, label)
 
         with patch.object(module, "problems", no_sla):
             name, _raw = self.Dashboard._pan_pick_file(spec)
-        self.assertEqual(name, "helpdesk.json")
+        self.assertEqual(name, "helpdesk_dashboard.json")
 
     def broken_sales(self):
         return dict(
@@ -123,7 +125,7 @@ class TestDashboards(TransactionCase):
         ):
             made, skipped = self.Dashboard._pan_create_dashboards([spec])
         self.assertFalse(made)
-        self.assertEqual(skipped, {"Sales": ["sales.json: broken"]})
+        self.assertEqual(skipped, {"Sales": ["sales_dashboard.json: broken"]})
 
     def test_failed_is_not_retried_at_every_start(self):
         """A dashboard no file fits is tried once; the next registry load
@@ -146,7 +148,7 @@ class TestDashboards(TransactionCase):
             with self.assertLogs(module.__name__, "WARNING"):
                 result = self.Dashboard.pan_refresh_dashboards()
         self.assertEqual(result["not_made"], ["Sales"])
-        self.assertEqual(result["problems"], ["sales.json: broken"])
+        self.assertEqual(result["problems"], ["sales_dashboard.json: broken"])
 
     def test_settings_say_which_not_how(self):
         """The administrator reads the dashboard's name and a sentence, not
