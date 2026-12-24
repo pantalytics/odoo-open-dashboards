@@ -23,6 +23,7 @@
         "views/res_config_settings_views.xml",
         "views/receivable_views.xml",
         "views/spreadsheet_views.xml",
+        "views/menus.xml",
     ],
     "assets": {
         "spreadsheet.o_spreadsheet": [

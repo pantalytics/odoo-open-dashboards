@@ -156,3 +156,4 @@ no app at all, *admin* the administrator, *visitor* is not signed in.
 | I13 | admin | uninstalls and reinstalls the module itself | the dashboards are made new | `browser` apps |
 | I14 | admin | updates Odoo so that a field a dashboard reads is gone | the tests fail, not the card | `unit` |
 | I15 | admin | upgrades with Dutch on, after renaming a dashboard or report | the own name also in Dutch, the others get ours | `unit` |
+| I16 | admin | installs or upgrades, looks at the home screen | Dashboards has our icon of now, also where an older one of ours was; one they chose or uploaded stays | `unit` |
