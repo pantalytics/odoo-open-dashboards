@@ -4,9 +4,9 @@
 import json
 from pathlib import Path
 
-from odoo import fields
+from odoo import Command, fields
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import Form, TransactionCase, new_test_user, tagged
 
 MODULE = "pan_dashboards"
 
@@ -26,7 +26,7 @@ class TestShippedReports(TransactionCase):
         self.assertEqual(len(self.env.ref(f"{MODULE}.mis_instance_pl").period_ids), 13)
 
     def test_compute_on_demo_data(self):
-        """Both shipped instances compute for the company they were made for
+        """Both shipped instances compute for the company in front
         (the demo company in a demo database), without an error cell."""
         for xml_id in ("mis_instance_pl", "mis_instance_cash"):
             with self.subTest(report=xml_id):
@@ -124,6 +124,102 @@ class TestManagementReports(AccountTestInvoicingCommon):
             - after["payable"]
             - after["credit_card"],
         )
+
+    def test_shipped_reports_follow_the_company(self):
+        """Every company finds the reports, with its own figures."""
+        other = self.setup_other_company()["company"]
+        self.user.company_ids += other
+        shipped = [f"{MODULE}.mis_instance_pl", f"{MODULE}.mis_instance_cash"]
+        for company in (self.env.company, other):
+            env = self.env(
+                context=dict(self.env.context, allowed_company_ids=company.ids)
+            )
+            for xml_id in shipped:
+                instance = self.env.ref(xml_id).with_env(env)
+                self.assertTrue(
+                    env["mis.report.instance"].search([("id", "=", instance.id)])
+                )
+                self.assertEqual(instance.query_company_ids, company)
+
+    def test_branch(self):
+        """A branch has its own figures on the accounts of the company above it,
+        which counts it too when both are on. Also for who works for the branch only."""
+        main = self.env.company
+        branch = self.env["res.company"].create(
+            {"name": "Branch", "parent_id": main.id, "currency_id": main.currency_id.id}
+        )
+        self.cr.precommit.run()  # Odoo gives the branch its accounts
+        self.user.company_ids += branch
+        today = fields.Date.context_today(self.env.user)
+        for company, amount in ((main, 1000), (branch, 300)):
+            Move = self.env["account.move"].with_company(company)
+            Move.create(
+                {
+                    "move_type": "out_invoice",
+                    "partner_id": self.partner_a.id,
+                    "invoice_date": today,
+                    "invoice_line_ids": [
+                        Command.create({"name": "x", "price_unit": amount})
+                    ],
+                }
+            ).action_post()
+        self.env.flush_all()
+        shipped = self.env.ref(f"{MODULE}.mis_instance_pl")
+
+        def revenue(user, *companies):
+            instance = shipped.with_user(user).with_context(
+                allowed_company_ids=[company.id for company in companies]
+            )
+            instance.invalidate_recordset()
+            return self.values(instance)["revenue"]["This month"]
+
+        self.assertEqual(revenue(self.user, main), 1000)
+        self.assertEqual(revenue(self.user, main, branch), 1300)
+        self.assertEqual(revenue(self.user, branch, main), 300)
+        own = new_test_user(
+            self.env,
+            "branch_manager",
+            groups="account.group_account_manager",
+            company_id=branch.id,
+            company_ids=[Command.set(branch.ids)],
+        )
+        self.assertEqual(revenue(own, branch), 300)
+
+    def test_settings_without_a_company(self):
+        """Who works for several companies can save the settings as they are."""
+        self.user.group_ids += self.env.ref("base.group_multi_company")
+        shipped = self.env.ref(f"{MODULE}.mis_instance_pl").with_user(self.user)
+        with Form(shipped, view="mis_builder.mis_report_instance_view_form") as form:
+            form.name = "Ours"
+        self.assertEqual(shipped.name, "Ours")
+        self.assertFalse(shipped.company_id)
+
+    def test_credit_card_is_not_in_transit(self):
+        """A credit card may book a payment on its own account at once: that is a
+        debt, and the net position takes it off once."""
+        card = self.env["account.journal"].create(
+            {"name": "Card", "type": "credit", "code": "PCARD"}
+        )
+        self.assertEqual(card.default_account_id.account_type, "liability_credit_card")
+        line = card.outbound_payment_method_line_ids[:1]
+        line.payment_account_id = card.default_account_id
+        self.assertFalse(card.default_account_id.pan_in_transit)
+        bill = self._create_invoice_one_line(
+            move_type="in_invoice",
+            price_unit=250,
+            tax_ids=[],
+            invoice_date=fields.Date.context_today(self.env.user),
+            post=True,
+        )
+        self.env["account.payment.register"].with_context(
+            active_model="account.move", active_ids=bill.ids
+        ).create(
+            {"journal_id": card.id, "payment_method_line_id": line.id}
+        )._create_payments()
+        self.env.flush_all()
+        figures = self.values(self.instance("mis_instance_cash"))
+        self.assertEqual(figures["credit_card"]["This month"], 250)
+        self.assertEqual(figures["position"]["This month"], -250)
 
     def test_in_transit_accounts(self):
         """The company's two outstanding accounts, and not every current

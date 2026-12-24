@@ -6,6 +6,7 @@ column says what runs it:
 - `unit`: `pan_dashboards/tests/` (`tools/ci_test.sh`)
 - `browser`: `tools/browser_test.cjs` and the scripts in `tools/e2e/`, all of them with
   `tools/e2e/run.sh` against a running Odoo
+- by hand: somebody ran it once, no script repeats it
 - `✗`: nobody ran it, with the reason
 
 Who: *manager* sees every Management dashboard, *seller* their own documents, *employee*
@@ -40,6 +41,16 @@ no app at all, *admin* the administrator, *visitor* is not signed in.
 | F23 | manager | pays part of an invoice so, or several at once, or in another currency; the bank line comes later | what is left stays, the oldest is paid first, nothing is taken off twice | `unit` |
 | F24 | manager | has a bank journal that keeps its suspense accounts (OCA's account_reconcile_oca) | the bank entry takes the place of the payment, nothing is taken off twice; a credit note or miscellaneous entry comes off beside it | `unit` |
 | F25 | manager | has thousands of open invoices and payments without an entry | the dashboard opens as fast as without them | `unit`; by hand with 50,000 invoices and 5,000 payments |
+| F26 | manager of a second company | opens the P&L and Cash and receivables of MIS | the reports are there, with the figures of the company in front, in its currency | `unit`; by hand against SQL in a dollar, euro, pound, yen and an empty company |
+| F27 | manager of a branch | opens them with the branch in front, or the company with its branches on | the branch alone; the company and its branches together | `unit`; by hand against SQL |
+| F28 | manager | pays a bill by a credit card journal that books on its own account at once | a debt under Credit cards, taken off once, and not off Cash and bank | `unit`; by hand against SQL |
+| F29 | manager | imports a bank statement, and has not matched it with a payment registered before | the money once | ✗ known limit, in the README: in Cash and bank twice until it is matched |
+| F30 | manager | has draft, cancelled, credited in full and future invoices, a down payment, an archived customer | only what is posted and open, the order counted once | by hand against SQL, in pound and yen |
+| F31 | manager | sets the Period to a fiscal year from July to June | orders and invoices of those twelve months | by hand against SQL |
+| F32 | manager | opens the dashboards for a branch, and for a company with its branch | equal SQL, at the rates of the company above it | by hand against SQL |
+| F33 | manager | opens two companies in two tabs, changes the period in the first | each tab keeps its own company | by hand |
+| F34 | manager | saves the settings of a MIS report without a company | saved, Preview, Print and Export work | `unit`, by hand |
+| F35 | manager | has invoices in yen | no decimals, the right sign | by hand |
 
 ## Reading a dashboard
 
@@ -61,6 +72,9 @@ no app at all, *admin* the administrator, *visitor* is not signed in.
 | R14 | manager | reads a dashboard of their own in Dutch | as it was made | `unit` |
 | R15 | manager | copies one of ours in Dutch | the copy is Dutch | `unit` |
 | R16 | manager | uses the editor, the lists and the windows of spreadsheet_oca in Dutch | Dutch | `unit` (each text we translate is still there) |
+| R17 | manager | goes a year back with the arrow on a phone | the figures of that year | by hand |
+| R18 | manager | opens the P&L on a phone of 390 px | the table scrolls sideways, the page does not | by hand |
+| R19 | manager | looks for the tables of a dashboard on a phone | - | ✗ Odoo shows cards and charts only on a phone |
 
 ## Rights and sharing
 
@@ -83,6 +97,9 @@ no app at all, *admin* the administrator, *visitor* is not signed in.
 | S15 | manager of dashboards | edits and copies a dashboard | may, without being administrator | `unit` |
 | S16 | everybody | opens Spreadsheets | shared ones are in the list too | `unit` |
 | S17 | manager of dashboards | looks for shared copies of others | only their own, also of a dashboard they may read; the administrator finds all | `unit`, `browser` rights |
+| S18 | portal user | opens Dashboards by address, asks for the figures over the API | the portal; refused | by hand |
+| S19 | billing clerk | opens Receivables by age, then an invoice | the list and its total | by hand |
+| S20 | employee | computes a MIS report over the API | refused | by hand |
 
 ## Making a spreadsheet
 
@@ -157,3 +174,4 @@ no app at all, *admin* the administrator, *visitor* is not signed in.
 | I14 | admin | updates Odoo so that a field a dashboard reads is gone | the tests fail, not the card | `unit` |
 | I15 | admin | upgrades with Dutch on, after renaming a dashboard or report | the own name also in Dutch, the others get ours | `unit` |
 | I16 | admin | installs or upgrades, looks at the home screen | Dashboards has our icon of now, also where an older one of ours was; one they chose or uploaded stays | `unit` |
+| I17 | admin | upgrades to 19.0.1.4.1 | the MIS reports keep the company they were made for; without one they follow the company in front | by hand from 19.0.1.4.0 |
