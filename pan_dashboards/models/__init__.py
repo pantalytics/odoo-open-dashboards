@@ -7,3 +7,4 @@ from . import spreadsheet_to_dashboard
 from . import res_config_settings
 from . import account_account
 from . import ir_ui_menu
+from . import mis_report_instance

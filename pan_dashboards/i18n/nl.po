@@ -426,6 +426,11 @@ msgid "Menu"
 msgstr "Menu"
 
 #. module: pan_dashboards
+#: model:ir.model,name:pan_dashboards.model_mis_report_instance
+msgid "MIS Report Instance"
+msgstr "MIS-rapport"
+
+#. module: pan_dashboards
 #: model:ir.model,name:pan_dashboards.model_ir_module_module
 msgid "Module"
 msgstr "Module"

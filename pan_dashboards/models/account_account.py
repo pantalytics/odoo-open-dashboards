@@ -18,6 +18,8 @@ OUTSTANDING_REFS = (
     "account_journal_payment_debit_account_id",
     "account_journal_payment_credit_account_id",
 )
+# What a bank, cash or credit card journal books its statements on.
+OWN_ACCOUNTS = ("asset_cash", "liability_credit_card")
 
 
 class AccountAccount(models.Model):
@@ -54,14 +56,14 @@ class AccountAccount(models.Model):
             .search([("payment_account_id", "!=", False)])
         )
         ids.update(lines.payment_account_id.ids)
-        # A payment method line may point at the bank account itself; that
-        # money is already in the bank.
+        # A payment method line may point at the account of its own journal: that
+        # money is in the bank already, or a credit card debt.
         return (
             self.sudo()
             .with_context(active_test=False)
             .browse(ids)
             .exists()
-            .filtered(lambda a: a.account_type != "asset_cash")
+            .filtered(lambda a: a.account_type not in OWN_ACCOUNTS)
             .ids
         )
 

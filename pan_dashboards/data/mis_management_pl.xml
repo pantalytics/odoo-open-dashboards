@@ -159,6 +159,8 @@
     <record id="mis_instance_pl" model="mis.report.instance" forcecreate="0">
         <field name="name">Management P&amp;L, last 12 months</field>
         <field name="report_id" ref="mis_report_pl"/>
+        <!-- No company: it is that of the reader, in front. -->
+        <field name="company_id" eval="False"/>
         <field name="comparison_mode" eval="True"/>
     </record>
     <record id="mis_instance_pl_p1" model="mis.report.instance.period" forcecreate="0">

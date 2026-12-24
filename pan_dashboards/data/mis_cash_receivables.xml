@@ -112,6 +112,8 @@
     <record id="mis_instance_cash" model="mis.report.instance" forcecreate="0">
         <field name="name">Cash and receivables, last 6 months</field>
         <field name="report_id" ref="mis_report_cash"/>
+        <!-- No company: it is that of the reader, in front. -->
+        <field name="company_id" eval="False"/>
         <field name="comparison_mode" eval="True"/>
     </record>
     <record id="mis_instance_cash_p1" model="mis.report.instance.period" forcecreate="0">

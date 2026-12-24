@@ -94,7 +94,9 @@ Added here:
   reads it, and so can anyone with Invoicing access.
 - **Two MIS reports** (Invoicing, Reporting, MIS Reporting, MIS Reports), built on
   account types rather than account codes, so they work on any chart of
-  accounts:
+  accounts. They show the company in front, with those of its branches that are on.
+  Installed before 19.0.1.4.1 they stay with one company: empty Allowed company in
+  the settings of the report, tab Filters, to have them follow.
   - *Management P&L (monthly)*: revenue, cost of revenue, gross profit and
     margin, operating expenses, EBITDA, depreciation, other income and
     expenses, net profit and margin. The instance *Management P&L, last 12
@@ -124,6 +126,8 @@ the editor the head of a pivot shows its name as it is stored.
 
 ## Not there yet
 
+- A bank statement line that is not matched yet with a payment registered before
+  counts twice in Cash and bank and in the net position, until it is matched.
 - A dashboard that is open does not follow somebody who is editing it: the
   reader sees the changes after opening it again.
 - No comments in cells and no named versions of a spreadsheet to go back to.
