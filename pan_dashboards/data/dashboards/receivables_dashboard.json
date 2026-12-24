@@ -84,8 +84,7 @@
    "measures": [
     {
      "fieldName": "balance",
-     "id": "balance",
-     "userDefinedName": "Balance"
+     "id": "balance"
     }
    ],
    "model": "account.move.line",
@@ -103,17 +102,15 @@
    "measures": [
     {
      "fieldName": "open_receivable",
-     "id": "open_receivable",
-     "userDefinedName": "Receivable"
+     "id": "open_receivable"
     },
     {
      "fieldName": "invoiced_last_90_days",
-     "id": "invoiced_last_90_days",
-     "userDefinedName": "Invoiced, 90 days"
+     "id": "invoiced_last_90_days"
     }
    ],
    "model": "pan.dashboards.dso",
-   "name": "Days sales outstanding",
+   "name": "DSO",
    "rows": [],
    "type": "ODOO"
   },
@@ -195,7 +192,7 @@
     "A35:E35": 1
    },
    "cells": {
-    "A18": "[Invoiced by month](odoo://view/{\"viewType\":\"graph\",\"action\":{\"domain\":[[\"state\",\"=\",\"posted\"],[\"move_type\",\"in\",[\"out_invoice\",\"out_refund\"]]],\"context\":{\"group_by\":[\"invoice_date:month\"]},\"modelName\":\"account.invoice.report\",\"views\":[[false,\"graph\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Invoice Analysis\"})",
+    "A18": "[Invoiced by month](odoo://view/{\"viewType\":\"graph\",\"action\":{\"domain\":[[\"state\",\"=\",\"posted\"],[\"move_type\",\"in\",[\"out_invoice\",\"out_refund\"]]],\"context\":{\"group_by\":[\"invoice_date:month\"]},\"modelName\":\"account.invoice.report\",\"views\":[[false,\"graph\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Invoiced by month\"})",
     "A2": "[Receivables by age](odoo://view/{\"viewType\":\"pivot\",\"action\":{\"domain\":[],\"context\":{\"group_by\":[\"age_bucket\"]},\"modelName\":\"pan.dashboards.receivable\",\"views\":[[false,\"pivot\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Receivables by age\"})",
     "A34": "[Overdue invoices](odoo://view/{\"viewType\":\"list\",\"action\":{\"domain\":[[\"age_bucket\",\"!=\",\"not_due\"],[\"amount_residual\",\">\",0]],\"context\":{},\"modelName\":\"pan.dashboards.receivable\",\"views\":[[false,\"list\"],[false,\"form\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Overdue invoices\"})",
     "A35": "=ODOO.LIST.HEADER(1, \"move_id\", _t(\"Invoice\"))",
@@ -242,7 +239,7 @@
     "D43": "=ODOO.LIST(1,8,\"days_overdue\")",
     "D44": "=ODOO.LIST(1,9,\"days_overdue\")",
     "D45": "=ODOO.LIST(1,10,\"days_overdue\")",
-    "E2": "Top debtors",
+    "E2": "=_t(\"Top debtors\")",
     "E3": "=PIVOT(4, 10, FALSE, FALSE)",
     "E35": "=ODOO.LIST.HEADER(1, \"amount_residual\", _t(\"Open\"))",
     "E36": "=ODOO.LIST(1,1,\"amount_residual\")",

@@ -46,7 +46,7 @@ no app at all, *admin* the administrator, *visitor* is not signed in.
 | Id | Who | Does | Expected | Runs |
 |---|---|---|---|---|
 | R1 | manager | reads in Dutch | dates 31-12-2026, amounts with a comma | `browser` screens |
-| R2 | manager | reads in Dutch | our titles in Dutch | ✗ there is no translation yet, they are English |
+| R2 | manager | reads, edits and shares each dashboard in Dutch | our titles, cards, charts and columns in Dutch; what is stored does not change | `unit`, `browser` screens |
 | R3 | manager | opens all four on a phone of 390 px | figures and charts fit the width | `browser` screens |
 | R4 | manager | clicks through four dashboards before they load | the last one clicked is shown | `browser` screens |
 | R5 | manager | changes the period without a connection | no old figure under the new period; back after a refresh | `browser` screens |
@@ -57,6 +57,10 @@ no app at all, *admin* the administrator, *visitor* is not signed in.
 | R10 | manager | adds a filter on salesperson, picks one | the count equals SQL for that person | `browser` sheets |
 | R11 | manager | opens a link to a deleted dashboard | a message, the others stay | `browser` apps |
 | R12 | manager | opens each dashboard on a screen of 1440 | every column whole, beside the list of dashboards | `browser` screens |
+| R13 | manager | typed own words in a dashboard, reads it in Dutch | those words as typed | `unit` |
+| R14 | manager | reads a dashboard of their own in Dutch | as it was made | `unit` |
+| R15 | manager | copies one of ours in Dutch | the copy is Dutch | `unit` |
+| R16 | manager | uses the editor, the lists and the windows of spreadsheet_oca in Dutch | Dutch | `unit` (each text we translate is still there) |
 
 ## Rights and sharing
 
@@ -151,3 +155,5 @@ no app at all, *admin* the administrator, *visitor* is not signed in.
 | I12 | admin | starts Odoo with a dashboard nobody can read | Odoo starts | `unit` |
 | I13 | admin | uninstalls and reinstalls the module itself | the dashboards are made new | `browser` apps |
 | I14 | admin | updates Odoo so that a field a dashboard reads is gone | the tests fail, not the card | `unit` |
+| I15 | admin | upgrades with Dutch on, after renaming a dashboard or report | the own name also in Dutch, the others get ours | `unit` |
+| I16 | admin | installs or upgrades, looks at the home screen | Dashboards has our icon of now, also where an older one of ours was; one they chose or uploaded stays | `unit` |

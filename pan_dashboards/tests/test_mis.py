@@ -153,7 +153,8 @@ class TestManagementReports(AccountTestInvoicingCommon):
         plus receivables does not drop when a payment is registered."""
         data = json.loads(
             (
-                Path(__file__).parent.parent / "data/dashboards/receivables.json"
+                Path(__file__).parent.parent
+                / "data/dashboards/receivables_dashboard.json"
             ).read_text()
         )
         cash = next(p for p in data["pivots"].values() if p["name"] == "Cash and bank")

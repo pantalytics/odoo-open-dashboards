@@ -15,21 +15,21 @@ def helpdesk(with_sla):
         "Unassigned",
         "helpdesk.ticket",
         OPEN_TICKETS + [["user_id", "=", False]],
-        [("__count", "Unassigned")],
+        [("__count", None)],
     )
     new = d.pivot(
-        "New tickets",
+        "New in period",
         "helpdesk.ticket",
         [],
-        [("__count", "New")],
+        [("__count", None)],
         period="create_date",
         period_type="datetime",
     )
     closed = d.pivot(
-        "Closed tickets",
+        "Closed in period",
         "helpdesk.ticket",
         CLOSED_TICKETS,
-        [("__count", "Closed")],
+        [("__count", None)],
         period="closed_date",
         period_type="datetime",
     )
@@ -44,7 +44,7 @@ def helpdesk(with_sla):
             "SLA breached",
             "helpdesk.ticket",
             OPEN_TICKETS + [["sla_expired", "=", True]],
-            [("__count", "Breached")],
+            [("__count", None)],
         )
         late_cell, _ = d.kpi("SLA breached", f'=PIVOT.VALUE({late},"__count")')
         d.card("SLA breached", late_cell)
@@ -59,7 +59,6 @@ def helpdesk(with_sla):
             "pivot",
             OPEN_TICKETS,
             {"group_by": ["stage_id"]},
-            "Tickets",
         ),
     )
     d.chart(
@@ -74,7 +73,7 @@ def helpdesk(with_sla):
         width=HALF_WIDTH,
     )
     teams = d.pivot(
-        "Open tickets by team",
+        "By team",
         "helpdesk.ticket",
         OPEN_TICKETS,
         [("__count", "Open")],
@@ -84,7 +83,7 @@ def helpdesk(with_sla):
     d.title("E2", "By team")
     d.pivot_table("E3", teams, rows=6)
     priority = d.pivot(
-        "Open tickets by priority",
+        "By priority",
         "helpdesk.ticket",
         OPEN_TICKETS,
         [("__count", "Open")],
@@ -100,7 +99,6 @@ def helpdesk(with_sla):
             "graph",
             [],
             {"group_by": ["create_date:month"]},
-            "Tickets",
         ),
     )
     d.chart(
@@ -122,6 +120,6 @@ def helpdesk(with_sla):
     oldest = d.list(
         title, "helpdesk.ticket", oldest_domain, columns, [("create_date", True)]
     )
-    d.title("A34", title, ("helpdesk.ticket", "list", oldest_domain, {}, "Tickets"))
+    d.title("A34", title, ("helpdesk.ticket", "list", oldest_domain, {}))
     d.list_table("A35", oldest, columns, {"number": "Ticket", "create_date": "Opened"})
     return d

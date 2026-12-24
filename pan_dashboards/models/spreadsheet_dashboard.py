@@ -17,10 +17,13 @@ import logging
 from odoo import Command, api, models
 from odoo.exceptions import AccessError
 from odoo.tools.misc import file_path
+from odoo.tools.translate import LazyTranslate
 
 from ..dashboard_check import models_of, problems
+from ..dashboard_texts import translate_all, translate_names, words
 
 _logger = logging.getLogger(__name__)
+_lt = LazyTranslate(__name__)
 
 MODULE = "pan_dashboards"
 CREATED_PARAM = "pan_dashboards.created"
@@ -38,34 +41,34 @@ HIDDEN_PARAM = "pan_dashboards.hidden"
 DASHBOARDS = [
     {
         "key": "sales",
-        "name": "Sales",
+        "name": _lt("Sales"),
         "app_model": "sale.report",
         "groups": ["sales_team.group_sale_manager"],
-        "files": ["sales.json"],
+        "files": ["sales_dashboard.json"],
         "sequence": 10,
     },
     {
         "key": "receivables",
-        "name": "Cash and receivables",
+        "name": _lt("Cash and receivables"),
         "app_model": "account.move",
         "groups": ["account.group_account_manager"],
-        "files": ["receivables.json"],
+        "files": ["receivables_dashboard.json"],
         "sequence": 20,
     },
     {
         "key": "crm",
-        "name": "Pipeline",
+        "name": _lt("Pipeline"),
         "app_model": "crm.lead",
         "groups": ["sales_team.group_sale_manager"],
-        "files": ["crm.json"],
+        "files": ["crm_dashboard.json"],
         "sequence": 30,
     },
     {
         "key": "helpdesk",
-        "name": "Helpdesk",
+        "name": _lt("Helpdesk"),
         "app_model": "helpdesk.ticket",
         "groups": ["helpdesk_mgmt.group_helpdesk_manager"],
-        "files": ["helpdesk_sla.json", "helpdesk.json"],
+        "files": ["helpdesk_sla_dashboard.json", "helpdesk_dashboard.json"],
         "sequence": 40,
     },
 ]
@@ -133,11 +136,52 @@ class SpreadsheetDashboard(models.Model):
         return data.mapped("res_id")
 
     def _get_serialized_readonly_dashboard(self):
-        """Readers get the changes made since the content was written too."""
+        """Readers get the changes made since the content was written too, and what
+        Odoo does not translate of ours in their language."""
         body = super()._get_serialized_readonly_dashboard()
-        if pending := self._pan_messages():
-            body = json.dumps(dict(json.loads(body), revisions=pending))
+        pending, own = self._pan_messages(), self._pan_words()
+        if pending or own:
+            body = json.loads(body)
+            body["revisions"] = pending
+            translate_names(body["snapshot"], own)
+            body = json.dumps(body)
         return body
+
+    def _get_dashboard_translation_namespace(self):
+        """Ours, also when somebody exported it: then it has an external id of
+        __export__ as well, and Odoo takes the first."""
+        return (
+            MODULE
+            if self._pan_is_ours()
+            else super()._get_dashboard_translation_namespace()
+        )
+
+    def _pan_is_ours(self):
+        mine = [("model", "=", self._name), ("res_id", "in", self.ids)]
+        Data = self.env["ir.model.data"].sudo()
+        return bool(Data.search_count([*mine, ("module", "=", MODULE)], limit=1))
+
+    def _pan_words(self):
+        """The translations of our texts for who reads this, none when it is not ours."""
+        return words(MODULE, self.env.lang) if self._pan_is_ours() else {}
+
+    def get_spreadsheet_data(self):
+        """For the editor, which leaves the content itself as it is."""
+        namespace = self._get_dashboard_translation_namespace()
+        return dict(super().get_spreadsheet_data(), translation_namespace=namespace)
+
+    def copy_data(self, default=None):
+        """A copy of ours is made in the language of who makes it."""
+        result = super().copy_data(default)
+        for dashboard, vals in zip(self, result):
+            own = dashboard._pan_words()
+            given = "spreadsheet_binary_data" in (default or {})
+            if own and dashboard.spreadsheet_binary_data and not given:
+                book = json.loads(base64.b64decode(dashboard.spreadsheet_binary_data))
+                translate_all(book, own)
+                content = base64.b64encode(json.dumps(book).encode())
+                vals["spreadsheet_binary_data"] = content
+        return result
 
     @api.model
     def _get_view(self, view_id=None, view_type="form", **options):
@@ -170,10 +214,22 @@ class SpreadsheetDashboard(models.Model):
             group = self.env["spreadsheet.dashboard.group"].create(
                 {"name": "Management", "sequence": 5}
             )
+            self._pan_name(group, _lt("Management"))
             self.env["ir.model.data"]._update_xmlids(
                 [{"xml_id": xml_id, "record": group, "noupdate": True}]
             )
         return group
+
+    @api.model
+    def _pan_name(self, record, name):
+        """The name in every language that is on, whoever made the record."""
+        langs = {
+            "en_US",
+            *(code for code, _name in self.env["res.lang"].get_installed()),
+        }
+        record.update_field_translations(
+            "name", {lang: name._translate(lang) for lang in langs}
+        )
 
     @api.model
     def _pan_keys(self, param):
@@ -246,6 +302,7 @@ class SpreadsheetDashboard(models.Model):
         made, skipped = self.browse(), {}
         keys = self._pan_keys(CREATED_PARAM)
         failed = self._pan_keys(FAILED_PARAM)
+        lang = self.env.lang or "en_US"
         for spec in specs if specs is not None else self._pan_specs():
             if spec["app_model"] not in self.env or self._pan_existing(spec["key"]):
                 continue
@@ -255,13 +312,13 @@ class SpreadsheetDashboard(models.Model):
                 _logger.warning(
                     "Dashboard %s not made:\n%s", spec["key"], "\n".join(raw)
                 )
-                skipped[spec["name"]] = raw
+                skipped[spec["name"]._translate(lang)] = raw
                 failed.add(spec["key"])
                 continue
             data = json.loads(raw)
             dashboard = self.create(
                 {
-                    "name": spec["name"],
+                    "name": spec["name"]._translate(lang),
                     "dashboard_group_id": self._pan_group().id,
                     "sequence": spec["sequence"],
                     "spreadsheet_binary_data": base64.b64encode(raw),
@@ -288,6 +345,7 @@ class SpreadsheetDashboard(models.Model):
                     }
                 ]
             )
+            self._pan_name(dashboard, spec["name"])
             _logger.info("Dashboard %s made from %s", spec["key"], name)
             made |= dashboard
             keys.add(spec["key"])

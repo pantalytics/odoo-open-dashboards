@@ -87,7 +87,7 @@
     }
    ],
    "model": "sale.report",
-   "name": "Confirmed sales",
+   "name": "Revenue",
    "rows": [],
    "type": "ODOO"
   },
@@ -110,13 +110,11 @@
    "measures": [
     {
      "fieldName": "amount_untaxed",
-     "id": "amount_untaxed",
-     "userDefinedName": "Amount"
+     "id": "amount_untaxed"
     },
     {
      "fieldName": "__count",
-     "id": "__count",
-     "userDefinedName": "Quotations"
+     "id": "__count"
     }
    ],
    "model": "sale.order",
@@ -206,8 +204,7 @@
     },
     {
      "fieldName": "product_uom_qty",
-     "id": "product_uom_qty",
-     "userDefinedName": "Quantity"
+     "id": "product_uom_qty"
     }
    ],
    "model": "sale.report",
@@ -245,10 +242,10 @@
     "A33:E33": 1
    },
    "cells": {
-    "A18": "Top customers",
+    "A18": "=_t(\"Top customers\")",
     "A19": "=PIVOT(3, 10, FALSE, FALSE)",
-    "A2": "[Revenue by month](odoo://view/{\"viewType\":\"graph\",\"action\":{\"domain\":[[\"state\",\"=\",\"sale\"]],\"context\":{\"group_by\":[\"date:month\"]},\"modelName\":\"sale.report\",\"views\":[[false,\"graph\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Sales Analysis\"})",
-    "A32": "[Open quotations](odoo://view/{\"viewType\":\"list\",\"action\":{\"domain\":[[\"state\",\"in\",[\"draft\",\"sent\"]]],\"context\":{},\"modelName\":\"sale.order\",\"views\":[[false,\"list\"],[false,\"form\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Quotations\"})",
+    "A2": "[Revenue by month](odoo://view/{\"viewType\":\"graph\",\"action\":{\"domain\":[[\"state\",\"=\",\"sale\"]],\"context\":{\"group_by\":[\"date:month\"]},\"modelName\":\"sale.report\",\"views\":[[false,\"graph\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Revenue by month\"})",
+    "A32": "[Open quotations](odoo://view/{\"viewType\":\"list\",\"action\":{\"domain\":[[\"state\",\"in\",[\"draft\",\"sent\"]]],\"context\":{},\"modelName\":\"sale.order\",\"views\":[[false,\"list\"],[false,\"form\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Open quotations\"})",
     "A33": "=ODOO.LIST.HEADER(1, \"name\")",
     "A34": "=ODOO.LIST(1,1,\"name\")",
     "A35": "=ODOO.LIST(1,2,\"name\")",
@@ -293,7 +290,7 @@
     "D41": "=ODOO.LIST(1,8,\"validity_date\")",
     "D42": "=ODOO.LIST(1,9,\"validity_date\")",
     "D43": "=ODOO.LIST(1,10,\"validity_date\")",
-    "E18": "Top products",
+    "E18": "=_t(\"Top products\")",
     "E19": "=PIVOT(4, 10, FALSE, FALSE)",
     "E33": "=ODOO.LIST.HEADER(1, \"amount_untaxed\", _t(\"Untaxed\"))",
     "E34": "=ODOO.LIST(1,1,\"amount_untaxed\")",

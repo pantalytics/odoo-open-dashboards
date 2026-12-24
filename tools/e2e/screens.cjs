@@ -12,6 +12,10 @@ const {close, same, sql} = e2e;
 
 const id = {};
 const KEYS = ["sales", "receivables", "crm", "helpdesk"];
+const CARDS = {sales: "Omzet", receivables: "Verlopen", crm: "Gewogen pijplijn", helpdesk: "Niet toegewezen"};
+// In the editor the head of a pivot says what its panel says: the name as it is stored.
+const HEADERS = ["Revenue", "Expected", "Weighted pipeline", "Overdue", "Top customers",
+    "Top products", "Top debtors", "Stages", "Salespeople", "By team", "By priority"];
 const tmp = e2e.folder();
 
 /** The view links on the first sheet: {title: cell}. */
@@ -29,6 +33,33 @@ const links = (page) =>
         }
         return found;
     });
+
+/** What is still in English on the first sheet: texts of ours that have other words in
+ * i18n/nl.po, in cells, links, charts and cards. */
+async function english(page) {
+    const po = fs.readFileSync(
+        path.join(__dirname, "../../pan_dashboards/i18n/nl.po"),
+        "utf8"
+    );
+    const words = [...po.matchAll(/^#: code:.*\.json:0\nmsgid "(.*)"\nmsgstr "(.*)"/gm)]
+        .filter(([, text, dutch]) => text !== dutch)
+        .map(([, text]) => text);
+    same("texts to look for", words.length > 30, true);
+    const shown = await page.evaluate(() => {
+        const {getters} = window.sheet;
+        const [sheetId] = getters.getSheetIds();
+        const found = [...getters.getEvaluatedCellsPositions(sheetId)]
+            .map((position) => getters.getEvaluatedCell(position))
+            .map((cell) => cell.link?.label || cell.value);
+        for (const chartId of getters.getChartIds(sheetId)) {
+            const runtime = getters.getChartRuntime(chartId);
+            const title = runtime.chartJsConfig?.options.plugins.title;
+            found.push(runtime.title?.text, runtime.baselineDescr, title?.text);
+        }
+        return found;
+    });
+    return shown.filter((text) => words.includes(text));
+}
 
 const pager = async (page) => {
     const text = await page.locator(".o_pager_limit").first().innerText();
@@ -222,6 +253,33 @@ const TESTS = {
         });
         same(`the date ${shown[0]}`, /^\d\d-\d\d-\d{4}$/.test(shown[0]), true);
         same(`the amount ${shown[1]}`, /\d,\d\d/.test(shown[1]), true);
+        same("no errors", page.errors, []);
+    },
+    async "Dutch: every text of ours, open, in the editor and in a shared copy"() {
+        const page = await e2e.user("e2e_dutch", {companies: [id.dollar]});
+        for (const key of KEYS) {
+            await e2e.openDashboard(page, id[key]);
+            same(`${key}: open`, await english(page), []);
+            await e2e.shot(page, `dutch-${key}`);
+            const [made] = await Promise.all([
+                page.waitForResponse((r) => r.url().includes("action_get_share_url")),
+                page.locator(".o_control_panel button", {hasText: "Delen"}).click(),
+            ]);
+            const link = (await made.json()).result.replace(/^https?:\/\/[^/]+/, e2e.URL_);
+            const visitor = await e2e.user();
+            await visitor.goto(link);
+            await visitor.waitForSelector(".o-spreadsheet", {timeout: 60000});
+            await visitor.waitForTimeout(1500);
+            await e2e.shot(visitor, `dutch-${key}-shared`);
+            const data = await visitor.request.get(link.replace("/share/", "/data/"));
+            const {sheets} = await data.json();
+            const titles = sheets[0].figures.map((f) => f.data.title?.text);
+            same(`${key}: shared card`, titles.includes(CARDS[key]), true);
+            await e2e.editSheet(page, id[key], "spreadsheet.dashboard");
+            await e2e.shot(page, `dutch-${key}-editor`);
+            const titled = (await english(page)).filter((text) => !HEADERS.includes(text));
+            same(`${key}: in the editor`, titled, []);
+        }
         same("no errors", page.errors, []);
     },
     async "the connection is gone while the period is changed"() {
