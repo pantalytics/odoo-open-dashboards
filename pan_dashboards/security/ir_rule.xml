@@ -10,6 +10,12 @@
         <field name="model_id" ref="model_pan_dashboards_dso"/>
         <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
+    <!-- For who manages dashboards too: a shared copy holds figures. -->
+    <record id="spreadsheet_dashboard_share_rule" model="ir.rule">
+        <field name="name">Shares are for who made them, and for the administrator</field>
+        <field name="model_id" ref="spreadsheet_dashboard.model_spreadsheet_dashboard_share"/>
+        <field name="domain_force">[(1, '=', 1)] if user.has_group('base.group_system') else [('create_uid', '=', user.id)]</field>
+    </record>
     <!-- What was typed since the last save is read and written through the
          spreadsheet it belongs to (models/spreadsheet_abstract.py). -->
     <record id="spreadsheet_oca_revision_rule" model="ir.rule">

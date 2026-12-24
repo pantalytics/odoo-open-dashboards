@@ -259,7 +259,7 @@
    "colNumber": 8,
    "cols": {
     "0": {
-     "size": 260
+     "size": 230
     },
     "1": {
      "size": 130
@@ -271,7 +271,7 @@
      "size": 110
     },
     "4": {
-     "size": 260
+     "size": 230
     },
     "5": {
      "size": 130
@@ -293,9 +293,6 @@
       "background": "#EFF6FF",
       "baselineColorDown": "#DC6965",
       "baselineColorUp": "#00A04A",
-      "baselineDescr": {
-       "text": "incl. payments not yet on a statement"
-      },
       "baselineMode": "text",
       "chartId": "0a7e2753-b039-5aed-b8c5-285714f2b0fb",
       "humanize": false,
@@ -323,9 +320,6 @@
       "background": "#FFF7ED",
       "baselineColorDown": "#DC6965",
       "baselineColorUp": "#00A04A",
-      "baselineDescr": {
-       "text": "unpaid customer invoices"
-      },
       "baselineMode": "text",
       "chartId": "6a4f1ab0-dc03-58f7-b528-0aac1efcdcf4",
       "humanize": false,
@@ -353,9 +347,6 @@
       "background": "#F0FDF4",
       "baselineColorDown": "#DC6965",
       "baselineColorUp": "#00A04A",
-      "baselineDescr": {
-       "text": "past the due date"
-      },
       "baselineMode": "text",
       "chartId": "49e8a730-a8a7-5ad5-ac37-e7f4e936e461",
       "humanize": false,
@@ -383,9 +374,6 @@
       "background": "#FEF2F2",
       "baselineColorDown": "#DC6965",
       "baselineColorUp": "#00A04A",
-      "baselineDescr": {
-       "text": "last 90 days of invoicing"
-      },
       "baselineMode": "text",
       "chartId": "4978ca11-8b39-517c-a04c-b2fe168262f7",
       "humanize": false,
@@ -452,7 +440,7 @@
      },
      "row": 2,
      "tag": "chart",
-     "width": 520
+     "width": 490
     },
     {
      "col": 0,
@@ -522,7 +510,7 @@
      },
      "row": 18,
      "tag": "chart",
-     "width": 1150
+     "width": 1090
     }
    ],
    "formats": {},
@@ -534,7 +522,7 @@
    "isVisible": true,
    "merges": [],
    "name": "Dashboard",
-   "rowNumber": 120,
+   "rowNumber": 47,
    "rows": {
     "0": {
      "size": 130
@@ -583,10 +571,10 @@
     "A4": "=_t(\"Overdue\")",
     "A5": "=_t(\"DSO (days)\")",
     "B1": "=_t(\"Value\")",
-    "B2": "=PIVOT.VALUE(1,\"balance\")",
+    "B2": "=IF(ISERROR(PIVOT.VALUE(3,\"amount_residual\")), PIVOT.VALUE(3,\"amount_residual\"), PIVOT.VALUE(1,\"balance\"))",
     "B3": "=PIVOT.VALUE(3,\"amount_residual\")",
     "B4": "=PIVOT.VALUE(3,\"amount_overdue\")",
-    "B5": "=ROUND(IFERROR(PIVOT.VALUE(2,\"open_receivable\")/PIVOT.VALUE(2,\"invoiced_last_90_days\")*90, 0))",
+    "B5": "=ROUND(IF(ISERROR(PIVOT.VALUE(2,\"open_receivable\")), PIVOT.VALUE(2,\"open_receivable\"), IFERROR(PIVOT.VALUE(2,\"open_receivable\")/PIVOT.VALUE(2,\"invoiced_last_90_days\"), 0))*90)",
     "C1": "=_t(\"Shown\")",
     "C2": "=FORMAT.LARGE.NUMBER(B2)",
     "C3": "=FORMAT.LARGE.NUMBER(B3)",

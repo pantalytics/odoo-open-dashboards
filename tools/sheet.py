@@ -30,8 +30,9 @@ CARD_COLORS = ("#EFF6FF", "#FFF7ED", "#F0FDF4", "#FEF2F2")
 CARD_WIDTH, CARD_HEIGHT, CARD_GAP = 220, 105, 10
 DEFAULT_ROW = 23
 # Two blocks of three columns (a pivot is a label and two measures) with a
-# gap between them; a list runs across both.
-COLUMNS = (260, 130, 130, 110, 260, 130, 130, 110)
+# gap between them; a list runs across both. All of it fits beside the list of
+# dashboards and a scroll bar on a screen of 1440.
+COLUMNS = (230, 130, 130, 110, 230, 130, 130, 110)
 FULL_WIDTH = sum(COLUMNS[:7])
 HALF_WIDTH = sum(COLUMNS[:3])
 
@@ -83,6 +84,9 @@ class Dashboard:
             }
         ]
         self.cards = 0
+        # The last row with something in it: the sheet ends there, and so does
+        # what is printed.
+        self.last_row = 0
         self.data_row = 1
         self.data_cells["A1"] = '=_t("KPI")'
         self.data_cells["B1"] = '=_t("Value")'
@@ -161,6 +165,8 @@ class Dashboard:
 
     # -- the visible sheet ---------------------------------------------
     def card(self, title, key_cell, note=None, note_cell=None):
+        """A card. The note stands after the figure in `note_cell`, and is not
+        shown without one."""
         i = self.cards
         self.cards += 1
         fid = stable_id(self.key, "card", title)
@@ -279,11 +285,13 @@ class Dashboard:
                 "data": data,
             }
         )
+        self.last_row = max(self.last_row, row + (height + 8) // DEFAULT_ROW + 1)
         if menu:
             self.menus[fid] = menu
 
     def pivot_table(self, cell, pid, rows=10):
         self.cells[cell] = f"=PIVOT({pid}, {rows}, FALSE, FALSE)"
+        self.last_row = max(self.last_row, int(cell[1:]) + rows)
 
     def list_table(self, top_left, lid, columns, labels, rows=10):
         """ODOO.LIST cells: a header row, then `rows` records."""
@@ -297,6 +305,7 @@ class Dashboard:
             self.cells[f"{col}{row0}"] = header
             for n in range(1, rows + 1):
                 self.cells[f"{col}{row0 + n}"] = f'=ODOO.LIST({lid},{n},"{field}")'
+        self.last_row = max(self.last_row, row0 + rows)
         last = col_name(col0 + len(columns) - 1)
         self.tables.append(_table(f"{top_left}:{last}{row0 + rows}"))
         self.borders[f"{top_left}:{last}{row0}"] = 1
@@ -307,7 +316,7 @@ class Dashboard:
             "id": "sheet1",
             "name": "Dashboard",
             "colNumber": 8,
-            "rowNumber": 120,
+            "rowNumber": self.last_row + 2,
             "rows": self.rows,
             "cols": {str(i): {"size": s} for i, s in enumerate(COLUMNS)},
             "merges": [],

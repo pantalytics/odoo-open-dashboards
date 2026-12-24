@@ -45,6 +45,14 @@ class TestDashboardFiles(TransactionCase):
                 ]
                 self.assertGreaterEqual(len(cards), 4, name)
 
+    def test_every_note_is_shown(self):
+        """The engine shows the note of a card only after a second figure."""
+        for name, data in self.files():
+            for figure in data["sheets"][0]["figures"]:
+                card = figure["data"]
+                with self.subTest(file=name, card=card["title"]["text"]):
+                    self.assertTrue(card.get("baseline") or "baselineDescr" not in card)
+
     def test_every_dashboard_is_shipped(self):
         """Each dashboard the module makes has its files, and no file is orphaned."""
         specs = self.env["spreadsheet.dashboard"]._pan_specs()

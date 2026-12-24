@@ -60,6 +60,14 @@ Added here:
   meantime, or colleagues opened and left the spreadsheet twice or more: the
   message says so, and what was typed stays on the screen to copy.
   Undo needs the server: until it answers, the spreadsheet takes no new typing.
+- **One currency.** Amounts in another currency, of an order or of a second
+  company, are converted to that of the company in front, at Odoo's own rates.
+- **Texts stay texts.** A reference 00123, 12E5 or 10-12, or a name that starts with
+  =, is the same in a shared copy, in an xlsx and in an uploaded Excel file, also
+  when another program wrote it.
+- **A dashboard prints on two pages** of A4 on its side (Ctrl+P).
+- **A shared copy is for who made it.** Dashboards lists the copies you shared, and
+  the administrator sees and stops those of everybody. Who has the link sees the copy.
 - **Shared spreadsheets are in the list.** Spreadsheets opens on everything
   you may see, not on My Sheets only.
 - **Only for apps you have.** A dashboard is made only when its app is
@@ -72,13 +80,17 @@ Added here:
 - **An upgrade keeps what you did.** The dashboards, the Management group, the
   MIS reports and the menu Receivables by age are yours: changed, renamed,
   hidden or deleted, an upgrade leaves them so. It does put back the module's
-  own screens (`ir.ui.view`) and access rights. Spreadsheets loses its filter
+  own screens (`ir.ui.view`) and access rights, and a new version of a dashboard
+  goes only to dashboards nobody changed. Spreadsheets loses its filter
   My Sheets again when an update of its own module put it back.
 - **Uninstalling removes the Management dashboards**, the ones you edited too.
   Copy a dashboard first to keep it: a copy stays.
 - **Receivables by age** (Invoicing, Reporting, Management, Receivables by age): every
   open receivable with its due date, days late and age bucket, counted
-  against today, as a list and a pivot. The Cash and receivables dashboard
+  against today where the reader is, as a list and a pivot. A payment that Odoo
+  registers without a journal entry is taken off at once. Until its bank line is
+  matched, an early payment discount or an exchange difference may stay open, and
+  so may what is left when several payments cover the same invoices in part. The Cash and receivables dashboard
   reads it, and so can anyone with Invoicing access.
 - **Two MIS reports** (Invoicing, Reporting, MIS Reporting, MIS Reports), built on
   account types rather than account codes, so they work on any chart of
@@ -94,7 +106,10 @@ Added here:
     cards and the net position at each month end, and the money in and out
     of the bank in the month. Registering a payment moves it from receivable
     to in transit, so the net position does not drop on the day a customer
-    pays. The Cash and bank card on the dashboard counts it the same way. Instance: *Cash and receivables, last 6
+    pays. The Cash and bank card on the dashboard counts it the same way. When the
+    payment methods of the bank journal have no outstanding account, Odoo books
+    nothing until the bank statement: the invoice leaves the dashboard's receivables
+    when it is paid, and cash follows with the statement. Instance: *Cash and receivables, last 6
     months*.
 
 ![Cash and receivables](docs/screenshots/dashboard-receivables.png)
@@ -105,6 +120,7 @@ Added here:
 
 ## Not there yet
 
+- Our titles and labels are in English only.
 - A dashboard that is open does not follow somebody who is editing it: the
   reader sees the changes after opening it again.
 - No comments in cells and no named versions of a spreadsheet to go back to.
@@ -154,6 +170,8 @@ empty card.
 | `tools/build_dashboards.py`, `tools/helpdesk_dashboard.py`, `tools/sheet.py` | Write the dashboards; `--check` fails on a stale file |
 | `tools/ci_test.sh` | Installs the module with Sales, CRM, Invoicing and the OCA helpdesk in a fresh database with demo data and runs its tests. Docker by default; `ODOO_SRC=` for a local Odoo |
 | `tools/browser_test.cjs` | Types in Chromium while the connection fails, answers get lost and the server restarts (Playwright, against a running Odoo; by hand, not in CI) |
+| `tools/e2e/` | Checks every figure against SQL, and rights, sharing, editing, export, printing and installing, in a browser. `run.sh` runs all of it, by hand, on a database to throw away |
+| `docs/SCENARIOS.md` | What people do, what must happen, and which test runs it |
 | `tools/ci_version_bump.sh` | Fails when the module changed and its version did not go up |
 | `docs/screenshots/` | Each dashboard and both MIS reports, from a demo database |
 

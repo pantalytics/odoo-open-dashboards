@@ -313,7 +313,7 @@
    "colNumber": 8,
    "cols": {
     "0": {
-     "size": 260
+     "size": 230
     },
     "1": {
      "size": 130
@@ -325,7 +325,7 @@
      "size": 110
     },
     "4": {
-     "size": 260
+     "size": 230
     },
     "5": {
      "size": 130
@@ -347,9 +347,6 @@
       "background": "#EFF6FF",
       "baselineColorDown": "#DC6965",
       "baselineColorUp": "#00A04A",
-      "baselineDescr": {
-       "text": "expected revenue"
-      },
       "baselineMode": "text",
       "chartId": "ee19f0ac-2bbe-5a9c-9d38-9df457261cba",
       "humanize": false,
@@ -377,9 +374,6 @@
       "background": "#FFF7ED",
       "baselineColorDown": "#DC6965",
       "baselineColorUp": "#00A04A",
-      "baselineDescr": {
-       "text": "by probability"
-      },
       "baselineMode": "text",
       "chartId": "13d7e4ea-be29-5bb5-b9cd-cba2d604edb4",
       "humanize": false,
@@ -407,9 +401,6 @@
       "background": "#F0FDF4",
       "baselineColorDown": "#DC6965",
       "baselineColorUp": "#00A04A",
-      "baselineDescr": {
-       "text": "in the pipeline"
-      },
       "baselineMode": "text",
       "chartId": "638fc057-2b02-5338-974d-583f24cb8302",
       "humanize": false,
@@ -518,7 +509,7 @@
      },
      "row": 2,
      "tag": "chart",
-     "width": 520
+     "width": 490
     },
     {
      "col": 0,
@@ -585,7 +576,7 @@
      },
      "row": 20,
      "tag": "chart",
-     "width": 1150
+     "width": 1090
     }
    ],
    "formats": {},
@@ -597,7 +588,7 @@
    "isVisible": true,
    "merges": [],
    "name": "Dashboard",
-   "rowNumber": 120,
+   "rowNumber": 49,
    "rows": {
     "0": {
      "size": 130

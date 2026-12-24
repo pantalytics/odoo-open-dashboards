@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 from odoo.addons.pan_dashboards.models import spreadsheet_dashboard as module
 from odoo.exceptions import AccessError
+from odoo.service.model import call_kw
 from odoo.tests import TransactionCase, new_test_user, tagged
 
 MODULE = "pan_dashboards"
@@ -241,3 +242,45 @@ class TestDashboards(TransactionCase):
             self.env["res.config.settings"].create({}).action_pan_refresh_dashboards()
         )
         self.assertEqual(action["params"]["type"], "info")
+
+    def test_shares_are_for_who_made_them(self):
+        """Who manages dashboards finds the shared copies they made, also of a
+        dashboard they are in the groups of; an administrator finds all."""
+        manager = "spreadsheet_dashboard.group_dashboard_manager"
+        keeper = new_test_user(
+            self.env, "keeper", f"{manager},sales_team.group_sale_manager"
+        )
+        admin = new_test_user(self.env, "boss", f"{manager},base.group_system")
+        sales = self.env.ref("pan_dashboards.dashboard_sales")
+        Share = self.env["spreadsheet.dashboard.share"]
+        other = Share.create({"dashboard_id": sales.id})
+        own = Share.with_user(keeper).create({"dashboard_id": sales.id})
+
+        def seen(user, method, *args):
+            return call_kw(Share.with_user(user), method, list(args), {})
+
+        def ids(user):
+            listed = seen(user, "action_get_dashboard_shares", sales.id)
+            found = seen(user, "search_read", [], ["dashboard_id"])
+            self.assertEqual(
+                {row["id"] for row in listed},
+                {row["id"] for row in found if row["dashboard_id"][0] == sales.id},
+            )
+            return {row["id"] for row in listed} & {other.id, own.id}
+
+        self.assertEqual(ids(keeper), {own.id})
+        self.assertEqual(ids(admin), {other.id, own.id})
+        self.assertEqual(seen(keeper, "action_get_share_counts")[sales.id], 1)
+        for method, args in (
+            ("read", [["access_token"]]),
+            ("write", [{"access_token": "x"}]),
+            ("unlink", []),
+        ):
+            with self.subTest(method), self.assertRaises(AccessError):
+                seen(keeper, method, other.ids, *args)
+        with self.assertRaises(AccessError):
+            seen(keeper, "action_unshare", other.ids)
+        seen(keeper, "action_unshare", own.ids)
+        self.assertFalse(own.exists())
+        seen(admin, "action_unshare", other.ids)
+        self.assertFalse(other.exists())
