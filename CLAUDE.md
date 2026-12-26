@@ -3,8 +3,7 @@
 Management dashboards for Odoo 19 Community, the module `pan_dashboards`
 ("Dashboards Pro"), on OCA's `spreadsheet_dashboard_oca` and `mis_builder`.
 One of the gap apps (odoo-mcp-pro-admin `docs/plans/gap-apps.md`): depend on
-the OCA, never copy it; read Odoo Enterprise if useful, never copy it
-(OEEL-1). Future public repository: `pantalytics/odoo-open-dashboards`.
+the OCA, never copy it. Future public repository: `pantalytics/odoo-open-dashboards`.
 
 ## Checks
 
