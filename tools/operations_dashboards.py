@@ -76,11 +76,12 @@ def rental():
     d.pivot_table("A19", products)
     d.title("E18", "Top customers")
     d.pivot_table("E19", customers)
+    # A time needs the first column, the widest.
     columns = [
+        "pan_next_action_date",
         "name",
         "partner_id",
         "pan_rental_status",
-        "pan_next_action_date",
         "user_id",
     ]
     away = d.list(
@@ -226,7 +227,7 @@ def planning():
         menu="pan_planning.menu_report_shifts",
         **start,
     )
-    columns = ["start", "stop", "role_id", "allocated_hours", "state"]
+    columns = ["start", "role_id", "allocated_hours", "state"]
     open_ = d.list(
         "Open shifts", shift, OPEN_SHIFTS, columns, [("start", True)], **start
     )

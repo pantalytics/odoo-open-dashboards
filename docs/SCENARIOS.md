@@ -56,7 +56,7 @@ no app at all, *admin* the administrator, *visitor* is not signed in.
 | F38 | manager | has a contract that is cancelled, archived, not started, over, renewed, or for what we buy | not in the revenue; renewed is not ending | `unit` |
 | F39 | manager | opens Rental, Manufacturing, Planning, Timesheets, Marketing campaigns for five periods | each figure, table and chart equals SQL | `browser` numbers |
 | F40 | manager | clicks each card of each dashboard | the records its figure counts, as many | `unit`, `browser` screens |
-| F41 | manager | opens the heaviest dashboards with 100,000 lines behind them | in seconds | by hand |
+| F41 | manager | opens the heaviest dashboards with 100,000 lines behind them | within 10 seconds for the period it opens on | by hand |
 
 ## Reading a dashboard
 
