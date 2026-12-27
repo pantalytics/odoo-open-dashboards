@@ -1,0 +1,108 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_dashboards_contract
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: pan_dashboards_contract
+#: model:ir.model.fields,field_description:pan_dashboards_contract.field_pan_dashboards_recurring__company_id
+msgid "Company"
+msgstr "Bedrijf"
+
+#. module: pan_dashboards_contract
+#: model:ir.model.fields,field_description:pan_dashboards_contract.field_pan_dashboards_recurring__contract_id
+msgid "Contract"
+msgstr "Contract"
+
+#. module: pan_dashboards_contract
+#: model:ir.model.fields,field_description:pan_dashboards_contract.field_pan_dashboards_recurring__line_id
+msgid "Contract line"
+msgstr "Contractregel"
+
+#. module: pan_dashboards_contract
+#: model:ir.model.fields,field_description:pan_dashboards_contract.field_pan_dashboards_recurring__currency_id
+msgid "Currency"
+msgstr "Valuta"
+
+#. module: pan_dashboards_contract
+#: model:ir.model.fields,field_description:pan_dashboards_contract.field_pan_dashboards_recurring__partner_id
+#: model_terms:ir.ui.view,arch_db:pan_dashboards_contract.pan_dashboards_recurring_view_search
+msgid "Customer"
+msgstr "Klant"
+
+#. module: pan_dashboards_contract
+#: model:ir.model.fields,field_description:pan_dashboards_contract.field_pan_dashboards_recurring__date
+#: model_terms:ir.ui.view,arch_db:pan_dashboards_contract.pan_dashboards_recurring_view_search
+msgid "Date"
+msgstr "Datum"
+
+#. module: pan_dashboards_contract
+#: model:ir.model.fields,field_description:pan_dashboards_contract.field_pan_dashboards_recurring__display_name
+msgid "Display Name"
+msgstr "Weergavenaam"
+
+#. module: pan_dashboards_contract
+#: model:ir.model.fields,field_description:pan_dashboards_contract.field_pan_dashboards_recurring__date_end
+msgid "Ends"
+msgstr "Loopt af"
+
+#. module: pan_dashboards_contract
+#: model:ir.model.fields,field_description:pan_dashboards_contract.field_pan_dashboards_recurring__is_ending
+msgid "Ends within 30 days"
+msgstr "Loopt af binnen 30 dagen"
+
+#. module: pan_dashboards_contract
+#: model:ir.model.fields,field_description:pan_dashboards_contract.field_pan_dashboards_recurring__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_dashboards_contract
+#: model:ir.model.fields,field_description:pan_dashboards_contract.field_pan_dashboards_recurring__is_late
+msgid "Invoice late"
+msgstr "Te laat gefactureerd"
+
+#. module: pan_dashboards_contract
+#: model:ir.model.fields,field_description:pan_dashboards_contract.field_pan_dashboards_recurring__next_date
+msgid "Next invoice"
+msgstr "Volgende factuur"
+
+#. module: pan_dashboards_contract
+#: model:ir.model.fields,field_description:pan_dashboards_contract.field_pan_dashboards_recurring__amount
+#: model_terms:ir.ui.view,arch_db:pan_dashboards_contract.pan_dashboards_recurring_view_list
+msgid "Per month"
+msgstr "Per maand"
+
+#. module: pan_dashboards_contract
+#: model:ir.model.fields,field_description:pan_dashboards_contract.field_pan_dashboards_recurring__product_id
+#: model_terms:ir.ui.view,arch_db:pan_dashboards_contract.pan_dashboards_recurring_view_search
+msgid "Product"
+msgstr "Product"
+
+#. module: pan_dashboards_contract
+#: model:ir.model,name:pan_dashboards_contract.model_pan_dashboards_recurring
+#: model_terms:ir.ui.view,arch_db:pan_dashboards_contract.pan_dashboards_recurring_view_graph
+msgid "Recurring revenue"
+msgstr "Terugkerende omzet"
+
+#. module: pan_dashboards_contract
+#: model:ir.model.fields,field_description:pan_dashboards_contract.field_pan_dashboards_recurring__user_id
+msgid "Responsible"
+msgstr "Verantwoordelijke"
+
+#. module: pan_dashboards_contract
+#: model:ir.model.fields,field_description:pan_dashboards_contract.field_pan_dashboards_recurring__is_running
+msgid "Running"
+msgstr "Lopend"
+
+#. module: pan_dashboards_contract
+#: model:ir.model.fields,field_description:pan_dashboards_contract.field_pan_dashboards_recurring__is_now
+#: model_terms:ir.ui.view,arch_db:pan_dashboards_contract.pan_dashboards_recurring_view_search
+msgid "Today"
+msgstr "Vandaag"

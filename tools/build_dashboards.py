@@ -15,8 +15,16 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from finance_dashboards import contracts, finance  # noqa: E402
 from helpdesk_dashboard import helpdesk  # noqa: E402
-from sheet import HALF_WIDTH, Dashboard  # noqa: E402
+from operations_dashboards import (  # noqa: E402
+    manufacturing,
+    marketing,
+    planning,
+    rental,
+    timesheets,
+)
+from sheet import HALF_WIDTH, Dashboard, ratio  # noqa: E402
 
 OUT = Path(__file__).resolve().parent.parent / "pan_dashboards" / "data" / "dashboards"
 
@@ -38,12 +46,6 @@ CASH = [
 ]
 OPEN_OPPORTUNITIES = [["type", "=", "opportunity"], ["won_status", "=", "pending"]]
 WON = [["type", "=", "opportunity"], ["won_status", "=", "won"]]
-
-
-def ratio(part, whole, formula="={}"):
-    """One figure over another: 0 when there is nothing to divide by, an error when
-    the reader may not see it."""
-    return formula.format(f"IF(ISERROR({part}), {part}, IFERROR({part}/{whole}, 0))")
 
 
 def sales():
@@ -162,20 +164,24 @@ def receivables():
         [],
         [("amount_residual", "Open"), ("amount_overdue", "Overdue")],
     )
+    open_cell, owed = d.kpi(
+        "Open receivables", f'=PIVOT.VALUE({open_},"amount_residual")'
+    )
     # Who may read orders but no receivables gets no error on journal items but
     # nothing: an error here too, not 0 as if the bank is empty.
-    owed = f'PIVOT.VALUE({open_},"amount_residual")'
     cash_cell, _ = d.kpi(
         "Cash and bank",
         f'=IF(ISERROR({owed}), {owed}, PIVOT.VALUE({cash},"balance"))',
     )
-    open_cell, _ = d.kpi("Open receivables", f"={owed}")
     overdue_cell, _ = d.kpi("Overdue", f'=PIVOT.VALUE({open_},"amount_overdue")')
-    days = ratio(
-        f'PIVOT.VALUE({dso},"open_receivable")',
-        f'PIVOT.VALUE({dso},"invoiced_last_90_days")',
-        "=ROUND({}*90)",
+    # Each in a cell of its own, so that the card opens them.
+    _, owed_now = d.kpi(
+        "Receivable of the DSO", f'=PIVOT.VALUE({dso},"open_receivable")'
     )
+    _, invoiced = d.kpi(
+        "Invoiced, last 90 days", f'=PIVOT.VALUE({dso},"invoiced_last_90_days")'
+    )
+    days = ratio(owed_now, invoiced, "=ROUND({}*90)")
     dso_cell, dso_raw = d.kpi("DSO (days)", days)
     d.data_cells[dso_cell.split("!")[1]] = f'=CONCATENATE({dso_raw}, _t(" days"))'
     d.card("Cash and bank", cash_cell)
@@ -379,8 +385,16 @@ FILES = {
     "sales_dashboard.json": sales,
     "receivables_dashboard.json": receivables,
     "crm_dashboard.json": crm,
+    "finance_dashboard.json": finance,
+    "contracts_dashboard.json": contracts,
+    "rental_dashboard.json": rental,
     "helpdesk_dashboard.json": lambda: helpdesk(False),
     "helpdesk_sla_dashboard.json": lambda: helpdesk(True),
+    "manufacturing_dashboard.json": lambda: manufacturing(False),
+    "manufacturing_quality_dashboard.json": lambda: manufacturing(True),
+    "planning_dashboard.json": planning,
+    "timesheets_dashboard.json": timesheets,
+    "marketing_dashboard.json": marketing,
 }
 
 

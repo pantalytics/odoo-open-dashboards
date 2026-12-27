@@ -36,8 +36,9 @@ FAILED_PARAM = "pan_dashboards.failed"
 # unpublished is not in here and stays as they left it.
 HIDDEN_PARAM = "pan_dashboards.hidden"
 
-# key, name, the model that says the app is installed, who sees it, the
-# files to try in order (the first whose every model and field resolves).
+# key, name, the model that says the app is installed (and the `module`, for an app
+# without a model of its own), who sees it, the files to try in order (the first
+# whose every model and field resolves).
 DASHBOARDS = [
     {
         "key": "sales",
@@ -56,6 +57,15 @@ DASHBOARDS = [
         "sequence": 20,
     },
     {
+        "key": "finance",
+        "name": _lt("Finance"),
+        "app_model": "pan.dashboards.profit",
+        "module": "pan_accounting",
+        "groups": ["account.group_account_manager"],
+        "files": ["finance_dashboard.json"],
+        "sequence": 25,
+    },
+    {
         "key": "crm",
         "name": _lt("Pipeline"),
         "app_model": "crm.lead",
@@ -70,6 +80,57 @@ DASHBOARDS = [
         "groups": ["helpdesk_mgmt.group_helpdesk_manager"],
         "files": ["helpdesk_sla_dashboard.json", "helpdesk_dashboard.json"],
         "sequence": 40,
+    },
+    {
+        "key": "contracts",
+        "name": _lt("Contracts"),
+        "app_model": "pan.dashboards.recurring",
+        "groups": ["account.group_account_manager"],
+        "files": ["contracts_dashboard.json"],
+        "sequence": 35,
+    },
+    {
+        "key": "rental",
+        "name": _lt("Rental"),
+        "app_model": "pan.rental.report",
+        "groups": ["sales_team.group_sale_manager"],
+        "files": ["rental_dashboard.json"],
+        "sequence": 36,
+    },
+    {
+        "key": "manufacturing",
+        "name": _lt("Manufacturing"),
+        "app_model": "mrp.production",
+        "groups": ["mrp.group_mrp_manager"],
+        "files": [
+            "manufacturing_quality_dashboard.json",
+            "manufacturing_dashboard.json",
+        ],
+        "sequence": 50,
+    },
+    {
+        "key": "planning",
+        "name": _lt("Planning"),
+        "app_model": "pan.planning.hours.report",
+        "groups": ["pan_planning.group_planner"],
+        "files": ["planning_dashboard.json"],
+        "sequence": 60,
+    },
+    {
+        "key": "timesheets",
+        "name": _lt("Timesheets"),
+        "app_model": "pan.timesheet.approval",
+        "groups": ["hr_timesheet.group_hr_timesheet_approver"],
+        "files": ["timesheets_dashboard.json"],
+        "sequence": 70,
+    },
+    {
+        "key": "marketing",
+        "name": _lt("Marketing campaigns"),
+        "app_model": "pan.campaign.start",
+        "groups": ["mass_mailing.group_mass_mailing_user"],
+        "files": ["marketing_dashboard.json"],
+        "sequence": 80,
     },
 ]
 
@@ -93,13 +154,14 @@ class SpreadsheetDashboard(models.Model):
         todo = [
             s
             for s in self._pan_specs()
-            if s["key"] not in done and s["app_model"] in self.env
+            if s["key"] not in done and self._pan_has_app(s)
         ]
         # A dashboard that cannot be read must never keep Odoo from starting.
         try:
             with self.env.cr.savepoint():
                 if todo:
                     self.sudo()._pan_create_dashboards(todo)
+                self.sudo()._pan_sync_files()
                 self.sudo()._pan_sync_published()
         except Exception:
             _logger.exception("The Management dashboards were not brought up to date")
@@ -244,6 +306,44 @@ class SpreadsheetDashboard(models.Model):
             )
 
     @api.model
+    def _pan_has_app(self, spec):
+        """Whether the app of a dashboard is installed."""
+        module = spec.get("module")
+        return spec["app_model"] in self.env and (
+            not module or module in self.env.registry._init_modules
+        )
+
+    @api.model
+    def _pan_sync_files(self):
+        """An app that fills a dashboard further came or went, quality beside
+        manufacturing say: the dashboard gets the file for the apps there are now.
+        Not when somebody changed it."""
+        for spec in self._pan_specs():
+            dashboard = len(spec["files"]) > 1 and self._pan_existing(spec["key"])
+            if not dashboard or not self._pan_has_app(spec):
+                continue
+            content = base64.b64decode(dashboard.spreadsheet_binary_data or b"")
+            if content not in [load_file(name) for name in spec["files"]]:
+                continue
+            name, raw = self._pan_pick_file(spec)
+            if name and raw != content and not dashboard._pan_changes():
+                self._pan_write_file(dashboard, raw)
+                _logger.info("Dashboard %s is now %s", spec["key"], name)
+
+    @api.model
+    def _pan_file_vals(self, raw):
+        """The content of a file, and the models Odoo looks at to say it is empty."""
+        found = [self.env["ir.model"]._get_id(m) for m in models_of(json.loads(raw))]
+        return {
+            "spreadsheet_binary_data": base64.b64encode(raw),
+            "main_data_model_ids": [Command.set(sorted(found))],
+        }
+
+    @api.model
+    def _pan_write_file(self, dashboard, raw):
+        dashboard.write(self._pan_file_vals(raw))
+
+    @api.model
     def _pan_sync_published(self):
         """Unpublish a Management dashboard whose models are gone, so nobody
         opens a sheet of errors; publish it again when they are back."""
@@ -255,6 +355,8 @@ class SpreadsheetDashboard(models.Model):
             try:
                 data = json.loads(base64.b64decode(dashboard.spreadsheet_binary_data))
                 missing = {m for m in models_of(data) if m not in self.env}
+                if not self._pan_has_app(spec):
+                    missing.add(spec.get("module") or spec["app_model"])
             except (AttributeError, KeyError, TypeError, ValueError):
                 # Somebody's own edit, a link typed by hand say: left alone.
                 _logger.warning("Dashboard %s cannot be read", spec["key"])
@@ -304,7 +406,7 @@ class SpreadsheetDashboard(models.Model):
         failed = self._pan_keys(FAILED_PARAM)
         lang = self.env.lang or "en_US"
         for spec in specs if specs is not None else self._pan_specs():
-            if spec["app_model"] not in self.env or self._pan_existing(spec["key"]):
+            if not self._pan_has_app(spec) or self._pan_existing(spec["key"]):
                 continue
             name, raw = self._pan_pick_file(spec)
             if name is None:
@@ -315,24 +417,15 @@ class SpreadsheetDashboard(models.Model):
                 skipped[spec["name"]._translate(lang)] = raw
                 failed.add(spec["key"])
                 continue
-            data = json.loads(raw)
             dashboard = self.create(
                 {
                     "name": spec["name"]._translate(lang),
                     "dashboard_group_id": self._pan_group().id,
                     "sequence": spec["sequence"],
-                    "spreadsheet_binary_data": base64.b64encode(raw),
                     "group_ids": [
                         Command.set([self.env.ref(g).id for g in spec["groups"]])
                     ],
-                    "main_data_model_ids": [
-                        Command.set(
-                            [
-                                self.env["ir.model"]._get_id(m)
-                                for m in sorted(models_of(data))
-                            ]
-                        )
-                    ],
+                    **self._pan_file_vals(raw),
                     "is_published": True,
                 }
             )
@@ -360,14 +453,14 @@ class SpreadsheetDashboard(models.Model):
         whose content is a file shipped before (`shipped`, their sha256)."""
         for spec in self._pan_specs():
             dashboard = self._pan_existing(spec["key"])
-            if not dashboard or spec["app_model"] not in self.env:
+            if not dashboard or not self._pan_has_app(spec):
                 continue
             content = base64.b64decode(dashboard.spreadsheet_binary_data or b"")
             if hashlib.sha256(content).hexdigest() not in shipped:
                 continue
             name, raw = self._pan_pick_file(spec)
             if name and not dashboard._pan_changes():
-                dashboard.spreadsheet_binary_data = base64.b64encode(raw)
+                self._pan_write_file(dashboard, raw)
                 _logger.info("Dashboard %s updated from %s", spec["key"], name)
 
     @api.model

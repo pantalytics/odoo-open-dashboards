@@ -46,6 +46,12 @@ def col_name(index):
     return chr(ord("A") + index)
 
 
+def ratio(part, whole, formula="={}"):
+    """One figure over another: 0 when there is nothing to divide by, an error when
+    the reader may not see it."""
+    return formula.format(f"IF(ISERROR({part}), {part}, IFERROR({part}/{whole}, 0))")
+
+
 def _table(range_):
     return {
         "range": range_,
@@ -75,13 +81,16 @@ class Dashboard:
         self.data_cells, self.data_styles = {}, {}
         self.pivots, self.lists, self.menus = {}, {}, {}
         self.filter_id = stable_id(key, "filter", "period")
+        # Without a label there is no Period: every figure is of today.
         self.filters = [
             {
                 "id": self.filter_id,
                 "type": "date",
-                "label": period_label,
+                "label": label,
                 "defaultValue": period_default,
             }
+            for label in [period_label]
+            if label
         ]
         self.cards = 0
         # The last row with something in it: the sheet ends there, and so does
@@ -114,7 +123,8 @@ class Dashboard:
         period_type="date",
     ):
         """A pivot data source. `measures` are (field, label) pairs, without a label
-        for the name of the field; `period` is the date field the dashboard's Period
+        for the name of the field; `field:count` counts the records that have it.
+        `period` is the date field the dashboard's Period
         filter narrows. Odoo finds no text to translate in a pivot: only use a name
         or a label that is a title, a card or a header too."""
         pid = str(len(self.pivots) + 1)
@@ -129,7 +139,8 @@ class Dashboard:
             "measures": [
                 {
                     "id": f,
-                    "fieldName": f,
+                    "fieldName": f.split(":")[0],
+                    **({"aggregator": f.split(":")[1]} if ":" in f else {}),
                     **({"userDefinedName": label} if label else {}),
                 }
                 for f, label in measures
@@ -205,6 +216,36 @@ class Dashboard:
         )
         self.rows.setdefault("0", {"size": 130})
 
+    def figure(
+        self,
+        title,
+        model,
+        domain,
+        measure="__count",
+        label=None,
+        period=None,
+        period_type="date",
+    ):
+        """A card with one figure of its own. Returns its cell on the Data sheet."""
+        pid = self.pivot(
+            title,
+            model,
+            domain,
+            [(measure, label)],
+            period=period,
+            period_type=period_type,
+        )
+        shown, raw = self.kpi(title, f'=PIVOT.VALUE({pid},"{measure}")')
+        self.card(title, shown)
+        return raw
+
+    def share(self, title, label, part, whole):
+        """A card that shows one figure as a percentage of another, both a cell of
+        the Data sheet. It opens the records of the first."""
+        shown, raw = self.kpi(label, ratio(part, whole))
+        self.data_cells[shown.split("!")[1]] = f'=TEXT({raw},"0%")'
+        self.card(title, shown)
+
     def title(self, cell, text, view=None):
         """A section title; with `view`, a link to the list or chart behind it."""
         if view:
@@ -248,15 +289,19 @@ class Dashboard:
         period_type="date",
         menu=None,
     ):
-        """An Odoo graph (kind: line, bar or pie) placed at (col, row)."""
+        """An Odoo graph (kind: line, bar or pie) placed at (col, row). `groupby` is
+        a field, or a list: the axis, then what each point is split by."""
+        groups = [groupby] if isinstance(groupby, str) else list(groupby)
         fid = stable_id(self.key, "chart", title)
         data = {
             "type": f"odoo_{kind}",
             "title": {"text": title, "bold": True, "color": "#434343"},
             "background": "#FFFFFF",
-            "legendPosition": "none" if kind != "pie" else "right",
+            "legendPosition": (
+                "right" if kind == "pie" else "top" if len(groups) > 1 else "none"
+            ),
             "metaData": {
-                "groupBy": [groupby],
+                "groupBy": groups,
                 "measure": measure,
                 "order": None,
                 "resModel": model,
@@ -266,10 +311,10 @@ class Dashboard:
                 "comparison": None,
                 "context": {},
                 "domain": domain,
-                "groupBy": [groupby],
+                "groupBy": groups,
                 "orderBy": [],
             },
-            "dataSets": [{}],
+            "dataSets": [{}] * len(groups),
             "stacked": False,
             "verticalAxisPosition": "left",
             "chartId": fid,

@@ -18,12 +18,13 @@ AGE_BUCKETS = [
     ("over_90", "Over 90 days late"),
 ]
 
-# Open receivable journal items: posted, on a receivable account, not
-# reconciled. Amounts in the company's currency.
+# Open journal items of one type of account, receivable or payable: posted, not
+# reconciled. Amounts in the company's currency, a payable with a minus.
 #
 # A payment registered without an outstanding account has no journal entry: the
 # invoice is In Payment, with all of it still open, until the bank line is there.
-# So what such payments still bring in is taken off, the oldest item first:
+# So what such payments still bring in (or take out, for a bill) is taken off, the
+# oldest item first:
 #
 # - payments for the same invoices count together (`registered`),
 # - less what the bank brought in for those invoices since (`arrived`): entries in
@@ -37,8 +38,7 @@ AGE_BUCKETS = [
 # There is no join of one CTE with another: PostgreSQL does not know how many rows
 # those have, and may compare each with each. Every step looks up by an index
 # (`item` is not materialized for that, OFFSET 0 keeps it per invoice), or groups.
-OPEN_ITEMS = SQL(
-    """
+_OPEN_ITEMS = """
     WITH item AS NOT MATERIALIZED (
         SELECT aml.id,
                aml.move_id,
@@ -51,7 +51,7 @@ OPEN_ITEMS = SQL(
         FROM account_move_line aml
         JOIN account_account account ON account.id = aml.account_id
         WHERE aml.parent_state = 'posted'
-          AND account.account_type = 'asset_receivable'
+          AND account.account_type = %(account_type)s
           AND NOT aml.reconciled
           AND aml.amount_residual != 0
     ), payment AS (
@@ -98,7 +98,7 @@ OPEN_ITEMS = SQL(
                        AS amount_company
             FROM account_move_line aml
             JOIN account_account account ON account.id = aml.account_id
-                 AND account.account_type = 'asset_receivable'
+                 AND account.account_type = %(account_type)s
             JOIN account_partial_reconcile part
                  ON aml.id IN (part.debit_move_id, part.credit_move_id)
                  AND part.create_date >= link.since
@@ -173,7 +173,13 @@ OPEN_ITEMS = SQL(
     ) line
     WHERE amount_residual != 0
     """
-)
+
+
+def open_items(account_type):
+    return SQL(_OPEN_ITEMS, account_type=account_type)
+
+
+OPEN_ITEMS = open_items("asset_receivable")
 DEPENDS = {
     "account.move": ["state", "move_type", "invoice_date", "amount_total_signed"],
     "account.move.line": [

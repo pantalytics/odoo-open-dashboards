@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- What the figures of the Contracts dashboard open. -->
+    <record id="pan_dashboards_recurring_view_list" model="ir.ui.view">
+        <field name="name">pan.dashboards.recurring.list</field>
+        <field name="model">pan.dashboards.recurring</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false">
+                <field name="date" optional="hide"/>
+                <field name="contract_id"/>
+                <field name="partner_id"/>
+                <field name="product_id"/>
+                <field name="user_id" optional="hide"/>
+                <field name="next_date"/>
+                <field name="date_end"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="amount" sum="Per month"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="pan_dashboards_recurring_view_graph" model="ir.ui.view">
+        <field name="name">pan.dashboards.recurring.graph</field>
+        <field name="model">pan.dashboards.recurring</field>
+        <field name="arch" type="xml">
+            <graph string="Recurring revenue" type="line">
+                <field name="date" interval="month"/>
+                <field name="amount" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="pan_dashboards_recurring_view_search" model="ir.ui.view">
+        <field name="name">pan.dashboards.recurring.search</field>
+        <field name="model">pan.dashboards.recurring</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="contract_id"/>
+                <field name="partner_id"/>
+                <field name="product_id"/>
+                <filter name="now" string="Today" domain="[('is_now', '=', True)]"/>
+                <group>
+                    <filter name="by_partner" string="Customer" context="{'group_by': 'partner_id'}"/>
+                    <filter name="by_product" string="Product" context="{'group_by': 'product_id'}"/>
+                    <filter name="by_date" string="Date" context="{'group_by': 'date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</odoo>

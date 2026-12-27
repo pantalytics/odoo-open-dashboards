@@ -1,0 +1,665 @@
+{
+ "borders": {
+  "1": {
+   "bottom": {
+    "color": "#CCCCCC",
+    "style": "thin"
+   }
+  }
+ },
+ "chartOdooMenusReferences": {},
+ "customTableStyles": {},
+ "formats": {},
+ "globalFilters": [],
+ "listNextId": 2,
+ "lists": {
+  "1": {
+   "columns": [
+    "contract_id",
+    "partner_id",
+    "date_end",
+    "product_id",
+    "amount"
+   ],
+   "context": {},
+   "domain": [
+    [
+     "is_now",
+     "=",
+     true
+    ],
+    [
+     "is_ending",
+     "=",
+     true
+    ]
+   ],
+   "fieldMatching": {},
+   "id": "1",
+   "model": "pan.dashboards.recurring",
+   "name": "Ending within 30 days",
+   "orderBy": [
+    {
+     "asc": true,
+     "name": "date_end"
+    },
+    {
+     "asc": true,
+     "name": "id"
+    }
+   ]
+  }
+ },
+ "pivotNextId": 6,
+ "pivots": {
+  "1": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "is_now",
+     "=",
+     true
+    ],
+    [
+     "is_running",
+     "=",
+     true
+    ]
+   ],
+   "fieldMatching": {},
+   "formulaId": "1",
+   "id": "1",
+   "measures": [
+    {
+     "fieldName": "amount",
+     "id": "amount",
+     "userDefinedName": "Per month"
+    },
+    {
+     "fieldName": "contract_id",
+     "id": "contract_id",
+     "userDefinedName": "Contracts"
+    }
+   ],
+   "model": "pan.dashboards.recurring",
+   "name": "Revenue per month",
+   "rows": [],
+   "type": "ODOO"
+  },
+  "2": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "is_now",
+     "=",
+     true
+    ],
+    [
+     "is_ending",
+     "=",
+     true
+    ]
+   ],
+   "fieldMatching": {},
+   "formulaId": "2",
+   "id": "2",
+   "measures": [
+    {
+     "fieldName": "contract_id",
+     "id": "contract_id",
+     "userDefinedName": "Contracts"
+    }
+   ],
+   "model": "pan.dashboards.recurring",
+   "name": "Ending within 30 days",
+   "rows": [],
+   "type": "ODOO"
+  },
+  "3": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "is_now",
+     "=",
+     true
+    ],
+    [
+     "is_late",
+     "=",
+     true
+    ]
+   ],
+   "fieldMatching": {},
+   "formulaId": "3",
+   "id": "3",
+   "measures": [
+    {
+     "fieldName": "contract_id",
+     "id": "contract_id",
+     "userDefinedName": "Contracts"
+    }
+   ],
+   "model": "pan.dashboards.recurring",
+   "name": "Invoice late",
+   "rows": [],
+   "type": "ODOO"
+  },
+  "4": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "is_now",
+     "=",
+     true
+    ],
+    [
+     "is_running",
+     "=",
+     true
+    ]
+   ],
+   "fieldMatching": {},
+   "formulaId": "4",
+   "id": "4",
+   "measures": [
+    {
+     "fieldName": "amount",
+     "id": "amount",
+     "userDefinedName": "Per month"
+    },
+    {
+     "fieldName": "contract_id",
+     "id": "contract_id",
+     "userDefinedName": "Contracts"
+    }
+   ],
+   "model": "pan.dashboards.recurring",
+   "name": "Top customers",
+   "rows": [
+    {
+     "fieldName": "partner_id"
+    }
+   ],
+   "sortedColumn": {
+    "domain": [],
+    "measure": "amount",
+    "order": "desc"
+   },
+   "type": "ODOO"
+  },
+  "5": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "is_now",
+     "=",
+     true
+    ],
+    [
+     "is_running",
+     "=",
+     true
+    ]
+   ],
+   "fieldMatching": {},
+   "formulaId": "5",
+   "id": "5",
+   "measures": [
+    {
+     "fieldName": "amount",
+     "id": "amount",
+     "userDefinedName": "Per month"
+    },
+    {
+     "fieldName": "contract_id",
+     "id": "contract_id",
+     "userDefinedName": "Contracts"
+    }
+   ],
+   "model": "pan.dashboards.recurring",
+   "name": "Top products",
+   "rows": [
+    {
+     "fieldName": "product_id"
+    }
+   ],
+   "sortedColumn": {
+    "domain": [],
+    "measure": "amount",
+    "order": "desc"
+   },
+   "type": "ODOO"
+  }
+ },
+ "revisionId": "START_REVISION",
+ "settings": {
+  "locale": {
+   "code": "en_US",
+   "dateFormat": "mm/dd/yyyy",
+   "decimalSeparator": ".",
+   "formulaArgSeparator": ",",
+   "name": "English (US)",
+   "thousandsSeparator": ",",
+   "timeFormat": "hh:mm:ss",
+   "weekStart": 1
+  }
+ },
+ "sheets": [
+  {
+   "areGridLinesVisible": false,
+   "borders": {
+    "A33:E33": 1
+   },
+   "cells": {
+    "A18": "=_t(\"Top customers\")",
+    "A19": "=PIVOT(4, 10, FALSE, FALSE)",
+    "A2": "[Revenue per month, last 12 months](odoo://view/{\"viewType\":\"graph\",\"action\":{\"domain\":[[\"is_running\",\"=\",true]],\"context\":{\"group_by\":[\"date:month\"]},\"modelName\":\"pan.dashboards.recurring\",\"views\":[[false,\"graph\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Revenue per month, last 12 months\"})",
+    "A32": "[Ending within 30 days](odoo://view/{\"viewType\":\"list\",\"action\":{\"domain\":[[\"is_now\",\"=\",true],[\"is_ending\",\"=\",true]],\"context\":{},\"modelName\":\"pan.dashboards.recurring\",\"views\":[[false,\"list\"],[false,\"form\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Ending within 30 days\"})",
+    "A33": "=ODOO.LIST.HEADER(1, \"contract_id\", _t(\"Contract\"))",
+    "A34": "=ODOO.LIST(1,1,\"contract_id\")",
+    "A35": "=ODOO.LIST(1,2,\"contract_id\")",
+    "A36": "=ODOO.LIST(1,3,\"contract_id\")",
+    "A37": "=ODOO.LIST(1,4,\"contract_id\")",
+    "A38": "=ODOO.LIST(1,5,\"contract_id\")",
+    "A39": "=ODOO.LIST(1,6,\"contract_id\")",
+    "A40": "=ODOO.LIST(1,7,\"contract_id\")",
+    "A41": "=ODOO.LIST(1,8,\"contract_id\")",
+    "A42": "=ODOO.LIST(1,9,\"contract_id\")",
+    "A43": "=ODOO.LIST(1,10,\"contract_id\")",
+    "B33": "=ODOO.LIST.HEADER(1, \"partner_id\")",
+    "B34": "=ODOO.LIST(1,1,\"partner_id\")",
+    "B35": "=ODOO.LIST(1,2,\"partner_id\")",
+    "B36": "=ODOO.LIST(1,3,\"partner_id\")",
+    "B37": "=ODOO.LIST(1,4,\"partner_id\")",
+    "B38": "=ODOO.LIST(1,5,\"partner_id\")",
+    "B39": "=ODOO.LIST(1,6,\"partner_id\")",
+    "B40": "=ODOO.LIST(1,7,\"partner_id\")",
+    "B41": "=ODOO.LIST(1,8,\"partner_id\")",
+    "B42": "=ODOO.LIST(1,9,\"partner_id\")",
+    "B43": "=ODOO.LIST(1,10,\"partner_id\")",
+    "C33": "=ODOO.LIST.HEADER(1, \"date_end\")",
+    "C34": "=ODOO.LIST(1,1,\"date_end\")",
+    "C35": "=ODOO.LIST(1,2,\"date_end\")",
+    "C36": "=ODOO.LIST(1,3,\"date_end\")",
+    "C37": "=ODOO.LIST(1,4,\"date_end\")",
+    "C38": "=ODOO.LIST(1,5,\"date_end\")",
+    "C39": "=ODOO.LIST(1,6,\"date_end\")",
+    "C40": "=ODOO.LIST(1,7,\"date_end\")",
+    "C41": "=ODOO.LIST(1,8,\"date_end\")",
+    "C42": "=ODOO.LIST(1,9,\"date_end\")",
+    "C43": "=ODOO.LIST(1,10,\"date_end\")",
+    "D33": "=ODOO.LIST.HEADER(1, \"product_id\")",
+    "D34": "=ODOO.LIST(1,1,\"product_id\")",
+    "D35": "=ODOO.LIST(1,2,\"product_id\")",
+    "D36": "=ODOO.LIST(1,3,\"product_id\")",
+    "D37": "=ODOO.LIST(1,4,\"product_id\")",
+    "D38": "=ODOO.LIST(1,5,\"product_id\")",
+    "D39": "=ODOO.LIST(1,6,\"product_id\")",
+    "D40": "=ODOO.LIST(1,7,\"product_id\")",
+    "D41": "=ODOO.LIST(1,8,\"product_id\")",
+    "D42": "=ODOO.LIST(1,9,\"product_id\")",
+    "D43": "=ODOO.LIST(1,10,\"product_id\")",
+    "E18": "=_t(\"Top products\")",
+    "E19": "=PIVOT(5, 10, FALSE, FALSE)",
+    "E33": "=ODOO.LIST.HEADER(1, \"amount\", _t(\"Per month\"))",
+    "E34": "=ODOO.LIST(1,1,\"amount\")",
+    "E35": "=ODOO.LIST(1,2,\"amount\")",
+    "E36": "=ODOO.LIST(1,3,\"amount\")",
+    "E37": "=ODOO.LIST(1,4,\"amount\")",
+    "E38": "=ODOO.LIST(1,5,\"amount\")",
+    "E39": "=ODOO.LIST(1,6,\"amount\")",
+    "E40": "=ODOO.LIST(1,7,\"amount\")",
+    "E41": "=ODOO.LIST(1,8,\"amount\")",
+    "E42": "=ODOO.LIST(1,9,\"amount\")",
+    "E43": "=ODOO.LIST(1,10,\"amount\")"
+   },
+   "colNumber": 8,
+   "cols": {
+    "0": {
+     "size": 230
+    },
+    "1": {
+     "size": 130
+    },
+    "2": {
+     "size": 130
+    },
+    "3": {
+     "size": 110
+    },
+    "4": {
+     "size": 230
+    },
+    "5": {
+     "size": 130
+    },
+    "6": {
+     "size": 130
+    },
+    "7": {
+     "size": 110
+    }
+   },
+   "comments": {},
+   "conditionalFormats": [],
+   "dataValidationRules": [],
+   "figures": [
+    {
+     "col": 0,
+     "data": {
+      "background": "#EFF6FF",
+      "baselineColorDown": "#DC6965",
+      "baselineColorUp": "#00A04A",
+      "baselineMode": "text",
+      "chartId": "c062f728-6bbe-5cfe-9932-81b43a23b322",
+      "humanize": false,
+      "keyValue": "Data!C2",
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Revenue per month"
+      },
+      "type": "scorecard"
+     },
+     "height": 105,
+     "id": "c062f728-6bbe-5cfe-9932-81b43a23b322",
+     "offset": {
+      "x": 0,
+      "y": 11
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 220
+    },
+    {
+     "col": 0,
+     "data": {
+      "background": "#FFF7ED",
+      "baselineColorDown": "#DC6965",
+      "baselineColorUp": "#00A04A",
+      "baselineMode": "text",
+      "chartId": "0c80e247-0c12-5d9f-9555-98a280284ec9",
+      "humanize": false,
+      "keyValue": "Data!C3",
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Revenue per year"
+      },
+      "type": "scorecard"
+     },
+     "height": 105,
+     "id": "0c80e247-0c12-5d9f-9555-98a280284ec9",
+     "offset": {
+      "x": 230,
+      "y": 11
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 220
+    },
+    {
+     "col": 0,
+     "data": {
+      "background": "#F0FDF4",
+      "baselineColorDown": "#DC6965",
+      "baselineColorUp": "#00A04A",
+      "baselineMode": "text",
+      "chartId": "17d3bee8-afa0-56cb-8697-83543ced193a",
+      "humanize": false,
+      "keyValue": "Data!C4",
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Running contracts"
+      },
+      "type": "scorecard"
+     },
+     "height": 105,
+     "id": "17d3bee8-afa0-56cb-8697-83543ced193a",
+     "offset": {
+      "x": 460,
+      "y": 11
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 220
+    },
+    {
+     "col": 0,
+     "data": {
+      "background": "#FEF2F2",
+      "baselineColorDown": "#DC6965",
+      "baselineColorUp": "#00A04A",
+      "baselineMode": "text",
+      "chartId": "dcac85da-3265-5ede-9c95-efd32f35a09d",
+      "humanize": false,
+      "keyValue": "Data!C5",
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Ending within 30 days"
+      },
+      "type": "scorecard"
+     },
+     "height": 105,
+     "id": "dcac85da-3265-5ede-9c95-efd32f35a09d",
+     "offset": {
+      "x": 690,
+      "y": 11
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 220
+    },
+    {
+     "col": 0,
+     "data": {
+      "background": "#EFF6FF",
+      "baselineColorDown": "#DC6965",
+      "baselineColorUp": "#00A04A",
+      "baselineMode": "text",
+      "chartId": "1fcc86be-1bbe-5483-ba60-2d1dd425f9ac",
+      "humanize": false,
+      "keyValue": "Data!C6",
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Invoice late"
+      },
+      "type": "scorecard"
+     },
+     "height": 105,
+     "id": "1fcc86be-1bbe-5483-ba60-2d1dd425f9ac",
+     "offset": {
+      "x": 920,
+      "y": 11
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 220
+    },
+    {
+     "col": 0,
+     "data": {
+      "background": "#FFFFFF",
+      "chartId": "90521d93-14a0-5ff1-bb05-c385893127ea",
+      "cumulatedStart": false,
+      "dataSets": [
+       {}
+      ],
+      "fieldMatching": {},
+      "fillArea": true,
+      "legendPosition": "none",
+      "metaData": {
+       "cumulatedStart": false,
+       "groupBy": [
+        "date:month"
+       ],
+       "measure": "amount",
+       "mode": "line",
+       "order": null,
+       "resModel": "pan.dashboards.recurring"
+      },
+      "searchParams": {
+       "comparison": null,
+       "context": {},
+       "domain": [
+        [
+         "is_running",
+         "=",
+         true
+        ]
+       ],
+       "groupBy": [
+        "date:month"
+       ],
+       "orderBy": []
+      },
+      "stacked": false,
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Revenue per month, last 12 months"
+      },
+      "type": "odoo_line",
+      "verticalAxisPosition": "left"
+     },
+     "height": 330,
+     "id": "90521d93-14a0-5ff1-bb05-c385893127ea",
+     "offset": {
+      "x": 0,
+      "y": 8
+     },
+     "row": 2,
+     "tag": "chart",
+     "width": 1090
+    }
+   ],
+   "formats": {},
+   "headerGroups": {
+    "COL": [],
+    "ROW": []
+   },
+   "id": "sheet1",
+   "isVisible": true,
+   "merges": [],
+   "name": "Dashboard",
+   "rowNumber": 45,
+   "rows": {
+    "0": {
+     "size": 130
+    },
+    "1": {
+     "size": 40
+    },
+    "17": {
+     "size": 40
+    },
+    "31": {
+     "size": 40
+    }
+   },
+   "styles": {
+    "A18": 1,
+    "A2": 1,
+    "A32": 1,
+    "E18": 1
+   },
+   "tables": [
+    {
+     "config": {
+      "automaticAutofill": true,
+      "bandedColumns": false,
+      "bandedRows": true,
+      "firstColumn": false,
+      "hasFilters": false,
+      "lastColumn": false,
+      "numberOfHeaders": 1,
+      "styleId": "None",
+      "totalRow": false
+     },
+     "range": "A33:E43",
+     "type": "static"
+    }
+   ]
+  },
+  {
+   "areGridLinesVisible": true,
+   "borders": {},
+   "cells": {
+    "A1": "=_t(\"KPI\")",
+    "A2": "=_t(\"Revenue per month\")",
+    "A3": "=_t(\"Revenue per year\")",
+    "A4": "=_t(\"Running contracts\")",
+    "A5": "=_t(\"Ending within 30 days\")",
+    "A6": "=_t(\"Invoice late\")",
+    "B1": "=_t(\"Value\")",
+    "B2": "=PIVOT.VALUE(1,\"amount\")",
+    "B3": "=PIVOT.VALUE(1,\"amount\")*12",
+    "B4": "=PIVOT.VALUE(1,\"contract_id\")",
+    "B5": "=PIVOT.VALUE(2,\"contract_id\")",
+    "B6": "=PIVOT.VALUE(3,\"contract_id\")",
+    "C1": "=_t(\"Shown\")",
+    "C2": "=FORMAT.LARGE.NUMBER(B2)",
+    "C3": "=FORMAT.LARGE.NUMBER(B3)",
+    "C4": "=FORMAT.LARGE.NUMBER(B4)",
+    "C5": "=FORMAT.LARGE.NUMBER(B5)",
+    "C6": "=FORMAT.LARGE.NUMBER(B6)"
+   },
+   "colNumber": 3,
+   "cols": {
+    "0": {
+     "size": 220
+    },
+    "1": {
+     "size": 140
+    },
+    "2": {
+     "size": 140
+    }
+   },
+   "comments": {},
+   "conditionalFormats": [],
+   "dataValidationRules": [],
+   "figures": [],
+   "formats": {},
+   "headerGroups": {
+    "COL": [],
+    "ROW": []
+   },
+   "id": "sheet2",
+   "isVisible": true,
+   "merges": [],
+   "name": "Data",
+   "rowNumber": 30,
+   "rows": {},
+   "styles": {
+    "A1:C1": 2
+   },
+   "tables": []
+  }
+ ],
+ "styles": {
+  "1": {
+   "bold": true,
+   "fontSize": 16,
+   "textColor": "#01666b"
+  },
+  "2": {
+   "bold": true,
+   "fontSize": 11,
+   "textColor": "#434343"
+  },
+  "3": {
+   "fillColor": "#f2f2f2"
+  }
+ },
+ "uniqueFigureIds": true,
+ "version": "18.5.10"
+}

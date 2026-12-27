@@ -75,11 +75,11 @@ class _Checker:
         if interval and field.type not in ("date", "datetime"):
             self.err(where, f"{model}.{name} is not a date, cannot group by {interval}")
 
-    def measure(self, model, name, where):
+    def measure(self, model, name, where, aggregator=None):
         if name == "__count":
             return
         field = self.field(model, name, where)
-        if field is None:
+        if field is None or (aggregator == "count" and field.store):
             return
         countable = field.store and field.type in ("many2one", "reference")
         if not (countable or field._description_aggregator(self.env)):
@@ -116,6 +116,10 @@ class _Checker:
                         )
 
 
+def _measures(pivot):
+    return {m.get("id") or m["fieldName"] for m in pivot["measures"]}
+
+
 def problems(env, data, label="dashboard"):
     """Everything in `data` that does not resolve in `env`'s registry."""
     c = _Checker(env, label)
@@ -130,13 +134,13 @@ def problems(env, data, label="dashboard"):
             continue
         for measure in pivot["measures"]:
             if "computedBy" not in measure:
-                c.measure(model, measure["fieldName"], where)
+                c.measure(model, measure["fieldName"], where, measure.get("aggregator"))
         for dim in pivot.get("rows", []) + pivot.get("columns", []):
             c.groupby(model, dim["fieldName"], where)
         c.domain(model, pivot["domain"], where)
         c.matching(model, pivot.get("fieldMatching"), where)
         sort = (pivot.get("sortedColumn") or {}).get("measure")
-        if sort and sort not in {m["fieldName"] for m in pivot["measures"]}:
+        if sort and sort not in _measures(pivot):
             c.err(where, f"sorted on {sort}, which is not one of its measures")
     for lid, list_ in lists.items():
         where, model = f"list {lid} ({list_.get('name')})", list_["model"]
@@ -193,8 +197,7 @@ def _formulas(c, data, pivots, lists):
                 if pivot is None:
                     c.err(where, f"pivot {pid} does not exist")
                 elif measure and "PIVOT.VALUE" in content:
-                    names = {m["fieldName"] for m in pivot["measures"]}
-                    if measure not in names:
+                    if measure not in _measures(pivot):
                         c.err(where, f"pivot {pid} has no measure {measure}")
             for lid, column in LIST_CALL.findall(content):
                 list_ = lists.get(lid)

@@ -10,6 +10,16 @@
         <field name="model_id" ref="model_pan_dashboards_dso"/>
         <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
+    <record id="pan_dashboards_payable_company_rule" model="ir.rule">
+        <field name="name">Bills to pay: allowed companies</field>
+        <field name="model_id" ref="model_pan_dashboards_payable"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="pan_dashboards_profit_company_rule" model="ir.rule">
+        <field name="name">Income and expenses: allowed companies</field>
+        <field name="model_id" ref="model_pan_dashboards_profit"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
     <!-- For who manages dashboards too: a shared copy holds figures. -->
     <record id="spreadsheet_dashboard_share_rule" model="ir.rule">
         <field name="name">Shares are for who made them, and for the administrator</field>

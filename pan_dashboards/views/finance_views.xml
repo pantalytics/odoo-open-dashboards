@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- What the figures of the Finance dashboard open. -->
+    <record id="pan_dashboards_payable_view_list" model="ir.ui.view">
+        <field name="name">pan.dashboards.payable.list</field>
+        <field name="model">pan.dashboards.payable</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false">
+                <field name="move_id"/>
+                <field name="partner_id"/>
+                <field name="date_due"/>
+                <field name="due"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="amount_residual" sum="To pay"/>
+                <field name="amount_overdue" sum="Overdue"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="pan_dashboards_payable_view_search" model="ir.ui.view">
+        <field name="name">pan.dashboards.payable.search</field>
+        <field name="model">pan.dashboards.payable</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="move_id"/>
+                <filter name="overdue" string="Overdue" domain="[('due', '=', 'late')]"/>
+                <group>
+                    <filter name="by_partner" string="Vendor" context="{'group_by': 'partner_id'}"/>
+                    <filter name="by_due" string="Due" context="{'group_by': 'due'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="pan_dashboards_profit_view_list" model="ir.ui.view">
+        <field name="name">pan.dashboards.profit.list</field>
+        <field name="model">pan.dashboards.profit</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false">
+                <field name="date"/>
+                <field name="move_id"/>
+                <field name="account_id"/>
+                <field name="partner_id" optional="show"/>
+                <field name="kind"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="result" sum="Result"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="pan_dashboards_profit_view_graph" model="ir.ui.view">
+        <field name="name">pan.dashboards.profit.graph</field>
+        <field name="model">pan.dashboards.profit</field>
+        <field name="arch" type="xml">
+            <graph string="Income and expenses" stacked="0">
+                <field name="date" interval="month"/>
+                <field name="kind"/>
+                <field name="amount" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="pan_dashboards_profit_view_search" model="ir.ui.view">
+        <field name="name">pan.dashboards.profit.search</field>
+        <field name="model">pan.dashboards.profit</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="account_id"/>
+                <field name="partner_id"/>
+                <field name="move_id"/>
+                <filter name="income" string="Income" domain="[('kind', '=', 'income')]"/>
+                <filter name="expenses" string="Expenses" domain="[('kind', '=', 'expense')]"/>
+                <separator/>
+                <filter name="date" date="date"/>
+                <group>
+                    <filter name="by_account" string="Account" context="{'group_by': 'account_id'}"/>
+                    <filter name="by_partner" string="Partner" context="{'group_by': 'partner_id'}"/>
+                    <filter name="by_date" string="Date" context="{'group_by': 'date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</odoo>

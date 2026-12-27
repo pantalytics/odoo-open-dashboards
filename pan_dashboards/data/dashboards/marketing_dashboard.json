@@ -1,0 +1,830 @@
+{
+ "borders": {
+  "1": {
+   "bottom": {
+    "color": "#CCCCCC",
+    "style": "thin"
+   }
+  }
+ },
+ "chartOdooMenusReferences": {
+  "90e4434a-2362-5d0a-a833-fce47da01501": "pan_marketing_automation.menu_activities"
+ },
+ "customTableStyles": {},
+ "formats": {},
+ "globalFilters": [
+  {
+   "defaultValue": "year_to_date",
+   "id": "8d8a47f5-fb2b-512d-b942-86b715a4d77c",
+   "label": "Period",
+   "type": "date"
+  }
+ ],
+ "listNextId": 2,
+ "lists": {
+  "1": {
+   "columns": [
+    "name",
+    "pan_user_id",
+    "model_id",
+    "company_id"
+   ],
+   "context": {},
+   "domain": [
+    [
+     "state",
+     "=",
+     "periodic"
+    ]
+   ],
+   "fieldMatching": {},
+   "id": "1",
+   "model": "automation.configuration",
+   "name": "Running campaigns",
+   "orderBy": [
+    {
+     "asc": false,
+     "name": "id"
+    }
+   ]
+  }
+ },
+ "pivotNextId": 8,
+ "pivots": {
+  "1": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "state",
+     "=",
+     "periodic"
+    ]
+   ],
+   "fieldMatching": {},
+   "formulaId": "1",
+   "id": "1",
+   "measures": [
+    {
+     "fieldName": "__count",
+     "id": "__count"
+    }
+   ],
+   "model": "automation.configuration",
+   "name": "Running campaigns",
+   "rows": [],
+   "type": "ODOO"
+  },
+  "2": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "state",
+     "=",
+     "run"
+    ],
+    [
+     "is_test",
+     "=",
+     false
+    ]
+   ],
+   "fieldMatching": {},
+   "formulaId": "2",
+   "id": "2",
+   "measures": [
+    {
+     "fieldName": "__count",
+     "id": "__count"
+    }
+   ],
+   "model": "automation.record",
+   "name": "Participants in progress",
+   "rows": [],
+   "type": "ODOO"
+  },
+  "3": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "step_type",
+     "in",
+     [
+      "mailing",
+      "mail"
+     ]
+    ],
+    [
+     "state",
+     "=",
+     "done"
+    ],
+    [
+     "is_test",
+     "=",
+     false
+    ]
+   ],
+   "fieldMatching": {
+    "8d8a47f5-fb2b-512d-b942-86b715a4d77c": {
+     "chain": "processed_on",
+     "offset": 0,
+     "type": "datetime"
+    }
+   },
+   "formulaId": "3",
+   "id": "3",
+   "measures": [
+    {
+     "fieldName": "__count",
+     "id": "__count",
+     "userDefinedName": "Sent"
+    },
+    {
+     "aggregator": "count",
+     "fieldName": "mail_opened_on",
+     "id": "mail_opened_on:count",
+     "userDefinedName": "Opened"
+    },
+    {
+     "aggregator": "count",
+     "fieldName": "mail_clicked_on",
+     "id": "mail_clicked_on:count",
+     "userDefinedName": "Clicked"
+    }
+   ],
+   "model": "automation.record.step",
+   "name": "Mails sent",
+   "rows": [],
+   "type": "ODOO"
+  },
+  "4": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "step_type",
+     "in",
+     [
+      "mailing",
+      "mail"
+     ]
+    ],
+    [
+     "state",
+     "=",
+     "done"
+    ],
+    [
+     "is_test",
+     "=",
+     false
+    ],
+    [
+     "mail_opened_on",
+     "!=",
+     false
+    ]
+   ],
+   "fieldMatching": {
+    "8d8a47f5-fb2b-512d-b942-86b715a4d77c": {
+     "chain": "processed_on",
+     "offset": 0,
+     "type": "datetime"
+    }
+   },
+   "formulaId": "4",
+   "id": "4",
+   "measures": [
+    {
+     "fieldName": "__count",
+     "id": "__count"
+    }
+   ],
+   "model": "automation.record.step",
+   "name": "Opened",
+   "rows": [],
+   "type": "ODOO"
+  },
+  "5": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "step_type",
+     "in",
+     [
+      "mailing",
+      "mail"
+     ]
+    ],
+    [
+     "state",
+     "=",
+     "done"
+    ],
+    [
+     "is_test",
+     "=",
+     false
+    ],
+    [
+     "mail_clicked_on",
+     "!=",
+     false
+    ]
+   ],
+   "fieldMatching": {
+    "8d8a47f5-fb2b-512d-b942-86b715a4d77c": {
+     "chain": "processed_on",
+     "offset": 0,
+     "type": "datetime"
+    }
+   },
+   "formulaId": "5",
+   "id": "5",
+   "measures": [
+    {
+     "fieldName": "__count",
+     "id": "__count"
+    }
+   ],
+   "model": "automation.record.step",
+   "name": "Clicked",
+   "rows": [],
+   "type": "ODOO"
+  },
+  "6": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "step_type",
+     "in",
+     [
+      "mailing",
+      "mail"
+     ]
+    ],
+    [
+     "state",
+     "=",
+     "done"
+    ],
+    [
+     "is_test",
+     "=",
+     false
+    ]
+   ],
+   "fieldMatching": {
+    "8d8a47f5-fb2b-512d-b942-86b715a4d77c": {
+     "chain": "processed_on",
+     "offset": 0,
+     "type": "datetime"
+    }
+   },
+   "formulaId": "6",
+   "id": "6",
+   "measures": [
+    {
+     "fieldName": "__count",
+     "id": "__count",
+     "userDefinedName": "Sent"
+    },
+    {
+     "aggregator": "count",
+     "fieldName": "mail_opened_on",
+     "id": "mail_opened_on:count",
+     "userDefinedName": "Opened"
+    },
+    {
+     "aggregator": "count",
+     "fieldName": "mail_clicked_on",
+     "id": "mail_clicked_on:count",
+     "userDefinedName": "Clicked"
+    }
+   ],
+   "model": "automation.record.step",
+   "name": "By campaign",
+   "rows": [
+    {
+     "fieldName": "configuration_id"
+    }
+   ],
+   "sortedColumn": {
+    "domain": [],
+    "measure": "__count",
+    "order": "desc"
+   },
+   "type": "ODOO"
+  },
+  "7": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "step_type",
+     "in",
+     [
+      "mailing",
+      "mail"
+     ]
+    ],
+    [
+     "state",
+     "=",
+     "done"
+    ],
+    [
+     "is_test",
+     "=",
+     false
+    ]
+   ],
+   "fieldMatching": {
+    "8d8a47f5-fb2b-512d-b942-86b715a4d77c": {
+     "chain": "processed_on",
+     "offset": 0,
+     "type": "datetime"
+    }
+   },
+   "formulaId": "7",
+   "id": "7",
+   "measures": [
+    {
+     "fieldName": "__count",
+     "id": "__count",
+     "userDefinedName": "Sent"
+    },
+    {
+     "aggregator": "count",
+     "fieldName": "mail_opened_on",
+     "id": "mail_opened_on:count",
+     "userDefinedName": "Opened"
+    },
+    {
+     "aggregator": "count",
+     "fieldName": "mail_clicked_on",
+     "id": "mail_clicked_on:count",
+     "userDefinedName": "Clicked"
+    }
+   ],
+   "model": "automation.record.step",
+   "name": "By mail",
+   "rows": [
+    {
+     "fieldName": "configuration_step_id"
+    }
+   ],
+   "sortedColumn": {
+    "domain": [],
+    "measure": "__count",
+    "order": "desc"
+   },
+   "type": "ODOO"
+  }
+ },
+ "revisionId": "START_REVISION",
+ "settings": {
+  "locale": {
+   "code": "en_US",
+   "dateFormat": "mm/dd/yyyy",
+   "decimalSeparator": ".",
+   "formulaArgSeparator": ",",
+   "name": "English (US)",
+   "thousandsSeparator": ",",
+   "timeFormat": "hh:mm:ss",
+   "weekStart": 1
+  }
+ },
+ "sheets": [
+  {
+   "areGridLinesVisible": false,
+   "borders": {
+    "A33:D33": 1
+   },
+   "cells": {
+    "A18": "=_t(\"By campaign\")",
+    "A19": "=PIVOT(6, 10, FALSE, FALSE)",
+    "A2": "[Mails sent by month](odoo://view/{\"viewType\":\"graph\",\"action\":{\"domain\":[[\"step_type\",\"in\",[\"mailing\",\"mail\"]],[\"state\",\"=\",\"done\"],[\"is_test\",\"=\",false]],\"context\":{\"group_by\":[\"processed_on:month\"]},\"modelName\":\"automation.record.step\",\"views\":[[false,\"graph\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Mails sent by month\"})",
+    "A32": "[Running campaigns](odoo://view/{\"viewType\":\"list\",\"action\":{\"domain\":[[\"state\",\"=\",\"periodic\"]],\"context\":{},\"modelName\":\"automation.configuration\",\"views\":[[false,\"list\"],[false,\"form\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Running campaigns\"})",
+    "A33": "=ODOO.LIST.HEADER(1, \"name\")",
+    "A34": "=ODOO.LIST(1,1,\"name\")",
+    "A35": "=ODOO.LIST(1,2,\"name\")",
+    "A36": "=ODOO.LIST(1,3,\"name\")",
+    "A37": "=ODOO.LIST(1,4,\"name\")",
+    "A38": "=ODOO.LIST(1,5,\"name\")",
+    "A39": "=ODOO.LIST(1,6,\"name\")",
+    "A40": "=ODOO.LIST(1,7,\"name\")",
+    "A41": "=ODOO.LIST(1,8,\"name\")",
+    "A42": "=ODOO.LIST(1,9,\"name\")",
+    "A43": "=ODOO.LIST(1,10,\"name\")",
+    "B33": "=ODOO.LIST.HEADER(1, \"pan_user_id\")",
+    "B34": "=ODOO.LIST(1,1,\"pan_user_id\")",
+    "B35": "=ODOO.LIST(1,2,\"pan_user_id\")",
+    "B36": "=ODOO.LIST(1,3,\"pan_user_id\")",
+    "B37": "=ODOO.LIST(1,4,\"pan_user_id\")",
+    "B38": "=ODOO.LIST(1,5,\"pan_user_id\")",
+    "B39": "=ODOO.LIST(1,6,\"pan_user_id\")",
+    "B40": "=ODOO.LIST(1,7,\"pan_user_id\")",
+    "B41": "=ODOO.LIST(1,8,\"pan_user_id\")",
+    "B42": "=ODOO.LIST(1,9,\"pan_user_id\")",
+    "B43": "=ODOO.LIST(1,10,\"pan_user_id\")",
+    "C33": "=ODOO.LIST.HEADER(1, \"model_id\")",
+    "C34": "=ODOO.LIST(1,1,\"model_id\")",
+    "C35": "=ODOO.LIST(1,2,\"model_id\")",
+    "C36": "=ODOO.LIST(1,3,\"model_id\")",
+    "C37": "=ODOO.LIST(1,4,\"model_id\")",
+    "C38": "=ODOO.LIST(1,5,\"model_id\")",
+    "C39": "=ODOO.LIST(1,6,\"model_id\")",
+    "C40": "=ODOO.LIST(1,7,\"model_id\")",
+    "C41": "=ODOO.LIST(1,8,\"model_id\")",
+    "C42": "=ODOO.LIST(1,9,\"model_id\")",
+    "C43": "=ODOO.LIST(1,10,\"model_id\")",
+    "D33": "=ODOO.LIST.HEADER(1, \"company_id\")",
+    "D34": "=ODOO.LIST(1,1,\"company_id\")",
+    "D35": "=ODOO.LIST(1,2,\"company_id\")",
+    "D36": "=ODOO.LIST(1,3,\"company_id\")",
+    "D37": "=ODOO.LIST(1,4,\"company_id\")",
+    "D38": "=ODOO.LIST(1,5,\"company_id\")",
+    "D39": "=ODOO.LIST(1,6,\"company_id\")",
+    "D40": "=ODOO.LIST(1,7,\"company_id\")",
+    "D41": "=ODOO.LIST(1,8,\"company_id\")",
+    "D42": "=ODOO.LIST(1,9,\"company_id\")",
+    "D43": "=ODOO.LIST(1,10,\"company_id\")",
+    "E18": "=_t(\"By mail\")",
+    "E19": "=PIVOT(7, 10, FALSE, FALSE)"
+   },
+   "colNumber": 8,
+   "cols": {
+    "0": {
+     "size": 230
+    },
+    "1": {
+     "size": 130
+    },
+    "2": {
+     "size": 130
+    },
+    "3": {
+     "size": 110
+    },
+    "4": {
+     "size": 230
+    },
+    "5": {
+     "size": 130
+    },
+    "6": {
+     "size": 130
+    },
+    "7": {
+     "size": 110
+    }
+   },
+   "comments": {},
+   "conditionalFormats": [],
+   "dataValidationRules": [],
+   "figures": [
+    {
+     "col": 0,
+     "data": {
+      "background": "#EFF6FF",
+      "baselineColorDown": "#DC6965",
+      "baselineColorUp": "#00A04A",
+      "baselineMode": "text",
+      "chartId": "f5eda8be-bf2e-55f6-b3e0-6c43eb025ac4",
+      "humanize": false,
+      "keyValue": "Data!C2",
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Running campaigns"
+      },
+      "type": "scorecard"
+     },
+     "height": 105,
+     "id": "f5eda8be-bf2e-55f6-b3e0-6c43eb025ac4",
+     "offset": {
+      "x": 0,
+      "y": 11
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 220
+    },
+    {
+     "col": 0,
+     "data": {
+      "background": "#FFF7ED",
+      "baselineColorDown": "#DC6965",
+      "baselineColorUp": "#00A04A",
+      "baselineMode": "text",
+      "chartId": "ad398c98-bf09-5442-8834-e841eba5c7e7",
+      "humanize": false,
+      "keyValue": "Data!C3",
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Participants in progress"
+      },
+      "type": "scorecard"
+     },
+     "height": 105,
+     "id": "ad398c98-bf09-5442-8834-e841eba5c7e7",
+     "offset": {
+      "x": 230,
+      "y": 11
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 220
+    },
+    {
+     "col": 0,
+     "data": {
+      "background": "#F0FDF4",
+      "baselineColorDown": "#DC6965",
+      "baselineColorUp": "#00A04A",
+      "baselineMode": "text",
+      "chartId": "03b92f10-b2cd-5c85-aacf-5b2395a1c994",
+      "humanize": false,
+      "keyValue": "Data!C4",
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Mails sent"
+      },
+      "type": "scorecard"
+     },
+     "height": 105,
+     "id": "03b92f10-b2cd-5c85-aacf-5b2395a1c994",
+     "offset": {
+      "x": 460,
+      "y": 11
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 220
+    },
+    {
+     "col": 0,
+     "data": {
+      "background": "#FEF2F2",
+      "baselineColorDown": "#DC6965",
+      "baselineColorUp": "#00A04A",
+      "baselineMode": "text",
+      "chartId": "be0f9dc4-8de8-514f-ad8f-1ddaeb207d29",
+      "humanize": false,
+      "keyValue": "Data!C6",
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Opened"
+      },
+      "type": "scorecard"
+     },
+     "height": 105,
+     "id": "be0f9dc4-8de8-514f-ad8f-1ddaeb207d29",
+     "offset": {
+      "x": 690,
+      "y": 11
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 220
+    },
+    {
+     "col": 0,
+     "data": {
+      "background": "#EFF6FF",
+      "baselineColorDown": "#DC6965",
+      "baselineColorUp": "#00A04A",
+      "baselineMode": "text",
+      "chartId": "496fd4ce-e3e2-5d30-bbe5-badaccb138d7",
+      "humanize": false,
+      "keyValue": "Data!C8",
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Clicked"
+      },
+      "type": "scorecard"
+     },
+     "height": 105,
+     "id": "496fd4ce-e3e2-5d30-bbe5-badaccb138d7",
+     "offset": {
+      "x": 920,
+      "y": 11
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 220
+    },
+    {
+     "col": 0,
+     "data": {
+      "background": "#FFFFFF",
+      "chartId": "90e4434a-2362-5d0a-a833-fce47da01501",
+      "cumulatedStart": false,
+      "dataSets": [
+       {}
+      ],
+      "fieldMatching": {
+       "8d8a47f5-fb2b-512d-b942-86b715a4d77c": {
+        "chain": "processed_on",
+        "offset": 0,
+        "type": "datetime"
+       }
+      },
+      "fillArea": true,
+      "legendPosition": "none",
+      "metaData": {
+       "cumulatedStart": false,
+       "groupBy": [
+        "processed_on:month"
+       ],
+       "measure": "__count",
+       "mode": "line",
+       "order": null,
+       "resModel": "automation.record.step"
+      },
+      "searchParams": {
+       "comparison": null,
+       "context": {},
+       "domain": [
+        [
+         "step_type",
+         "in",
+         [
+          "mailing",
+          "mail"
+         ]
+        ],
+        [
+         "state",
+         "=",
+         "done"
+        ],
+        [
+         "is_test",
+         "=",
+         false
+        ]
+       ],
+       "groupBy": [
+        "processed_on:month"
+       ],
+       "orderBy": []
+      },
+      "stacked": false,
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Mails sent by month"
+      },
+      "type": "odoo_line",
+      "verticalAxisPosition": "left"
+     },
+     "height": 330,
+     "id": "90e4434a-2362-5d0a-a833-fce47da01501",
+     "offset": {
+      "x": 0,
+      "y": 8
+     },
+     "row": 2,
+     "tag": "chart",
+     "width": 1090
+    }
+   ],
+   "formats": {},
+   "headerGroups": {
+    "COL": [],
+    "ROW": []
+   },
+   "id": "sheet1",
+   "isVisible": true,
+   "merges": [],
+   "name": "Dashboard",
+   "rowNumber": 45,
+   "rows": {
+    "0": {
+     "size": 130
+    },
+    "1": {
+     "size": 40
+    },
+    "17": {
+     "size": 40
+    },
+    "31": {
+     "size": 40
+    }
+   },
+   "styles": {
+    "A18": 1,
+    "A2": 1,
+    "A32": 1,
+    "E18": 1
+   },
+   "tables": [
+    {
+     "config": {
+      "automaticAutofill": true,
+      "bandedColumns": false,
+      "bandedRows": true,
+      "firstColumn": false,
+      "hasFilters": false,
+      "lastColumn": false,
+      "numberOfHeaders": 1,
+      "styleId": "None",
+      "totalRow": false
+     },
+     "range": "A33:D43",
+     "type": "static"
+    }
+   ]
+  },
+  {
+   "areGridLinesVisible": true,
+   "borders": {},
+   "cells": {
+    "A1": "=_t(\"KPI\")",
+    "A2": "=_t(\"Running campaigns\")",
+    "A3": "=_t(\"Participants in progress\")",
+    "A4": "=_t(\"Mails sent\")",
+    "A5": "=_t(\"Opened\")",
+    "A6": "=_t(\"Opened (%)\")",
+    "A7": "=_t(\"Clicked\")",
+    "A8": "=_t(\"Clicked (%)\")",
+    "B1": "=_t(\"Value\")",
+    "B2": "=PIVOT.VALUE(1,\"__count\")",
+    "B3": "=PIVOT.VALUE(2,\"__count\")",
+    "B4": "=PIVOT.VALUE(3,\"__count\")",
+    "B5": "=PIVOT.VALUE(4,\"__count\")",
+    "B6": "=IF(ISERROR(B5), B5, IFERROR(B5/B4, 0))",
+    "B7": "=PIVOT.VALUE(5,\"__count\")",
+    "B8": "=IF(ISERROR(B7), B7, IFERROR(B7/B4, 0))",
+    "C1": "=_t(\"Shown\")",
+    "C2": "=FORMAT.LARGE.NUMBER(B2)",
+    "C3": "=FORMAT.LARGE.NUMBER(B3)",
+    "C4": "=FORMAT.LARGE.NUMBER(B4)",
+    "C5": "=FORMAT.LARGE.NUMBER(B5)",
+    "C6": "=TEXT(B6,\"0%\")",
+    "C7": "=FORMAT.LARGE.NUMBER(B7)",
+    "C8": "=TEXT(B8,\"0%\")"
+   },
+   "colNumber": 3,
+   "cols": {
+    "0": {
+     "size": 220
+    },
+    "1": {
+     "size": 140
+    },
+    "2": {
+     "size": 140
+    }
+   },
+   "comments": {},
+   "conditionalFormats": [],
+   "dataValidationRules": [],
+   "figures": [],
+   "formats": {},
+   "headerGroups": {
+    "COL": [],
+    "ROW": []
+   },
+   "id": "sheet2",
+   "isVisible": true,
+   "merges": [],
+   "name": "Data",
+   "rowNumber": 30,
+   "rows": {},
+   "styles": {
+    "A1:C1": 2
+   },
+   "tables": []
+  }
+ ],
+ "styles": {
+  "1": {
+   "bold": true,
+   "fontSize": 16,
+   "textColor": "#01666b"
+  },
+  "2": {
+   "bold": true,
+   "fontSize": 11,
+   "textColor": "#434343"
+  },
+  "3": {
+   "fillColor": "#f2f2f2"
+  }
+ },
+ "uniqueFigureIds": true,
+ "version": "18.5.10"
+}

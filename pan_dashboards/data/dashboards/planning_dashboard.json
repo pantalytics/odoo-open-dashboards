@@ -1,0 +1,651 @@
+{
+ "borders": {
+  "1": {
+   "bottom": {
+    "color": "#CCCCCC",
+    "style": "thin"
+   }
+  }
+ },
+ "chartOdooMenusReferences": {
+  "e229d6a8-dbba-540d-8eff-ffb8006476a8": "pan_planning.menu_report_shifts"
+ },
+ "customTableStyles": {},
+ "formats": {},
+ "globalFilters": [
+  {
+   "defaultValue": "this_month",
+   "id": "d557e406-a436-5f50-bf96-6abb87b73133",
+   "label": "Period",
+   "type": "date"
+  }
+ ],
+ "listNextId": 2,
+ "lists": {
+  "1": {
+   "columns": [
+    "start",
+    "stop",
+    "role_id",
+    "allocated_hours",
+    "state"
+   ],
+   "context": {},
+   "domain": [
+    [
+     "resource_id",
+     "=",
+     false
+    ]
+   ],
+   "fieldMatching": {
+    "d557e406-a436-5f50-bf96-6abb87b73133": {
+     "chain": "start",
+     "offset": 0,
+     "type": "datetime"
+    }
+   },
+   "id": "1",
+   "model": "pan.planning.shift",
+   "name": "Open shifts",
+   "orderBy": [
+    {
+     "asc": true,
+     "name": "start"
+    }
+   ]
+  }
+ },
+ "pivotNextId": 5,
+ "pivots": {
+  "1": {
+   "columns": [],
+   "context": {},
+   "domain": [],
+   "fieldMatching": {
+    "d557e406-a436-5f50-bf96-6abb87b73133": {
+     "chain": "week",
+     "offset": 0,
+     "type": "date"
+    }
+   },
+   "formulaId": "1",
+   "id": "1",
+   "measures": [
+    {
+     "fieldName": "planned_hours",
+     "id": "planned_hours"
+    },
+    {
+     "fieldName": "contract_hours",
+     "id": "contract_hours"
+    }
+   ],
+   "model": "pan.planning.hours.report",
+   "name": "Planned hours",
+   "rows": [],
+   "type": "ODOO"
+  },
+  "2": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "resource_id",
+     "=",
+     false
+    ]
+   ],
+   "fieldMatching": {
+    "d557e406-a436-5f50-bf96-6abb87b73133": {
+     "chain": "start",
+     "offset": 0,
+     "type": "datetime"
+    }
+   },
+   "formulaId": "2",
+   "id": "2",
+   "measures": [
+    {
+     "fieldName": "__count",
+     "id": "__count"
+    }
+   ],
+   "model": "pan.planning.shift",
+   "name": "Open shifts",
+   "rows": [],
+   "type": "ODOO"
+  },
+  "3": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "state",
+     "=",
+     "draft"
+    ]
+   ],
+   "fieldMatching": {
+    "d557e406-a436-5f50-bf96-6abb87b73133": {
+     "chain": "start",
+     "offset": 0,
+     "type": "datetime"
+    }
+   },
+   "formulaId": "3",
+   "id": "3",
+   "measures": [
+    {
+     "fieldName": "__count",
+     "id": "__count"
+    }
+   ],
+   "model": "pan.planning.shift",
+   "name": "Shifts not published",
+   "rows": [],
+   "type": "ODOO"
+  },
+  "4": {
+   "columns": [],
+   "context": {},
+   "domain": [],
+   "fieldMatching": {
+    "d557e406-a436-5f50-bf96-6abb87b73133": {
+     "chain": "week",
+     "offset": 0,
+     "type": "date"
+    }
+   },
+   "formulaId": "4",
+   "id": "4",
+   "measures": [
+    {
+     "fieldName": "planned_hours",
+     "id": "planned_hours"
+    },
+    {
+     "fieldName": "contract_hours",
+     "id": "contract_hours"
+    },
+    {
+     "fieldName": "difference",
+     "id": "difference"
+    }
+   ],
+   "model": "pan.planning.hours.report",
+   "name": "By employee",
+   "rows": [
+    {
+     "fieldName": "employee_id"
+    }
+   ],
+   "sortedColumn": {
+    "domain": [],
+    "measure": "planned_hours",
+    "order": "desc"
+   },
+   "type": "ODOO"
+  }
+ },
+ "revisionId": "START_REVISION",
+ "settings": {
+  "locale": {
+   "code": "en_US",
+   "dateFormat": "mm/dd/yyyy",
+   "decimalSeparator": ".",
+   "formulaArgSeparator": ",",
+   "name": "English (US)",
+   "thousandsSeparator": ",",
+   "timeFormat": "hh:mm:ss",
+   "weekStart": 1
+  }
+ },
+ "sheets": [
+  {
+   "areGridLinesVisible": false,
+   "borders": {
+    "A35:E35": 1
+   },
+   "cells": {
+    "A18": "[Shift hours by day](odoo://view/{\"viewType\":\"graph\",\"action\":{\"domain\":[[\"resource_type\",\"!=\",\"material\"]],\"context\":{\"group_by\":[\"start:day\"]},\"modelName\":\"pan.planning.shift\",\"views\":[[false,\"graph\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Shift hours by day\"})",
+    "A2": "[Shift hours by role](odoo://view/{\"viewType\":\"pivot\",\"action\":{\"domain\":[[\"resource_type\",\"!=\",\"material\"]],\"context\":{\"group_by\":[\"role_id\"]},\"modelName\":\"pan.planning.shift\",\"views\":[[false,\"pivot\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Shift hours by role\"})",
+    "A34": "[Open shifts](odoo://view/{\"viewType\":\"list\",\"action\":{\"domain\":[[\"resource_id\",\"=\",false]],\"context\":{},\"modelName\":\"pan.planning.shift\",\"views\":[[false,\"list\"],[false,\"form\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Open shifts\"})",
+    "A35": "=ODOO.LIST.HEADER(1, \"start\")",
+    "A36": "=ODOO.LIST(1,1,\"start\")",
+    "A37": "=ODOO.LIST(1,2,\"start\")",
+    "A38": "=ODOO.LIST(1,3,\"start\")",
+    "A39": "=ODOO.LIST(1,4,\"start\")",
+    "A40": "=ODOO.LIST(1,5,\"start\")",
+    "A41": "=ODOO.LIST(1,6,\"start\")",
+    "A42": "=ODOO.LIST(1,7,\"start\")",
+    "A43": "=ODOO.LIST(1,8,\"start\")",
+    "A44": "=ODOO.LIST(1,9,\"start\")",
+    "A45": "=ODOO.LIST(1,10,\"start\")",
+    "B35": "=ODOO.LIST.HEADER(1, \"stop\")",
+    "B36": "=ODOO.LIST(1,1,\"stop\")",
+    "B37": "=ODOO.LIST(1,2,\"stop\")",
+    "B38": "=ODOO.LIST(1,3,\"stop\")",
+    "B39": "=ODOO.LIST(1,4,\"stop\")",
+    "B40": "=ODOO.LIST(1,5,\"stop\")",
+    "B41": "=ODOO.LIST(1,6,\"stop\")",
+    "B42": "=ODOO.LIST(1,7,\"stop\")",
+    "B43": "=ODOO.LIST(1,8,\"stop\")",
+    "B44": "=ODOO.LIST(1,9,\"stop\")",
+    "B45": "=ODOO.LIST(1,10,\"stop\")",
+    "C35": "=ODOO.LIST.HEADER(1, \"role_id\")",
+    "C36": "=ODOO.LIST(1,1,\"role_id\")",
+    "C37": "=ODOO.LIST(1,2,\"role_id\")",
+    "C38": "=ODOO.LIST(1,3,\"role_id\")",
+    "C39": "=ODOO.LIST(1,4,\"role_id\")",
+    "C40": "=ODOO.LIST(1,5,\"role_id\")",
+    "C41": "=ODOO.LIST(1,6,\"role_id\")",
+    "C42": "=ODOO.LIST(1,7,\"role_id\")",
+    "C43": "=ODOO.LIST(1,8,\"role_id\")",
+    "C44": "=ODOO.LIST(1,9,\"role_id\")",
+    "C45": "=ODOO.LIST(1,10,\"role_id\")",
+    "D35": "=ODOO.LIST.HEADER(1, \"allocated_hours\")",
+    "D36": "=ODOO.LIST(1,1,\"allocated_hours\")",
+    "D37": "=ODOO.LIST(1,2,\"allocated_hours\")",
+    "D38": "=ODOO.LIST(1,3,\"allocated_hours\")",
+    "D39": "=ODOO.LIST(1,4,\"allocated_hours\")",
+    "D40": "=ODOO.LIST(1,5,\"allocated_hours\")",
+    "D41": "=ODOO.LIST(1,6,\"allocated_hours\")",
+    "D42": "=ODOO.LIST(1,7,\"allocated_hours\")",
+    "D43": "=ODOO.LIST(1,8,\"allocated_hours\")",
+    "D44": "=ODOO.LIST(1,9,\"allocated_hours\")",
+    "D45": "=ODOO.LIST(1,10,\"allocated_hours\")",
+    "E2": "=_t(\"By employee\")",
+    "E3": "=PIVOT(4, 10, FALSE, FALSE)",
+    "E35": "=ODOO.LIST.HEADER(1, \"state\")",
+    "E36": "=ODOO.LIST(1,1,\"state\")",
+    "E37": "=ODOO.LIST(1,2,\"state\")",
+    "E38": "=ODOO.LIST(1,3,\"state\")",
+    "E39": "=ODOO.LIST(1,4,\"state\")",
+    "E40": "=ODOO.LIST(1,5,\"state\")",
+    "E41": "=ODOO.LIST(1,6,\"state\")",
+    "E42": "=ODOO.LIST(1,7,\"state\")",
+    "E43": "=ODOO.LIST(1,8,\"state\")",
+    "E44": "=ODOO.LIST(1,9,\"state\")",
+    "E45": "=ODOO.LIST(1,10,\"state\")"
+   },
+   "colNumber": 8,
+   "cols": {
+    "0": {
+     "size": 230
+    },
+    "1": {
+     "size": 130
+    },
+    "2": {
+     "size": 130
+    },
+    "3": {
+     "size": 110
+    },
+    "4": {
+     "size": 230
+    },
+    "5": {
+     "size": 130
+    },
+    "6": {
+     "size": 130
+    },
+    "7": {
+     "size": 110
+    }
+   },
+   "comments": {},
+   "conditionalFormats": [],
+   "dataValidationRules": [],
+   "figures": [
+    {
+     "col": 0,
+     "data": {
+      "background": "#EFF6FF",
+      "baselineColorDown": "#DC6965",
+      "baselineColorUp": "#00A04A",
+      "baselineMode": "text",
+      "chartId": "e9abdb4c-4a83-5962-9205-1e512cf3c5c1",
+      "humanize": false,
+      "keyValue": "Data!C2",
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Planned hours"
+      },
+      "type": "scorecard"
+     },
+     "height": 105,
+     "id": "e9abdb4c-4a83-5962-9205-1e512cf3c5c1",
+     "offset": {
+      "x": 0,
+      "y": 11
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 220
+    },
+    {
+     "col": 0,
+     "data": {
+      "background": "#FFF7ED",
+      "baselineColorDown": "#DC6965",
+      "baselineColorUp": "#00A04A",
+      "baselineMode": "text",
+      "chartId": "034cfeec-e66c-5dcd-b0f5-ae4c3edc24d2",
+      "humanize": false,
+      "keyValue": "Data!C3",
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Contract hours"
+      },
+      "type": "scorecard"
+     },
+     "height": 105,
+     "id": "034cfeec-e66c-5dcd-b0f5-ae4c3edc24d2",
+     "offset": {
+      "x": 230,
+      "y": 11
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 220
+    },
+    {
+     "col": 0,
+     "data": {
+      "background": "#F0FDF4",
+      "baselineColorDown": "#DC6965",
+      "baselineColorUp": "#00A04A",
+      "baselineMode": "text",
+      "chartId": "c7ca7d06-54dd-540a-aa49-e7dbd7776afa",
+      "humanize": false,
+      "keyValue": "Data!C4",
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Open shifts"
+      },
+      "type": "scorecard"
+     },
+     "height": 105,
+     "id": "c7ca7d06-54dd-540a-aa49-e7dbd7776afa",
+     "offset": {
+      "x": 460,
+      "y": 11
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 220
+    },
+    {
+     "col": 0,
+     "data": {
+      "background": "#FEF2F2",
+      "baselineColorDown": "#DC6965",
+      "baselineColorUp": "#00A04A",
+      "baselineMode": "text",
+      "chartId": "0cae3edb-1e8c-579f-8274-f05d98234a57",
+      "humanize": false,
+      "keyValue": "Data!C5",
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Shifts not published"
+      },
+      "type": "scorecard"
+     },
+     "height": 105,
+     "id": "0cae3edb-1e8c-579f-8274-f05d98234a57",
+     "offset": {
+      "x": 690,
+      "y": 11
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 220
+    },
+    {
+     "col": 0,
+     "data": {
+      "background": "#FFFFFF",
+      "chartId": "e990e030-2e17-580e-8c3f-9219ff708803",
+      "dataSets": [
+       {}
+      ],
+      "fieldMatching": {
+       "d557e406-a436-5f50-bf96-6abb87b73133": {
+        "chain": "start",
+        "offset": 0,
+        "type": "datetime"
+       }
+      },
+      "legendPosition": "none",
+      "metaData": {
+       "groupBy": [
+        "role_id"
+       ],
+       "measure": "allocated_hours",
+       "mode": "bar",
+       "order": null,
+       "resModel": "pan.planning.shift"
+      },
+      "searchParams": {
+       "comparison": null,
+       "context": {},
+       "domain": [
+        [
+         "resource_type",
+         "!=",
+         "material"
+        ]
+       ],
+       "groupBy": [
+        "role_id"
+       ],
+       "orderBy": []
+      },
+      "stacked": false,
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Shift hours by role"
+      },
+      "type": "odoo_bar",
+      "verticalAxisPosition": "left"
+     },
+     "height": 330,
+     "id": "e990e030-2e17-580e-8c3f-9219ff708803",
+     "offset": {
+      "x": 0,
+      "y": 8
+     },
+     "row": 2,
+     "tag": "chart",
+     "width": 490
+    },
+    {
+     "col": 0,
+     "data": {
+      "background": "#FFFFFF",
+      "chartId": "e229d6a8-dbba-540d-8eff-ffb8006476a8",
+      "cumulatedStart": false,
+      "dataSets": [
+       {}
+      ],
+      "fieldMatching": {
+       "d557e406-a436-5f50-bf96-6abb87b73133": {
+        "chain": "start",
+        "offset": 0,
+        "type": "datetime"
+       }
+      },
+      "fillArea": true,
+      "legendPosition": "none",
+      "metaData": {
+       "cumulatedStart": false,
+       "groupBy": [
+        "start:day"
+       ],
+       "measure": "allocated_hours",
+       "mode": "line",
+       "order": null,
+       "resModel": "pan.planning.shift"
+      },
+      "searchParams": {
+       "comparison": null,
+       "context": {},
+       "domain": [
+        [
+         "resource_type",
+         "!=",
+         "material"
+        ]
+       ],
+       "groupBy": [
+        "start:day"
+       ],
+       "orderBy": []
+      },
+      "stacked": false,
+      "title": {
+       "bold": true,
+       "color": "#434343",
+       "text": "Shift hours by day"
+      },
+      "type": "odoo_line",
+      "verticalAxisPosition": "left"
+     },
+     "height": 330,
+     "id": "e229d6a8-dbba-540d-8eff-ffb8006476a8",
+     "offset": {
+      "x": 0,
+      "y": 8
+     },
+     "row": 18,
+     "tag": "chart",
+     "width": 1090
+    }
+   ],
+   "formats": {},
+   "headerGroups": {
+    "COL": [],
+    "ROW": []
+   },
+   "id": "sheet1",
+   "isVisible": true,
+   "merges": [],
+   "name": "Dashboard",
+   "rowNumber": 47,
+   "rows": {
+    "0": {
+     "size": 130
+    },
+    "1": {
+     "size": 40
+    },
+    "17": {
+     "size": 40
+    },
+    "33": {
+     "size": 40
+    }
+   },
+   "styles": {
+    "A18": 1,
+    "A2": 1,
+    "A34": 1,
+    "E2": 1
+   },
+   "tables": [
+    {
+     "config": {
+      "automaticAutofill": true,
+      "bandedColumns": false,
+      "bandedRows": true,
+      "firstColumn": false,
+      "hasFilters": false,
+      "lastColumn": false,
+      "numberOfHeaders": 1,
+      "styleId": "None",
+      "totalRow": false
+     },
+     "range": "A35:E45",
+     "type": "static"
+    }
+   ]
+  },
+  {
+   "areGridLinesVisible": true,
+   "borders": {},
+   "cells": {
+    "A1": "=_t(\"KPI\")",
+    "A2": "=_t(\"Planned hours\")",
+    "A3": "=_t(\"Contract hours\")",
+    "A4": "=_t(\"Open shifts\")",
+    "A5": "=_t(\"Shifts not published\")",
+    "B1": "=_t(\"Value\")",
+    "B2": "=PIVOT.VALUE(1,\"planned_hours\")",
+    "B3": "=PIVOT.VALUE(1,\"contract_hours\")",
+    "B4": "=PIVOT.VALUE(2,\"__count\")",
+    "B5": "=PIVOT.VALUE(3,\"__count\")",
+    "C1": "=_t(\"Shown\")",
+    "C2": "=FORMAT.LARGE.NUMBER(B2)",
+    "C3": "=FORMAT.LARGE.NUMBER(B3)",
+    "C4": "=FORMAT.LARGE.NUMBER(B4)",
+    "C5": "=FORMAT.LARGE.NUMBER(B5)"
+   },
+   "colNumber": 3,
+   "cols": {
+    "0": {
+     "size": 220
+    },
+    "1": {
+     "size": 140
+    },
+    "2": {
+     "size": 140
+    }
+   },
+   "comments": {},
+   "conditionalFormats": [],
+   "dataValidationRules": [],
+   "figures": [],
+   "formats": {},
+   "headerGroups": {
+    "COL": [],
+    "ROW": []
+   },
+   "id": "sheet2",
+   "isVisible": true,
+   "merges": [],
+   "name": "Data",
+   "rowNumber": 30,
+   "rows": {},
+   "styles": {
+    "A1:C1": 2
+   },
+   "tables": []
+  }
+ ],
+ "styles": {
+  "1": {
+   "bold": true,
+   "fontSize": 16,
+   "textColor": "#01666b"
+  },
+  "2": {
+   "bold": true,
+   "fontSize": 11,
+   "textColor": "#434343"
+  },
+  "3": {
+   "fillColor": "#f2f2f2"
+  }
+ },
+ "uniqueFigureIds": true,
+ "version": "18.5.10"
+}

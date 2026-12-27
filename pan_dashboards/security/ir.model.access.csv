@@ -1,3 +1,6 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_pan_dashboards_receivable,pan.dashboards.receivable,model_pan_dashboards_receivable,account.group_account_invoice,1,0,0,0
 access_pan_dashboards_dso,pan.dashboards.dso,model_pan_dashboards_dso,account.group_account_invoice,1,0,0,0
+access_pan_dashboards_payable,pan.dashboards.payable,model_pan_dashboards_payable,account.group_account_invoice,1,0,0,0
+access_pan_dashboards_profit,pan.dashboards.profit,model_pan_dashboards_profit,account.group_account_readonly,1,0,0,0
+access_pan_dashboards_profit_manager,pan.dashboards.profit manager,model_pan_dashboards_profit,account.group_account_manager,1,0,0,0

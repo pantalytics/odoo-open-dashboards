@@ -112,6 +112,8 @@ msgstr "9 maanden geleden"
 
 #. module: pan_dashboards
 #: model:ir.model,name:pan_dashboards.model_account_account
+#: model:ir.model.fields,field_description:pan_dashboards.field_pan_dashboards_profit__account_id
+#: model_terms:ir.ui.view,arch_db:pan_dashboards.pan_dashboards_profit_view_search
 msgid "Account"
 msgstr "Rekening"
 
@@ -120,6 +122,17 @@ msgstr "Rekening"
 #: model_terms:ir.ui.view,arch_db:pan_dashboards.pan_dashboards_receivable_view_search
 msgid "Age"
 msgstr "Ouderdom"
+
+#. module: pan_dashboards
+#: model:ir.model.fields,field_description:pan_dashboards.field_pan_dashboards_profit__amount
+msgid "Amount"
+msgstr "Bedrag"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/timesheets_dashboard.json:0
+msgid "Approved"
+msgstr "Goedgekeurd"
 
 #. module: pan_dashboards
 #. odoo-javascript
@@ -135,10 +148,59 @@ msgstr "Grootste open verkoopkansen"
 
 #. module: pan_dashboards
 #. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/finance_dashboard.json:0
+#: model:ir.model.fields,field_description:pan_dashboards.field_pan_dashboards_payable__move_id
+msgid "Bill"
+msgstr "Inkoopfactuur"
+
+#. module: pan_dashboards
+#: model:ir.model,name:pan_dashboards.model_pan_dashboards_payable
+msgid "Bill to pay"
+msgstr "Te betalen factuur"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/finance_dashboard.json:0
+msgid "Bills by due date"
+msgstr "Inkoopfacturen op vervaldatum"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/finance_dashboard.json:0
+msgid "Bills to pay"
+msgstr "Te betalen facturen"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/marketing_dashboard.json:0
+msgid "By campaign"
+msgstr "Per campagne"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/planning_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/timesheets_dashboard.json:0
+msgid "By employee"
+msgstr "Per medewerker"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/marketing_dashboard.json:0
+msgid "By mail"
+msgstr "Per mail"
+
+#. module: pan_dashboards
+#. odoo-javascript
 #: code:addons/pan_dashboards/data/dashboards/helpdesk_dashboard.json:0
 #: code:addons/pan_dashboards/data/dashboards/helpdesk_sla_dashboard.json:0
 msgid "By priority"
 msgstr "Per prioriteit"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/timesheets_dashboard.json:0
+msgid "By project"
+msgstr "Per project"
 
 #. module: pan_dashboards
 #. odoo-javascript
@@ -174,6 +236,24 @@ msgstr "Mutatie kas en bank"
 
 #. module: pan_dashboards
 #. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/manufacturing_quality_dashboard.json:0
+msgid "Checks"
+msgstr "Controles"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/marketing_dashboard.json:0
+msgid "Clicked"
+msgstr "Geklikt"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/marketing_dashboard.json:0
+msgid "Clicked (%)"
+msgstr "Geklikt (%)"
+
+#. module: pan_dashboards
+#. odoo-javascript
 #: code:addons/pan_dashboards/data/dashboards/helpdesk_dashboard.json:0
 #: code:addons/pan_dashboards/data/dashboards/helpdesk_sla_dashboard.json:0
 msgid "Closed in period"
@@ -181,6 +261,8 @@ msgstr "Gesloten in periode"
 
 #. module: pan_dashboards
 #: model:ir.model.fields,field_description:pan_dashboards.field_pan_dashboards_dso__company_id
+#: model:ir.model.fields,field_description:pan_dashboards.field_pan_dashboards_payable__company_id
+#: model:ir.model.fields,field_description:pan_dashboards.field_pan_dashboards_profit__company_id
 #: model:ir.model.fields,field_description:pan_dashboards.field_pan_dashboards_receivable__company_id
 msgid "Company"
 msgstr "Bedrijf"
@@ -195,6 +277,25 @@ msgstr "Configuratie-instellingen"
 #: code:addons/pan_dashboards/static/src/bundle/change_sender.esm.js:0
 msgid "Connected again. Your changes are stored."
 msgstr "Weer verbonden. Je wijzigingen zijn opgeslagen."
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/contracts_dashboard.json:0
+msgid "Contract"
+msgstr "Contract"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/planning_dashboard.json:0
+msgid "Contract hours"
+msgstr "Contracturen"
+
+#. module: pan_dashboards
+#. odoo-python
+#: code:addons/pan_dashboards/models/spreadsheet_dashboard.py:0
+#: model:spreadsheet.dashboard,name:pan_dashboards.dashboard_contracts
+msgid "Contracts"
+msgstr "Contracten"
 
 #. module: pan_dashboards
 #: model:mis.report.kpi,description:pan_dashboards.mis_kpi_pl_cogs
@@ -213,6 +314,8 @@ msgstr "Creditcards"
 
 #. module: pan_dashboards
 #: model:ir.model.fields,field_description:pan_dashboards.field_pan_dashboards_dso__currency_id
+#: model:ir.model.fields,field_description:pan_dashboards.field_pan_dashboards_payable__currency_id
+#: model:ir.model.fields,field_description:pan_dashboards.field_pan_dashboards_profit__currency_id
 #: model:ir.model.fields,field_description:pan_dashboards.field_pan_dashboards_receivable__currency_id
 msgid "Currency"
 msgstr "Valuta"
@@ -242,7 +345,9 @@ msgstr "DSO (dagen)"
 msgid ""
 "Dashboards Pro. Built on account types, not account codes, so it works on "
 "any chart of accounts."
-msgstr "Dashboards Pro. Gebaseerd op rekeningtypes en niet op rekeningnummers, dus het werkt met elk rekeningschema."
+msgstr ""
+"Dashboards Pro. Gebaseerd op rekeningtypes en niet op rekeningnummers, dus "
+"het werkt met elk rekeningschema."
 
 #. module: pan_dashboards
 #. odoo-python
@@ -254,6 +359,12 @@ msgstr "Dashboards toegevoegd: %s."
 #: model_terms:ir.ui.view,arch_db:pan_dashboards.res_config_settings_view_form
 msgid "Dashboards for every app"
 msgstr "Dashboards voor elke app"
+
+#. module: pan_dashboards
+#: model:ir.model.fields,field_description:pan_dashboards.field_pan_dashboards_profit__date
+#: model_terms:ir.ui.view,arch_db:pan_dashboards.pan_dashboards_profit_view_search
+msgid "Date"
+msgstr "Datum"
 
 #. module: pan_dashboards
 #. odoo-javascript
@@ -275,7 +386,11 @@ msgstr "Afschrijvingen"
 #. module: pan_dashboards
 #: model:ir.model.fields,field_description:pan_dashboards.field_account_account__display_name
 #: model:ir.model.fields,field_description:pan_dashboards.field_ir_module_module__display_name
+#: model:ir.model.fields,field_description:pan_dashboards.field_ir_ui_menu__display_name
+#: model:ir.model.fields,field_description:pan_dashboards.field_mis_report_instance__display_name
 #: model:ir.model.fields,field_description:pan_dashboards.field_pan_dashboards_dso__display_name
+#: model:ir.model.fields,field_description:pan_dashboards.field_pan_dashboards_payable__display_name
+#: model:ir.model.fields,field_description:pan_dashboards.field_pan_dashboards_profit__display_name
 #: model:ir.model.fields,field_description:pan_dashboards.field_pan_dashboards_receivable__display_name
 #: model:ir.model.fields,field_description:pan_dashboards.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:pan_dashboards.field_spreadsheet_abstract__display_name
@@ -286,6 +401,13 @@ msgid "Display Name"
 msgstr "Weergavenaam"
 
 #. module: pan_dashboards
+#: model:ir.model.fields,field_description:pan_dashboards.field_pan_dashboards_payable__due
+#: model_terms:ir.ui.view,arch_db:pan_dashboards.pan_dashboards_payable_view_search
+msgid "Due"
+msgstr "Vervalt"
+
+#. module: pan_dashboards
+#: model:ir.model.fields,field_description:pan_dashboards.field_pan_dashboards_payable__date_due
 #: model:ir.model.fields,field_description:pan_dashboards.field_pan_dashboards_receivable__date_due
 msgid "Due date"
 msgstr "Vervaldatum"
@@ -294,6 +416,18 @@ msgstr "Vervaldatum"
 #: model:mis.report.kpi,description:pan_dashboards.mis_kpi_pl_ebitda
 msgid "EBITDA"
 msgstr "EBITDA"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/timesheets_dashboard.json:0
+msgid "Employees"
+msgstr "Medewerkers"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/contracts_dashboard.json:0
+msgid "Ending within 30 days"
+msgstr "Loopt af binnen 30 dagen"
 
 #. module: pan_dashboards
 #. odoo-python
@@ -314,6 +448,27 @@ msgid "Expected revenue by stage"
 msgstr "Verwachte omzet per fase"
 
 #. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/finance_dashboard.json:0
+#: model:ir.model.fields.selection,name:pan_dashboards.selection__pan_dashboards_profit__kind__expense
+#: model_terms:ir.ui.view,arch_db:pan_dashboards.pan_dashboards_profit_view_search
+msgid "Expenses"
+msgstr "Kosten"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/manufacturing_quality_dashboard.json:0
+msgid "Failed checks"
+msgstr "Afgekeurde controles"
+
+#. module: pan_dashboards
+#. odoo-python
+#: code:addons/pan_dashboards/models/spreadsheet_dashboard.py:0
+#: model:spreadsheet.dashboard,name:pan_dashboards.dashboard_finance
+msgid "Finance"
+msgstr "Financieel"
+
+#. module: pan_dashboards
 #: model:mis.report.kpi,description:pan_dashboards.mis_kpi_pl_gross_margin
 msgid "Gross margin"
 msgstr "Brutomarge"
@@ -331,9 +486,25 @@ msgid "Helpdesk"
 msgstr "Helpdesk"
 
 #. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/timesheets_dashboard.json:0
+msgid "Hours"
+msgstr "Uren"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/timesheets_dashboard.json:0
+msgid "Hours by month"
+msgstr "Uren per maand"
+
+#. module: pan_dashboards
 #: model:ir.model.fields,field_description:pan_dashboards.field_account_account__id
 #: model:ir.model.fields,field_description:pan_dashboards.field_ir_module_module__id
+#: model:ir.model.fields,field_description:pan_dashboards.field_ir_ui_menu__id
+#: model:ir.model.fields,field_description:pan_dashboards.field_mis_report_instance__id
 #: model:ir.model.fields,field_description:pan_dashboards.field_pan_dashboards_dso__id
+#: model:ir.model.fields,field_description:pan_dashboards.field_pan_dashboards_payable__id
+#: model:ir.model.fields,field_description:pan_dashboards.field_pan_dashboards_profit__id
 #: model:ir.model.fields,field_description:pan_dashboards.field_pan_dashboards_receivable__id
 #: model:ir.model.fields,field_description:pan_dashboards.field_res_config_settings__id
 #: model:ir.model.fields,field_description:pan_dashboards.field_spreadsheet_abstract__id
@@ -344,12 +515,46 @@ msgid "ID"
 msgstr "ID"
 
 #. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/manufacturing_dashboard.json:0
+msgid "In progress"
+msgstr "In uitvoering"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/finance_dashboard.json:0
+#: model:ir.model.fields.selection,name:pan_dashboards.selection__pan_dashboards_profit__kind__income
+#: model_terms:ir.ui.view,arch_db:pan_dashboards.pan_dashboards_profit_view_search
+msgid "Income"
+msgstr "Opbrengsten"
+
+#. module: pan_dashboards
+#: model:ir.model,name:pan_dashboards.model_pan_dashboards_profit
+#: model_terms:ir.ui.view,arch_db:pan_dashboards.pan_dashboards_profit_view_graph
+msgid "Income and expenses"
+msgstr "Opbrengsten en kosten"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/finance_dashboard.json:0
+msgid "Income and expenses by month"
+msgstr "Opbrengsten en kosten per maand"
+
+#. module: pan_dashboards
+#: model:ir.model.fields,help:pan_dashboards.field_pan_dashboards_profit__result
+msgid "Income, and expenses with a minus: adds up to the result."
+msgstr "Opbrengsten, en kosten met een min: telt op tot het resultaat."
+
+#. module: pan_dashboards
 #: model_terms:ir.ui.view,arch_db:pan_dashboards.res_config_settings_view_form
 msgid ""
 "Installed an app after Dashboards Pro, or deleted a dashboard? This adds the"
 " missing ones to Dashboards, Management. Dashboards you changed stay as they"
 " are."
-msgstr "Heb je een app geïnstalleerd na Dashboards Pro, of een dashboard verwijderd? Dit voegt toe wat ontbreekt bij Dashboards, Management. Dashboards die je hebt aangepast, blijven zoals ze zijn."
+msgstr ""
+"Heb je een app geïnstalleerd na Dashboards Pro, of een dashboard verwijderd?"
+" Dit voegt toe wat ontbreekt bij Dashboards, Management. Dashboards die je "
+"hebt aangepast, blijven zoals ze zijn."
 
 #. module: pan_dashboards
 #. odoo-javascript
@@ -360,24 +565,56 @@ msgstr "Factuur"
 
 #. module: pan_dashboards
 #. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/contracts_dashboard.json:0
+msgid "Invoice late"
+msgstr "Te laat gefactureerd"
+
+#. module: pan_dashboards
+#. odoo-javascript
 #: code:addons/pan_dashboards/data/dashboards/receivables_dashboard.json:0
 msgid "Invoiced by month"
 msgstr "Gefactureerd per maand"
 
 #. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/receivables_dashboard.json:0
 #: model:ir.model.fields,field_description:pan_dashboards.field_pan_dashboards_dso__invoiced_last_90_days
 msgid "Invoiced, last 90 days"
 msgstr "Gefactureerd, laatste 90 dagen"
 
 #. module: pan_dashboards
+#: model:ir.model.fields,field_description:pan_dashboards.field_pan_dashboards_profit__move_id
+msgid "Journal Entry"
+msgstr "Boeking"
+
+#. module: pan_dashboards
 #. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/contracts_dashboard.json:0
 #: code:addons/pan_dashboards/data/dashboards/crm_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/finance_dashboard.json:0
 #: code:addons/pan_dashboards/data/dashboards/helpdesk_dashboard.json:0
 #: code:addons/pan_dashboards/data/dashboards/helpdesk_sla_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/manufacturing_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/manufacturing_quality_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/marketing_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/planning_dashboard.json:0
 #: code:addons/pan_dashboards/data/dashboards/receivables_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/rental_dashboard.json:0
 #: code:addons/pan_dashboards/data/dashboards/sales_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/timesheets_dashboard.json:0
 msgid "KPI"
 msgstr "KPI"
+
+#. module: pan_dashboards
+#: model:ir.model.fields,field_description:pan_dashboards.field_pan_dashboards_profit__kind
+msgid "Kind"
+msgstr "Soort"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/finance_dashboard.json:0
+msgid "Largest expenses"
+msgstr "Grootste kosten"
 
 #. module: pan_dashboards
 #: model:mis.report.instance.period,name:pan_dashboards.mis_instance_pl_p13
@@ -392,9 +629,39 @@ msgstr "Vorige maand"
 
 #. module: pan_dashboards
 #. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/manufacturing_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/manufacturing_quality_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/rental_dashboard.json:0
+msgid "Late"
+msgstr "Te laat"
+
+#. module: pan_dashboards
+#: model:ir.model.fields.selection,name:pan_dashboards.selection__pan_dashboards_payable__due__later
+msgid "Later"
+msgstr "Later"
+
+#. module: pan_dashboards
+#. odoo-javascript
 #: code:addons/pan_dashboards/static/src/bundle/spreadsheet_renderer.esm.js:0
 msgid "Leave without them"
 msgstr "Weggaan zonder opslaan"
+
+#. module: pan_dashboards
+#: model:ir.model,name:pan_dashboards.model_mis_report_instance
+msgid "MIS Report Instance"
+msgstr "MIS-rapport"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/marketing_dashboard.json:0
+msgid "Mails sent"
+msgstr "Verzonden mails"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/marketing_dashboard.json:0
+msgid "Mails sent by month"
+msgstr "Verzonden mails per maand"
 
 #. module: pan_dashboards
 #. odoo-python
@@ -421,14 +688,23 @@ msgid "Management dashboards"
 msgstr "Managementdashboards"
 
 #. module: pan_dashboards
+#. odoo-python
+#: code:addons/pan_dashboards/models/spreadsheet_dashboard.py:0
+#: model:spreadsheet.dashboard,name:pan_dashboards.dashboard_manufacturing
+msgid "Manufacturing"
+msgstr "Productie"
+
+#. module: pan_dashboards
+#. odoo-python
+#: code:addons/pan_dashboards/models/spreadsheet_dashboard.py:0
+#: model:spreadsheet.dashboard,name:pan_dashboards.dashboard_marketing
+msgid "Marketing campaigns"
+msgstr "Marketingcampagnes"
+
+#. module: pan_dashboards
 #: model:ir.model,name:pan_dashboards.model_ir_ui_menu
 msgid "Menu"
 msgstr "Menu"
-
-#. module: pan_dashboards
-#: model:ir.model,name:pan_dashboards.model_mis_report_instance
-msgid "MIS Report Instance"
-msgstr "MIS-rapport"
 
 #. module: pan_dashboards
 #: model:ir.model,name:pan_dashboards.model_ir_module_module
@@ -466,11 +742,20 @@ msgstr "Nieuwe tickets per maand"
 
 #. module: pan_dashboards
 #. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/rental_dashboard.json:0
+msgid "Next pick-ups and returns"
+msgstr "Volgende ophalen en terugbrengen"
+
+#. module: pan_dashboards
+#. odoo-javascript
 #: code:addons/pan_dashboards/static/src/bundle/change_sender.esm.js:0
 msgid ""
 "No connection to the server. Your last changes are not stored yet: keep this"
 " page open. They are sent again every few seconds."
-msgstr "Geen verbinding met de server. Je laatste wijzigingen zijn nog niet opgeslagen: houd deze pagina open. Ze worden om de paar seconden opnieuw verstuurd."
+msgstr ""
+"Geen verbinding met de server. Je laatste wijzigingen zijn nog niet "
+"opgeslagen: houd deze pagina open. Ze worden om de paar seconden opnieuw "
+"verstuurd."
 
 #. module: pan_dashboards
 #: model:ir.model.fields.selection,name:pan_dashboards.selection__pan_dashboards_receivable__age_bucket__not_due
@@ -483,7 +768,9 @@ msgstr "Niet vervallen"
 msgid ""
 "Not made: %s. The app installed for it is not the one this dashboard is "
 "built for."
-msgstr "Niet gemaakt: %s. De geïnstalleerde app is niet de app waarvoor dit dashboard is gemaakt."
+msgstr ""
+"Niet gemaakt: %s. De geïnstalleerde app is niet de app waarvoor dit "
+"dashboard is gemaakt."
 
 #. module: pan_dashboards
 #. odoo-javascript
@@ -518,6 +805,13 @@ msgstr "Open verkoopkansen"
 
 #. module: pan_dashboards
 #. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/manufacturing_quality_dashboard.json:0
+msgid "Open quality alerts"
+msgstr "Open kwaliteitsmeldingen"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/rental_dashboard.json:0
 #: code:addons/pan_dashboards/data/dashboards/sales_dashboard.json:0
 msgid "Open quotations"
 msgstr "Open offertes"
@@ -538,7 +832,9 @@ msgstr "Openstaande debiteur"
 msgid ""
 "Open receivable divided by what was invoiced in the last 90 days, times 90. "
 "Per company."
-msgstr "Openstaand bedrag gedeeld door wat in de laatste 90 dagen is gefactureerd, maal 90. Per bedrijf."
+msgstr ""
+"Openstaand bedrag gedeeld door wat in de laatste 90 dagen is gefactureerd, "
+"maal 90. Per bedrijf."
 
 #. module: pan_dashboards
 #. odoo-javascript
@@ -551,6 +847,12 @@ msgstr "Openstaand"
 #: code:addons/pan_dashboards/data/dashboards/receivables_dashboard.json:0
 msgid "Open receivables by age"
 msgstr "Openstaand per ouderdom"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/planning_dashboard.json:0
+msgid "Open shifts"
+msgstr "Open diensten"
 
 #. module: pan_dashboards
 #. odoo-javascript
@@ -576,8 +878,15 @@ msgstr "Open tickets met verlopen SLA"
 #. odoo-javascript
 #: code:addons/pan_dashboards/data/dashboards/helpdesk_dashboard.json:0
 #: code:addons/pan_dashboards/data/dashboards/helpdesk_sla_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/marketing_dashboard.json:0
 msgid "Opened"
 msgstr "Geopend"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/marketing_dashboard.json:0
+msgid "Opened (%)"
+msgstr "Geopend (%)"
 
 #. module: pan_dashboards
 #: model:mis.report.kpi,description:pan_dashboards.mis_kpi_pl_opex
@@ -597,6 +906,34 @@ msgid "Orders"
 msgstr "Orders"
 
 #. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/manufacturing_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/manufacturing_quality_dashboard.json:0
+msgid "Orders done"
+msgstr "Orders gereed"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/manufacturing_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/manufacturing_quality_dashboard.json:0
+msgid "Orders done by month"
+msgstr "Orders gereed per maand"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/manufacturing_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/manufacturing_quality_dashboard.json:0
+msgid "Orders to make"
+msgstr "Te maken orders"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/manufacturing_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/manufacturing_quality_dashboard.json:0
+msgid "Orders to make by status"
+msgstr "Te maken orders per status"
+
+#. module: pan_dashboards
 #: model:mis.report.kpi,description:pan_dashboards.mis_kpi_pl_other_expense
 msgid "Other expenses"
 msgstr "Overige kosten"
@@ -614,8 +951,13 @@ msgstr "90+ dagen te laat"
 
 #. module: pan_dashboards
 #. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/finance_dashboard.json:0
 #: code:addons/pan_dashboards/data/dashboards/receivables_dashboard.json:0
+#: model:ir.model.fields,field_description:pan_dashboards.field_pan_dashboards_payable__amount_overdue
 #: model:ir.model.fields,field_description:pan_dashboards.field_pan_dashboards_receivable__amount_overdue
+#: model:ir.model.fields.selection,name:pan_dashboards.selection__pan_dashboards_payable__due__late
+#: model_terms:ir.ui.view,arch_db:pan_dashboards.pan_dashboards_payable_view_list
+#: model_terms:ir.ui.view,arch_db:pan_dashboards.pan_dashboards_payable_view_search
 #: model_terms:ir.ui.view,arch_db:pan_dashboards.pan_dashboards_receivable_view_list
 #: model_terms:ir.ui.view,arch_db:pan_dashboards.pan_dashboards_receivable_view_search
 msgid "Overdue"
@@ -631,6 +973,18 @@ msgstr "Verlopen facturen"
 #: model:mis.report.kpi,description:pan_dashboards.mis_kpi_cash_cash_out
 msgid "Paid from bank (per bank statement)"
 msgstr "Betaald van de bank (volgens bankafschrift)"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/marketing_dashboard.json:0
+msgid "Participants in progress"
+msgstr "Lopende deelnemers"
+
+#. module: pan_dashboards
+#: model:ir.model.fields,field_description:pan_dashboards.field_pan_dashboards_profit__partner_id
+#: model_terms:ir.ui.view,arch_db:pan_dashboards.pan_dashboards_profit_view_search
+msgid "Partner"
+msgstr "Relatie"
 
 #. module: pan_dashboards
 #: model:mis.report.kpi,description:pan_dashboards.mis_kpi_cash_payable
@@ -649,13 +1003,32 @@ msgstr "Betalingen nog niet op een bankafschrift"
 
 #. module: pan_dashboards
 #. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/contracts_dashboard.json:0
+msgid "Per month"
+msgstr "Per maand"
+
+#. module: pan_dashboards
+#. odoo-javascript
 #: code:addons/pan_dashboards/data/dashboards/crm_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/finance_dashboard.json:0
 #: code:addons/pan_dashboards/data/dashboards/helpdesk_dashboard.json:0
 #: code:addons/pan_dashboards/data/dashboards/helpdesk_sla_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/manufacturing_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/manufacturing_quality_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/marketing_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/planning_dashboard.json:0
 #: code:addons/pan_dashboards/data/dashboards/receivables_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/rental_dashboard.json:0
 #: code:addons/pan_dashboards/data/dashboards/sales_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/timesheets_dashboard.json:0
 msgid "Period"
 msgstr "Periode"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/rental_dashboard.json:0
+msgid "Picked up"
+msgstr ""
 
 #. module: pan_dashboards
 #. odoo-javascript
@@ -673,16 +1046,43 @@ msgid "Pipeline by stage"
 msgstr "Pijplijn per fase"
 
 #. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/rental_dashboard.json:0
+msgid "Planned"
+msgstr "Gepland"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/planning_dashboard.json:0
+msgid "Planned hours"
+msgstr "Geplande uren"
+
+#. module: pan_dashboards
+#. odoo-python
+#: code:addons/pan_dashboards/models/spreadsheet_dashboard.py:0
+#: model:spreadsheet.dashboard,name:pan_dashboards.dashboard_planning
+msgid "Planning"
+msgstr "Planning"
+
+#. module: pan_dashboards
 #: model:ir.model.fields,help:pan_dashboards.field_pan_dashboards_dso__invoiced_last_90_days
 msgid ""
 "Posted customer invoices minus credit notes dated in the last 90 days, taxes"
 " included, as the receivable is."
-msgstr "Geboekte klantfacturen min creditnota's van de laatste 90 dagen, inclusief btw, net als het openstaande bedrag."
+msgstr ""
+"Geboekte klantfacturen min creditnota's van de laatste 90 dagen, inclusief "
+"btw, net als het openstaande bedrag."
 
 #. module: pan_dashboards
 #: model:mis.report.kpi,description:pan_dashboards.mis_kpi_cash_receivable
 msgid "Receivable from customers"
 msgstr "Te ontvangen van klanten"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/receivables_dashboard.json:0
+msgid "Receivable of the DSO"
+msgstr "Openstaand voor de DSO"
 
 #. module: pan_dashboards
 #. odoo-javascript
@@ -708,7 +1108,42 @@ msgstr "Dashboards vernieuwen"
 msgid ""
 "Registered payments wait on this account until they are matched with the "
 "bank statement."
-msgstr "Geregistreerde betalingen staan op deze rekening tot ze zijn afgeletterd met het bankafschrift."
+msgstr ""
+"Geregistreerde betalingen staan op deze rekening tot ze zijn afgeletterd met"
+" het bankafschrift."
+
+#. module: pan_dashboards
+#. odoo-python
+#: code:addons/pan_dashboards/models/spreadsheet_dashboard.py:0
+#: model:spreadsheet.dashboard,name:pan_dashboards.dashboard_rental
+msgid "Rental"
+msgstr "Verhuur"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/rental_dashboard.json:0
+msgid "Rental revenue"
+msgstr "Verhuuromzet"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/rental_dashboard.json:0
+msgid "Rental revenue by month"
+msgstr "Verhuuromzet per maand"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/rental_dashboard.json:0
+msgid "Reserved"
+msgstr "Gereserveerd"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/finance_dashboard.json:0
+#: model:ir.model.fields,field_description:pan_dashboards.field_pan_dashboards_profit__result
+#: model_terms:ir.ui.view,arch_db:pan_dashboards.pan_dashboards_profit_view_list
+msgid "Result"
+msgstr "Resultaat"
 
 #. module: pan_dashboards
 #. odoo-javascript
@@ -722,6 +1157,36 @@ msgstr "Omzet"
 #: code:addons/pan_dashboards/data/dashboards/sales_dashboard.json:0
 msgid "Revenue by month"
 msgstr "Omzet per maand"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/contracts_dashboard.json:0
+msgid "Revenue per month"
+msgstr "Omzet per maand"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/contracts_dashboard.json:0
+msgid "Revenue per month, last 12 months"
+msgstr "Omzet per maand, laatste 12 maanden"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/contracts_dashboard.json:0
+msgid "Revenue per year"
+msgstr "Omzet per jaar"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/marketing_dashboard.json:0
+msgid "Running campaigns"
+msgstr "Lopende campagnes"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/contracts_dashboard.json:0
+msgid "Running contracts"
+msgstr "Lopende contracten"
 
 #. module: pan_dashboards
 #. odoo-javascript
@@ -744,11 +1209,37 @@ msgstr "Verkopers"
 
 #. module: pan_dashboards
 #. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/planning_dashboard.json:0
+msgid "Shift hours by day"
+msgstr "Diensturen per dag"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/planning_dashboard.json:0
+msgid "Shift hours by role"
+msgstr "Diensturen per rol"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/planning_dashboard.json:0
+msgid "Shifts not published"
+msgstr "Niet gepubliceerde diensten"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/contracts_dashboard.json:0
 #: code:addons/pan_dashboards/data/dashboards/crm_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/finance_dashboard.json:0
 #: code:addons/pan_dashboards/data/dashboards/helpdesk_dashboard.json:0
 #: code:addons/pan_dashboards/data/dashboards/helpdesk_sla_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/manufacturing_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/manufacturing_quality_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/marketing_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/planning_dashboard.json:0
 #: code:addons/pan_dashboards/data/dashboards/receivables_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/rental_dashboard.json:0
 #: code:addons/pan_dashboards/data/dashboards/sales_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/timesheets_dashboard.json:0
 msgid "Shown"
 msgstr "Getoond"
 
@@ -785,7 +1276,9 @@ msgstr "Blijven"
 msgid ""
 "The content of this spreadsheet was replaced. What you type here is not "
 "stored. Copy what you need and open the spreadsheet again."
-msgstr "De inhoud van deze spreadsheet is vervangen. Wat je hier typt, wordt niet opgeslagen. Kopieer wat je nodig hebt en open de spreadsheet opnieuw."
+msgstr ""
+"De inhoud van deze spreadsheet is vervangen. Wat je hier typt, wordt niet "
+"opgeslagen. Kopieer wat je nodig hebt en open de spreadsheet opnieuw."
 
 #. module: pan_dashboards
 #. odoo-javascript
@@ -793,7 +1286,9 @@ msgstr "De inhoud van deze spreadsheet is vervangen. Wat je hier typt, wordt nie
 msgid ""
 "The server does not take your changes, so the last ones are not stored. It "
 "says: %s"
-msgstr "De server neemt je wijzigingen niet aan, dus de laatste zijn niet opgeslagen. De melding: %s"
+msgstr ""
+"De server neemt je wijzigingen niet aan, dus de laatste zijn niet "
+"opgeslagen. De melding: %s"
 
 #. module: pan_dashboards
 #. odoo-javascript
@@ -821,7 +1316,37 @@ msgid "Ticket"
 msgstr "Ticket"
 
 #. module: pan_dashboards
+#. odoo-python
+#: code:addons/pan_dashboards/models/spreadsheet_dashboard.py:0
+#: model:spreadsheet.dashboard,name:pan_dashboards.dashboard_timesheets
+msgid "Timesheets"
+msgstr "Urenstaten"
+
+#. module: pan_dashboards
 #. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/timesheets_dashboard.json:0
+msgid "To approve"
+msgstr "Goed te keuren"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/manufacturing_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/manufacturing_quality_dashboard.json:0
+msgid "To make"
+msgstr "Te maken"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/finance_dashboard.json:0
+#: model:ir.model.fields,field_description:pan_dashboards.field_pan_dashboards_payable__amount_residual
+#: model_terms:ir.ui.view,arch_db:pan_dashboards.pan_dashboards_payable_view_list
+msgid "To pay"
+msgstr "Te betalen"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/contracts_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/rental_dashboard.json:0
 #: code:addons/pan_dashboards/data/dashboards/sales_dashboard.json:0
 msgid "Top customers"
 msgstr "Grootste klanten"
@@ -834,9 +1359,17 @@ msgstr "Grootste debiteuren"
 
 #. module: pan_dashboards
 #. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/contracts_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/rental_dashboard.json:0
 #: code:addons/pan_dashboards/data/dashboards/sales_dashboard.json:0
 msgid "Top products"
 msgstr "Best verkochte producten"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/finance_dashboard.json:0
+msgid "Transactions to match"
+msgstr "Af te letteren transacties"
 
 #. module: pan_dashboards
 #. odoo-javascript
@@ -859,19 +1392,43 @@ msgstr "Excl. btw"
 
 #. module: pan_dashboards
 #. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/contracts_dashboard.json:0
 #: code:addons/pan_dashboards/data/dashboards/crm_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/finance_dashboard.json:0
 #: code:addons/pan_dashboards/data/dashboards/helpdesk_dashboard.json:0
 #: code:addons/pan_dashboards/data/dashboards/helpdesk_sla_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/manufacturing_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/manufacturing_quality_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/marketing_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/planning_dashboard.json:0
 #: code:addons/pan_dashboards/data/dashboards/receivables_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/rental_dashboard.json:0
 #: code:addons/pan_dashboards/data/dashboards/sales_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/timesheets_dashboard.json:0
 msgid "Value"
 msgstr "Waarde"
+
+#. module: pan_dashboards
+#: model:ir.model.fields,field_description:pan_dashboards.field_pan_dashboards_payable__partner_id
+#: model_terms:ir.ui.view,arch_db:pan_dashboards.pan_dashboards_payable_view_search
+msgid "Vendor"
+msgstr "Leverancier"
 
 #. module: pan_dashboards
 #. odoo-javascript
 #: code:addons/pan_dashboards/data/dashboards/crm_dashboard.json:0
 msgid "Weighted pipeline"
 msgstr "Gewogen pijplijn"
+
+#. module: pan_dashboards
+#: model:ir.model.fields.selection,name:pan_dashboards.selection__pan_dashboards_payable__due__month
+msgid "Within 30 days"
+msgstr "Binnen 30 dagen"
+
+#. module: pan_dashboards
+#: model:ir.model.fields.selection,name:pan_dashboards.selection__pan_dashboards_payable__due__week
+msgid "Within 7 days"
+msgstr "Binnen 7 dagen"
 
 #. module: pan_dashboards
 #. odoo-javascript
@@ -903,7 +1460,9 @@ msgstr "Gewonnen omzet per maand"
 msgid ""
 "You are signed out, so your last changes are not stored. Keep this page "
 "open, sign in in another tab, then choose Try again here."
-msgstr "Je bent uitgelogd, dus je laatste wijzigingen zijn niet opgeslagen. Houd deze pagina open, log in op een ander tabblad en kies hier Opnieuw proberen."
+msgstr ""
+"Je bent uitgelogd, dus je laatste wijzigingen zijn niet opgeslagen. Houd "
+"deze pagina open, log in op een ander tabblad en kies hier Opnieuw proberen."
 
 #. module: pan_dashboards
 #. odoo-javascript
@@ -925,9 +1484,21 @@ msgstr "Je laatste wijzigingen worden nog opgeslagen."
 
 #. module: pan_dashboards
 #. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/manufacturing_quality_dashboard.json:0
+msgid "checks"
+msgstr "controles"
+
+#. module: pan_dashboards
+#. odoo-javascript
 #: code:addons/pan_dashboards/data/dashboards/crm_dashboard.json:0
 msgid "deals won"
 msgstr "deals gewonnen"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/finance_dashboard.json:0
+msgid "overdue"
+msgstr "verlopen"
 
 #. module: pan_dashboards
 #. odoo-javascript
