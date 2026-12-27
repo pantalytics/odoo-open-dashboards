@@ -49,7 +49,7 @@
    ]
   }
  },
- "pivotNextId": 8,
+ "pivotNextId": 7,
  "pivots": {
   "1": {
    "columns": [],
@@ -320,71 +320,6 @@
     "order": "desc"
    },
    "type": "ODOO"
-  },
-  "7": {
-   "columns": [],
-   "context": {},
-   "domain": [
-    [
-     "step_type",
-     "in",
-     [
-      "mailing",
-      "mail"
-     ]
-    ],
-    [
-     "state",
-     "=",
-     "done"
-    ],
-    [
-     "is_test",
-     "=",
-     false
-    ]
-   ],
-   "fieldMatching": {
-    "8d8a47f5-fb2b-512d-b942-86b715a4d77c": {
-     "chain": "processed_on",
-     "offset": 0,
-     "type": "datetime"
-    }
-   },
-   "formulaId": "7",
-   "id": "7",
-   "measures": [
-    {
-     "fieldName": "__count",
-     "id": "__count",
-     "userDefinedName": "Sent"
-    },
-    {
-     "aggregator": "count",
-     "fieldName": "mail_opened_on",
-     "id": "mail_opened_on:count",
-     "userDefinedName": "Opened"
-    },
-    {
-     "aggregator": "count",
-     "fieldName": "mail_clicked_on",
-     "id": "mail_clicked_on:count",
-     "userDefinedName": "Clicked"
-    }
-   ],
-   "model": "automation.record.step",
-   "name": "By mail",
-   "rows": [
-    {
-     "fieldName": "configuration_step_id"
-    }
-   ],
-   "sortedColumn": {
-    "domain": [],
-    "measure": "__count",
-    "order": "desc"
-   },
-   "type": "ODOO"
   }
  },
  "revisionId": "START_REVISION",
@@ -454,9 +389,7 @@
     "D40": "=ODOO.LIST(1,7,\"company_id\")",
     "D41": "=ODOO.LIST(1,8,\"company_id\")",
     "D42": "=ODOO.LIST(1,9,\"company_id\")",
-    "D43": "=ODOO.LIST(1,10,\"company_id\")",
-    "E18": "=_t(\"By mail\")",
-    "E19": "=PIVOT(7, 10, FALSE, FALSE)"
+    "D43": "=ODOO.LIST(1,10,\"company_id\")"
    },
    "colNumber": 8,
    "cols": {
@@ -727,8 +660,7 @@
    "styles": {
     "A18": 1,
     "A2": 1,
-    "A32": 1,
-    "E18": 1
+    "A32": 1
    },
    "tables": [
     {

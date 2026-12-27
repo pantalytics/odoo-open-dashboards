@@ -499,8 +499,12 @@
       "background": "#FFFFFF",
       "chartId": "5a6439f1-6644-5d39-9d9c-16ceb7dd7829",
       "dataSets": [
-       {},
-       {}
+       {
+        "backgroundColor": "#4EA7F2"
+       },
+       {
+        "backgroundColor": "#F2A93B"
+       }
       ],
       "fieldMatching": {
        "5dcab8a2-2864-5eae-a9c7-fcede1c29ffe": {

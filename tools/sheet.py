@@ -46,6 +46,11 @@ def col_name(index):
     return chr(ord("A") + index)
 
 
+# Of a chart with two series. Which comes first is up to the figures, so neither says
+# good or bad.
+SERIES_COLORS = ["#4EA7F2", "#F2A93B"]
+
+
 def ratio(part, whole, formula="={}"):
     """One figure over another: 0 when there is nothing to divide by, an error when
     the reader may not see it."""
@@ -314,7 +319,11 @@ class Dashboard:
                 "groupBy": groups,
                 "orderBy": [],
             },
-            "dataSets": [{}] * len(groups),
+            "dataSets": (
+                [{}]
+                if len(groups) == 1
+                else [{"backgroundColor": color} for color in SERIES_COLORS]
+            ),
             "stacked": False,
             "verticalAxisPosition": "left",
             "chartId": fid,

@@ -7,6 +7,12 @@ SHIPPED = {"f48719bda54dad848143f490df31fafd5e689aead71b84ffa4e1b41feee377b3"}
 
 
 def migrate(cr, version):
-    """Cards that open their records, for a dashboard nobody changed."""
+    """Cards that open their records, for a dashboard nobody changed. And the part for
+    contracts: Odoo installs a new module by itself with an install, not an update."""
     env = api.Environment(cr, SUPERUSER_ID, {})
     env["spreadsheet.dashboard"]._pan_update_untouched(SHIPPED)
+    glue = env["ir.module.module"].search([("name", "=", "pan_dashboards_contract")])
+    if glue.state == "uninstalled" and all(
+        needed.state in ("installed", "to upgrade") for needed in glue.dependencies_id
+    ):
+        glue.button_install()

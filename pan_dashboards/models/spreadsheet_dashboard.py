@@ -307,10 +307,14 @@ class SpreadsheetDashboard(models.Model):
 
     @api.model
     def _pan_has_app(self, spec):
-        """Whether the app of a dashboard is installed."""
+        """Whether the app of a dashboard is installed. A host may start on new code
+        before it updated the module: then the model is there, and Odoo does not know
+        it yet."""
         module = spec.get("module")
-        return spec["app_model"] in self.env and (
-            not module or module in self.env.registry._init_modules
+        return (
+            spec["app_model"] in self.env
+            and bool(self.env["ir.model"]._get_id(spec["app_model"]))
+            and (not module or module in self.env.registry._init_modules)
         )
 
     @api.model

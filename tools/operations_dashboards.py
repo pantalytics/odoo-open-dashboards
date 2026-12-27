@@ -332,15 +332,17 @@ def marketing():
         menu="pan_marketing_automation.menu_activities",
         **sent_in,
     )
-    for cell, table, title, field in (
-        ("A18", "A19", "By campaign", "configuration_id"),
-        ("E18", "E19", "By mail", "configuration_step_id"),
-    ):
-        pid = d.pivot(
-            title, step, SENT, measures, rows=[field], sort="__count", **sent_in
-        )
-        d.title(cell, title)
-        d.pivot_table(table, pid)
+    campaigns = d.pivot(
+        "By campaign",
+        step,
+        SENT,
+        measures,
+        rows=["configuration_id"],
+        sort="__count",
+        **sent_in,
+    )
+    d.title("A18", "By campaign")
+    d.pivot_table("A19", campaigns)
     columns = ["name", "pan_user_id", "model_id", "company_id"]
     running = d.list(
         "Running campaigns",

@@ -28,7 +28,9 @@ const CARDS = {
 const KEYS = Object.keys(CARDS);
 // In the editor the head of a pivot says what its panel says: the name as it is stored.
 const HEADERS = ["Revenue", "Expected", "Weighted pipeline", "Overdue", "Top customers",
-    "Top products", "Top debtors", "Stages", "Salespeople", "By team", "By priority"];
+    "Top products", "Top debtors", "Stages", "Salespeople", "By team", "By priority", "Largest expenses",
+    "Bills to pay", "To pay", "Expenses", "Per month", "Contracts", "To make", "Orders", "Failed checks",
+    "By employee", "By project", "Hours", "By campaign", "Sent", "Opened", "Clicked"];
 const tmp = e2e.folder();
 
 /** The view links on the first sheet: {title: cell}. */

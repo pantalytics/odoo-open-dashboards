@@ -282,6 +282,14 @@ async function compare(page, key, companies, p) {
 }
 
 const TESTS = {
+    async "the data has something for every figure"() {
+        for (const key of Object.keys(DASHBOARDS)) {
+            const {figures, tables} = DASHBOARDS[key]([id.dollar, id.euro], PERIODS["all time"]());
+            const empty = Object.keys(figures).filter((name) => !figures[name]);
+            same(`${key}: figures of 0`, empty, []);
+            same(`${key}: a table without a row`, tables.filter(({rows}) => !rows.length).length, 0);
+        }
+    },
     async "the data has payments without an entry, in full and in part"() {
         const [[full, part]] = sql(`SELECT
                 COUNT(*) FILTER (WHERE p.amount = m.amount_total),

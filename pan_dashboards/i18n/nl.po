@@ -185,12 +185,6 @@ msgstr "Per medewerker"
 
 #. module: pan_dashboards
 #. odoo-javascript
-#: code:addons/pan_dashboards/data/dashboards/marketing_dashboard.json:0
-msgid "By mail"
-msgstr "Per mail"
-
-#. module: pan_dashboards
-#. odoo-javascript
 #: code:addons/pan_dashboards/data/dashboards/helpdesk_dashboard.json:0
 #: code:addons/pan_dashboards/data/dashboards/helpdesk_sla_dashboard.json:0
 msgid "By priority"

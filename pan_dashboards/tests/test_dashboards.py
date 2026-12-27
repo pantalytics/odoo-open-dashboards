@@ -5,6 +5,7 @@ import base64
 import json
 from unittest.mock import patch
 
+from odoo.addons.pan_dashboards.hooks import uninstall_hook
 from odoo.addons.pan_dashboards.models import spreadsheet_dashboard as module
 from odoo.exceptions import AccessError
 from odoo.service.model import call_kw
@@ -284,6 +285,11 @@ class TestDashboards(TransactionCase):
         self.Dashboard._register_hook()
         self.assertTrue(self.dashboard("helpdesk"))
         self.assertIn("helpdesk", param.get_param(module.CREATED_PARAM).split(","))
+
+    def test_uninstall_forgets_what_was_made(self):
+        """Else a dashboard whose part loads after this module never comes back."""
+        uninstall_hook(self.env)
+        self.assertFalse(self.Dashboard._pan_keys(module.CREATED_PARAM))
 
     def test_refresh_leaves_existing_alone(self):
         sales = self.dashboard("sales")

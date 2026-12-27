@@ -51,6 +51,12 @@ no app at all, *admin* the administrator, *visitor* is not signed in.
 | F33 | manager | opens two companies in two tabs, changes the period in the first | each tab keeps its own company | by hand |
 | F34 | manager | saves the settings of a MIS report without a company | saved, Preview, Print and Export work | `unit`, by hand |
 | F35 | manager | has invoices in yen | no decimals, the right sign | by hand |
+| F36 | manager | opens Finance for five periods | income, expenses, result, bills to pay, overdue, transactions to match, months and accounts equal SQL | `unit`, `browser` numbers |
+| F37 | manager | opens Contracts | revenue per month and year, contracts, ending, invoice late, the 12 months, customers and products equal SQL | `unit`, `browser` numbers |
+| F38 | manager | has a contract that is cancelled, archived, not started, over, renewed, or for what we buy | not in the revenue; renewed is not ending | `unit` |
+| F39 | manager | opens Rental, Manufacturing, Planning, Timesheets, Marketing campaigns for five periods | each figure, table and chart equals SQL | `browser` numbers |
+| F40 | manager | clicks each card of each dashboard | the records its figure counts, as many | `unit`, `browser` screens |
+| F41 | manager | opens the heaviest dashboards with 100,000 lines behind them | in seconds | by hand |
 
 ## Reading a dashboard
 
@@ -58,7 +64,7 @@ no app at all, *admin* the administrator, *visitor* is not signed in.
 |---|---|---|---|---|
 | R1 | manager | reads in Dutch | dates 31-12-2026, amounts with a comma | `browser` screens |
 | R2 | manager | reads, edits and shares each dashboard in Dutch | our titles, cards, charts and columns in Dutch; what is stored does not change | `unit`, `browser` screens |
-| R3 | manager | opens all four on a phone of 390 px | figures and charts fit the width | `browser` screens |
+| R3 | manager | opens all of them on a phone of 390 px | figures and charts fit the width | `browser` screens |
 | R4 | manager | clicks through four dashboards before they load | the last one clicked is shown | `browser` screens |
 | R5 | manager | changes the period without a connection | no old figure under the new period; back after a refresh | `browser` screens |
 | R6 | manager | has customers with HTML, emoji, Arabic, 100 characters | shown as text | `browser` numbers, sheets |
@@ -174,4 +180,7 @@ no app at all, *admin* the administrator, *visitor* is not signed in.
 | I14 | admin | updates Odoo so that a field a dashboard reads is gone | the tests fail, not the card | `unit` |
 | I15 | admin | upgrades with Dutch on, after renaming a dashboard or report | the own name also in Dutch, the others get ours | `unit` |
 | I16 | admin | installs or upgrades, looks at the home screen | Dashboards has our icon of now, also where an older one of ours was; one they chose or uploaded stays | `unit` |
+| I18 | admin | has Invoicing without Open Accounting | no Finance dashboard; it comes with Open Accounting | `unit` |
+| I19 | admin | uninstalls Quality, installs it again | Manufacturing goes on without checks, then has them again; one somebody changed is left alone | `unit`, `browser` apps |
+| I20 | admin | installs OCA's contract, uninstalls it | Contracts comes by itself and goes | `browser` apps |
 | I17 | admin | upgrades to 19.0.1.4.1 | the MIS reports keep the company they were made for; without one they follow the company in front | by hand from 19.0.1.4.0 |

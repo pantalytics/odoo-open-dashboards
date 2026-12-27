@@ -2,9 +2,8 @@
 
 Management dashboards for Odoo 19 Community, the module `pan_dashboards`.
 A company on Community gets what it would otherwise buy Enterprise or a
-dashboard app for: a Management set of dashboards (sales, cash and
-receivables, pipeline, helpdesk) that people can edit like a spreadsheet,
-and a monthly management P&L. Every figure is read from the Odoo itself,
+dashboard app for: a Management set of dashboards, one for each app it has,
+that people can edit like a spreadsheet, and a monthly management P&L. Every figure is read from the Odoo itself,
 so a person's AI connected to the same Odoo finds the same numbers.
 
 It builds on two OCA projects, branch 19.0: `spreadsheet_dashboard_oca`
@@ -33,11 +32,22 @@ Added here:
   |---|---|---|---|
   | Sales | Sales is installed | Revenue, orders, average order, open quotations | Revenue by month, top customers, top products, the open quotations |
   | Cash and receivables | always (Invoicing) | Cash and bank, open receivables, overdue, DSO | Receivables by age (not due, 1-30, 31-60, 61-90, over 90 days late), top debtors, invoiced by month, the overdue invoices |
+  | Finance | [Open Accounting](https://github.com/pantalytics/odoo-open-accounting) is installed | Income, expenses, result, bills to pay and how much of it is overdue, transactions to match | Income and expenses by month, the largest expenses, bills by due date, the bills to pay |
   | Pipeline | CRM is installed | Pipeline, weighted pipeline, open opportunities, won | Pipeline by stage and by salesperson, won by month, the biggest open opportunities |
+  | Contracts | OCA `contract` is installed | Revenue per month and per year, running contracts, ending within 30 days, invoice late | Revenue per month over the last 12 months, top customers, top products, the contracts that end |
+  | Rental | [Open Rental](https://github.com/pantalytics/odoo-open-rental) is installed | Rental revenue, reserved, picked-up, late, open quotations | Rental revenue by month, top products, top customers, the next pick-ups and returns |
   | Helpdesk | OCA `helpdesk_mgmt` is installed | Open, unassigned, new and closed tickets, and SLA breaches when `helpdesk_mgmt_sla` (or Helpdesk Pro) is there | Open tickets by stage, team and priority, new tickets by month, the oldest open tickets or those past their SLA |
+  | Manufacturing | Manufacturing is installed | Orders to make, late, done, in progress; with Open Quality ([Open Manufacturing](https://github.com/pantalytics/odoo-open-manufacturing)) failed checks and open quality alerts | Orders by status, what to make and the failed checks by product, orders done by month, the orders to make |
+  | Planning | [Open Planning](https://github.com/pantalytics/odoo-open-planning) is installed | Planned hours, contract hours, open shifts, shifts not published | Hours by role, by employee and by day, the open shifts |
+  | Timesheets | [Open Timesheets](https://github.com/pantalytics/odoo-open-timesheets) is installed | Hours, approved, to approve, employees | Hours by month, by project and by employee, what to approve |
+  | Marketing campaigns | [Open Marketing Automation](https://github.com/pantalytics/odoo-open-marketing-automation) is installed | Running campaigns, participants in progress, mails sent, opened, clicked | Mails by month, by campaign, the running campaigns |
 
-  Each dashboard opens on this year so far; the Period filter changes it.
-  Titles link to the list or report behind them.
+  Each dashboard opens on this year so far, Planning on this month; the Period
+  filter changes it. Contracts is always as of today. The figure on a card, a figure
+  in a table and a title open the records behind them.
+
+  Odoo Community has dashboards of its own for Point of Sale, Inventory, Project,
+  Expenses, Events and eCommerce: we made none beside those.
 - **Editable.** The dashboards are made with an external id that an upgrade
   does not overwrite, which is what `spreadsheet_dashboard_oca` reads as
   "may be edited". Change a card, add a sheet; the next upgrade keeps it.
@@ -76,7 +86,8 @@ Added here:
   delete stays deleted; Settings, General Settings, Management dashboards,
   **Refresh dashboards** puts back the missing ones without touching the
   others. Uninstall an app and its dashboard is unpublished until the app
-  is back.
+  is back. Manufacturing and Helpdesk follow the apps beside them: without
+  Quality or SLAs they go on without those figures, unless you changed them.
 - **An upgrade keeps what you did.** The dashboards, the Management group, the
   MIS reports and the menu Receivables by age are yours: changed, renamed,
   hidden or deleted, an upgrade leaves them so. It does put back the module's
@@ -119,8 +130,15 @@ language. A dashboard somebody makes or copies keeps the texts it was made with,
 the editor the head of a pivot shows its name as it is stored.
 
 ![Cash and receivables](docs/screenshots/dashboard-receivables.png)
+![Finance](docs/screenshots/dashboard-finance.png)
 ![Pipeline](docs/screenshots/dashboard-crm.png)
+![Contracts](docs/screenshots/dashboard-contracts.png)
+![Rental](docs/screenshots/dashboard-rental.png)
 ![Helpdesk](docs/screenshots/dashboard-helpdesk.png)
+![Manufacturing](docs/screenshots/dashboard-manufacturing.png)
+![Planning](docs/screenshots/dashboard-planning.png)
+![Timesheets](docs/screenshots/dashboard-timesheets.png)
+![Marketing campaigns](docs/screenshots/dashboard-marketing.png)
 ![Management P&L](docs/screenshots/mis-management-pl.png)
 ![Cash and receivables, MIS](docs/screenshots/mis-cash-receivables.png)
 
@@ -132,9 +150,13 @@ the editor the head of a pivot shows its name as it is stored.
   reader sees the changes after opening it again.
 - No comments in cells and no named versions of a spreadsheet to go back to.
 - No thumbnail of a spreadsheet in the list of the Spreadsheets app.
-- No Management dashboards for Purchase, Inventory, Manufacturing, Project and
-  Timesheets. OCA has two for Purchase (`spreadsheet_dashboard_purchase_oca`,
+- No Management dashboards for Purchase, Field Service, Sign and Documents. OCA has
+  two for Purchase (`spreadsheet_dashboard_purchase_oca`,
   `spreadsheet_dashboard_purchase_stock_oca`).
+- Contracts shows what the contracts are worth now, looked back over 12 months. A
+  price somebody changed counts in the months before too, and a line that was
+  cancelled is in none of them.
+- Contract hours in Planning are those of the weeks somebody has a shift in.
 - Spreadsheets do not live in folders: they have tags, an owner, contributors
   and readers.
 
@@ -150,6 +172,10 @@ such as odoo-mcp-pro):
   `pan.dashboards.dso` (per company: open receivable, invoiced in the last
   90 days, DSO in days) are ordinary read-only models: search and group
   them like any other.
+- So are `pan.dashboards.payable` (one row per open bill), `pan.dashboards.profit`
+  (one row per journal item of the result: income and expenses, both without a
+  minus) and `pan.dashboards.recurring` (one row per contract line for today and for
+  the end of each of the eleven months before).
 - The MIS instances compute with `mis.report.instance.compute()`.
 
 ## How the dashboards are made
@@ -158,8 +184,13 @@ The spreadsheets are JSON files in `pan_dashboards/data/dashboards/`,
 written by `tools/build_dashboards.py` from a short description of each
 dashboard (`tools/sheet.py` writes the o-spreadsheet format Odoo 19's own
 dashboards use). Change the description, run the script, commit both.
-`helpdesk_sla_dashboard.json` and `helpdesk_dashboard.json` are the two versions of the
-Helpdesk dashboard; the first one whose fields exist is used.
+Helpdesk (`helpdesk_sla_dashboard.json`, `helpdesk_dashboard.json`) and Manufacturing
+(`manufacturing_quality_dashboard.json`, `manufacturing_dashboard.json`) have two
+versions; the first one whose fields exist is used.
+
+No app is a dependency. A dashboard reads an app's own models, so it is made when
+they are there. Contracts needs a figure per month that OCA's app does not have: the
+small module `pan_dashboards_contract` has it, and installs itself when both are there.
 
 The guard is `pan_dashboards/dashboard_check.py`, run by the tests against a
 database with every app installed: every pivot, list, chart, link, filter
@@ -173,9 +204,10 @@ empty card.
 | Path | What it is |
 |---|---|
 | `pan_dashboards/` | The Odoo module (technical name `pan_dashboards`) |
+| `pan_dashboards_contract/` | The recurring revenue of OCA's contracts; installs itself |
 | `pan_dashboards/data/dashboards/` | The dashboards, generated |
-| `tools/build_dashboards.py`, `tools/helpdesk_dashboard.py`, `tools/sheet.py` | Write the dashboards; `--check` fails on a stale file |
-| `tools/ci_test.sh` | Installs the module with Sales, CRM, Invoicing and the OCA helpdesk in a fresh database with demo data and runs its tests. Docker by default; `ODOO_SRC=` for a local Odoo |
+| `tools/build_dashboards.py`, `tools/*_dashboard*.py`, `tools/sheet.py` | Write the dashboards; `--check` fails on a stale file |
+| `tools/ci_test.sh` | Installs the module with every app it has a dashboard for in a fresh database with demo data and runs its tests. Docker by default; `ODOO_SRC=` for a local Odoo |
 | `tools/browser_test.cjs` | Types in Chromium while the connection fails, answers get lost and the server restarts (Playwright, against a running Odoo; by hand, not in CI) |
 | `tools/e2e/` | Checks every figure against SQL, and rights, sharing, editing, export, printing and installing, in a browser. `run.sh` runs all of it, by hand, on a database to throw away |
 | `docs/SCENARIOS.md` | What people do, what must happen, and which test runs it |
@@ -193,8 +225,9 @@ From OCA, branch 19.0, on the addons path (tested against these commits):
 - [OCA/reporting-engine](https://github.com/OCA/reporting-engine) `8f62a3d`: `report_xlsx`
 
 `base_sparse_field`, `spreadsheet`, `spreadsheet_dashboard` and `account`
-come with Community. Sales, CRM and [OCA/helpdesk](https://github.com/OCA/helpdesk)
-are optional: each brings its dashboard.
+come with Community. Sales, CRM, Manufacturing, [OCA/helpdesk](https://github.com/OCA/helpdesk),
+[OCA/contract](https://github.com/OCA/contract) and our open apps in the table are
+optional: each brings its dashboard.
 
 ## Branches
 

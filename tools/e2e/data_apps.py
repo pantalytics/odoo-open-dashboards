@@ -139,9 +139,7 @@ else:
         if has("contract"):
             for i in range(25):
                 start = today - timedelta(days=rnd.randint(-20, 500))
-                end = rnd.choice(
-                    [False, False, today + timedelta(days=rnd.randint(-60, 60))]
-                )
+                end = rnd.choice([False, today + timedelta(days=rnd.randint(-60, 60))])
                 if end and end < start:
                     end = start + timedelta(days=20)
                 contract = cenv["contract.contract"].create(
@@ -389,7 +387,6 @@ else:
                             "is_test": n % 10 == 0,
                         }
                     )
-                    put(record, state=rnd.choice(["run", "done"]))
                     for step in steps:
                         done = env["automation.record.step"].create(
                             {
@@ -408,6 +405,8 @@ else:
                             mail_opened_on=sent if opened else None,
                             mail_clicked_on=sent if clicked else None,
                         )
+                    # After its steps: the app works the state out from them.
+                    put(record, state=rnd.choice(["run", "done"]))
             env.cr.commit()
     env["res.partner"].create({"name": MARK})
     env.cr.commit()
