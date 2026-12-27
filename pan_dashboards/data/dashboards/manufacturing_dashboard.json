@@ -11,7 +11,10 @@
   "d9cf7e70-733e-5aad-bf79-835310f84d43": "mrp.menu_mrp_production_action"
  },
  "customTableStyles": {},
- "formats": {},
+ "formats": {
+  "1": "mm/dd/yyyy",
+  "2": "mm/dd/yyyy hh:mm"
+ },
  "globalFilters": [
   {
    "defaultValue": "year_to_date",
@@ -195,7 +198,7 @@
     }
    ],
    "model": "mrp.production",
-   "name": "To make",
+   "name": "Product",
    "rows": [
     {
      "fieldName": "product_id"
@@ -229,8 +232,6 @@
     "A35:F35": 1
    },
    "cells": {
-    "A18": "[Orders done by month](odoo://view/{\"viewType\":\"graph\",\"action\":{\"domain\":[[\"state\",\"=\",\"done\"]],\"context\":{\"group_by\":[\"date_finished:month\"]},\"modelName\":\"mrp.production\",\"views\":[[false,\"graph\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Orders done by month\"})",
-    "A2": "[Orders to make by status](odoo://view/{\"viewType\":\"pivot\",\"action\":{\"domain\":[[\"state\",\"in\",[\"confirmed\",\"progress\",\"to_close\"]]],\"context\":{\"group_by\":[\"state\"]},\"modelName\":\"mrp.production\",\"views\":[[false,\"pivot\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Orders to make by status\"})",
     "A34": "[Orders to make](odoo://view/{\"viewType\":\"list\",\"action\":{\"domain\":[[\"state\",\"in\",[\"confirmed\",\"progress\",\"to_close\"]]],\"context\":{},\"modelName\":\"mrp.production\",\"views\":[[false,\"list\"],[false,\"form\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Orders to make\"})",
     "A35": "=ODOO.LIST.HEADER(1, \"name\")",
     "A36": "=ODOO.LIST(1,1,\"name\")",
@@ -481,19 +482,20 @@
       "stacked": false,
       "title": {
        "bold": true,
-       "color": "#434343",
+       "color": "#01666b",
+       "fontSize": 18,
        "text": "Orders to make by status"
       },
       "type": "odoo_bar",
       "verticalAxisPosition": "left"
      },
-     "height": 330,
+     "height": 370,
      "id": "d9cf7e70-733e-5aad-bf79-835310f84d43",
      "offset": {
       "x": 0,
       "y": 8
      },
-     "row": 2,
+     "row": 1,
      "tag": "chart",
      "width": 490
     },
@@ -543,24 +545,27 @@
       "stacked": false,
       "title": {
        "bold": true,
-       "color": "#434343",
+       "color": "#01666b",
+       "fontSize": 18,
        "text": "Orders done by month"
       },
       "type": "odoo_line",
       "verticalAxisPosition": "left"
      },
-     "height": 330,
+     "height": 370,
      "id": "78a967ce-d83e-5a30-8c17-1ac8ebeee44d",
      "offset": {
       "x": 0,
       "y": 8
      },
-     "row": 18,
+     "row": 17,
      "tag": "chart",
      "width": 1090
     }
    ],
-   "formats": {},
+   "formats": {
+    "E36:E45": 1
+   },
    "headerGroups": {
     "COL": [],
     "ROW": []
@@ -585,10 +590,9 @@
     }
    },
    "styles": {
-    "A18": 1,
-    "A2": 1,
     "A34": 1,
-    "E2": 1
+    "E2": 1,
+    "E36:E45": 4
    },
    "tables": [
     {
@@ -626,9 +630,11 @@
     "C2": "=FORMAT.LARGE.NUMBER(B2)",
     "C3": "=FORMAT.LARGE.NUMBER(B3)",
     "C4": "=FORMAT.LARGE.NUMBER(B4)",
-    "C5": "=FORMAT.LARGE.NUMBER(B5)"
+    "C5": "=FORMAT.LARGE.NUMBER(B5)",
+    "E5": "=_t(\"Product\")",
+    "F5": "=_t(\"Orders\")"
    },
-   "colNumber": 3,
+   "colNumber": 5,
    "cols": {
     "0": {
      "size": 220
@@ -637,6 +643,9 @@
      "size": 140
     },
     "2": {
+     "size": 140
+    },
+    "4": {
      "size": 140
     }
    },
@@ -674,6 +683,9 @@
   },
   "3": {
    "fillColor": "#f2f2f2"
+  },
+  "4": {
+   "align": "left"
   }
  },
  "uniqueFigureIds": true,

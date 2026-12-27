@@ -51,16 +51,6 @@ def helpdesk(with_sla):
     d.card("New in period", new_cell)
     d.card("Closed in period", closed_cell)
 
-    d.title(
-        "A2",
-        "Open tickets by stage",
-        (
-            "helpdesk.ticket",
-            "pivot",
-            OPEN_TICKETS,
-            {"group_by": ["stage_id"]},
-        ),
-    )
     d.chart(
         "Open tickets by stage",
         "bar",
@@ -73,7 +63,7 @@ def helpdesk(with_sla):
         width=HALF_WIDTH,
     )
     teams = d.pivot(
-        "By team",
+        "Team",
         "helpdesk.ticket",
         OPEN_TICKETS,
         [("__count", "Open")],
@@ -83,7 +73,7 @@ def helpdesk(with_sla):
     d.title("E2", "By team")
     d.pivot_table("E3", teams, rows=6)
     priority = d.pivot(
-        "By priority",
+        "Priority",
         "helpdesk.ticket",
         OPEN_TICKETS,
         [("__count", "Open")],
@@ -91,16 +81,6 @@ def helpdesk(with_sla):
     )
     d.title("E11", "By priority")
     d.pivot_table("E12", priority, rows=4)
-    d.title(
-        "A18",
-        "New tickets by month",
-        (
-            "helpdesk.ticket",
-            "graph",
-            [],
-            {"group_by": ["create_date:month"]},
-        ),
-    )
     d.chart(
         "New tickets by month",
         "line",

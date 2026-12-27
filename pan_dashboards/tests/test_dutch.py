@@ -19,6 +19,7 @@ MODULES = ["spreadsheet_oca", "spreadsheet_dashboard_oca", "pan_dashboards"]
 
 
 def speak_dutch(env):
+    env["res.lang"]._activate_lang("en_US")
     env["res.lang"]._activate_lang("nl_NL")
     modules = env["ir.module.module"].search([("name", "in", MODULES)])
     modules._update_translations(["nl_NL"])
@@ -158,15 +159,46 @@ class TestDutchDashboards(TransactionCase):
         body = self.read(self.receivables)
         self.assertEqual(body["translation_namespace"], "pan_dashboards")
         book = body["snapshot"]
-        self.assertIn(
-            "Grootste debiteuren", [p["name"] for p in book["pivots"].values()]
-        )
+        self.assertIn("Klant", [p["name"] for p in book["pivots"].values()])
         titles = [f["data"]["title"]["text"] for f in book["sheets"][0]["figures"]]
         self.assertIn("Verlopen", titles)
         self.assertEqual(book["settings"]["locale"]["code"], "nl_NL")
         self.assertEqual(book["settings"]["locale"]["decimalSeparator"], ",")
         english = self.read(self.receivables.with_context(lang="en_US"))["snapshot"]
-        self.assertIn("Top debtors", [p["name"] for p in english["pivots"].values()])
+        self.assertIn("Customer", [p["name"] for p in english["pivots"].values()])
+
+    def test_days_and_times_in_the_notation_of_the_reader(self):
+        """A deadline is a day, a pick-up has its hour and minutes: no seconds."""
+        self.env["res.lang"]._lang_get("en_US").time_format = "%I:%M:%S %p"
+        for lang, day, minute in (
+            ("nl_NL", "dd-mm-yyyy", "dd-mm-yyyy hh:mm"),
+            ("en_US", "mm/dd/yyyy", "mm/dd/yyyy hh:mm a"),
+        ):
+            self.env.user.lang = lang
+            for book in (
+                self.read(self.receivables)["snapshot"],
+                self.copy_for(lang),
+            ):
+                self.assertEqual(book["formats"], {"1": day, "2": minute})
+
+    def test_a_copy_without_a_language(self):
+        """The user of a script has none, and English can be off."""
+        self.env.user.lang = False
+        self.env.flush_all()
+        self.env.cr.execute("UPDATE res_lang SET active = FALSE WHERE code = 'en_US'")
+        self.env.invalidate_all()
+        self.env.registry.clear_all_caches()
+        copy = self.receivables.with_context(lang=False).copy()
+        self.assertEqual(book_of(copy)["formats"], book_of(self.receivables)["formats"])
+
+    def test_a_format_somebody_chose_stays(self):
+        self.env.user.lang = "nl_NL"
+        book = book_of(self.receivables)
+        book["formats"]["3"] = "yyyy-mm-dd"
+        content = base64.b64encode(json.dumps(book).encode())
+        self.receivables.spreadsheet_binary_data = content
+        read = self.read(self.receivables)["snapshot"]
+        self.assertEqual(read["formats"]["3"], "yyyy-mm-dd")
 
     def test_reading_and_editing_leave_what_is_stored(self):
         before = self.receivables.spreadsheet_binary_data
@@ -215,12 +247,16 @@ class TestDutchDashboards(TransactionCase):
         self.assertEqual(read["snapshot"], book)
         self.assertEqual(book_of(own.copy()), book)
 
+    def copy_for(self, lang):
+        self.env.user.lang = lang  # the notation follows the user
+        return book_of(self.receivables.with_context(lang=lang).copy())
+
     def test_a_copy_is_in_the_language_of_who_makes_it(self):
-        dutch, english = (
-            book_of(self.receivables.with_context(lang=lang).copy())
-            for lang in ("nl_NL", "en_US")
-        )
-        self.assertEqual(english, book_of(self.receivables))
+        dutch, english = (self.copy_for(lang) for lang in ("nl_NL", "en_US"))
+        english.pop("formats")  # in the notation of who made it
+        stored = book_of(self.receivables)
+        stored.pop("formats")
+        self.assertEqual(english, stored)
         words = set(texts(dutch))
         self.assertIn("Grootste debiteuren", words)
         self.assertFalse(words & {"Top debtors", "Overdue", "Period", "Customer"})

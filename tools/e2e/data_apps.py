@@ -350,6 +350,9 @@ else:
                         order,
                         pan_rental_start=start,
                         pan_rental_stop=start + timedelta(days=days),
+                        pan_next_action_date=None
+                        if fate < 0.35
+                        else start + timedelta(days=days),
                     )
             env.cr.commit()
 

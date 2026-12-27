@@ -56,7 +56,13 @@ no app at all, *admin* the administrator, *visitor* is not signed in.
 | F38 | manager | has a contract that is cancelled, archived, not started, over, renewed, or for what we buy | not in the revenue; renewed is not ending | `unit` |
 | F39 | manager | opens Rental, Manufacturing, Planning, Timesheets, Marketing campaigns for five periods | each figure, table and chart equals SQL | `browser` numbers |
 | F40 | manager | clicks each card of each dashboard | the records its figure counts, as many | `unit`, `browser` screens |
-| F41 | manager | opens the heaviest dashboards with 100,000 lines behind them | within 10 seconds for the period it opens on | by hand |
+| F41 | manager | opens the heaviest dashboards with 100,000 lines behind them | the last figure within 2 seconds, Rental within 5: its report goes through each day of each rental | by hand |
+| F42 | manager | reads the cards of Finance, Rental, Manufacturing, Planning, Timesheets and Marketing campaigns beside a few records counted by hand | drafts, cancelled records and tests left out, credit notes taken off, dollars in euro, half past midnight in the next month, checked twice is two checks | `unit` |
+| F43 | manager | opens Timesheets in January | the hours of December are still to approve | `unit` |
+| F44 | manager | has late rentals, and shifts of last week nobody took | the late ones are on top; the shifts are no longer open | `unit` |
+| F45 | manager with only the group of a dashboard | opens it | every figure, no error | `unit` |
+| F46 | manager | loses one request, on a train say | the figure is asked again and comes; after five seconds without a connection it says so | `browser` screens |
+| F47 | manager in Dutch or English | reads a deadline, a shift, a pick-up | a day, or a day with hour and minutes, in their notation and time zone | `unit`, `browser` screens |
 
 ## Reading a dashboard
 

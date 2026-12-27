@@ -11,7 +11,10 @@
   "90e4434a-2362-5d0a-a833-fce47da01501": "pan_marketing_automation.menu_activities"
  },
  "customTableStyles": {},
- "formats": {},
+ "formats": {
+  "1": "mm/dd/yyyy",
+  "2": "mm/dd/yyyy hh:mm"
+ },
  "globalFilters": [
   {
    "defaultValue": "year_to_date",
@@ -308,7 +311,7 @@
     }
    ],
    "model": "automation.record.step",
-   "name": "By campaign",
+   "name": "Campaign",
    "rows": [
     {
      "fieldName": "configuration_id"
@@ -344,7 +347,6 @@
    "cells": {
     "A18": "=_t(\"By campaign\")",
     "A19": "=PIVOT(6, 10, FALSE, FALSE)",
-    "A2": "[Mails sent by month](odoo://view/{\"viewType\":\"graph\",\"action\":{\"domain\":[[\"step_type\",\"in\",[\"mailing\",\"mail\"]],[\"state\",\"=\",\"done\"],[\"is_test\",\"=\",false]],\"context\":{\"group_by\":[\"processed_on:month\"]},\"modelName\":\"automation.record.step\",\"views\":[[false,\"graph\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Mails sent by month\"})",
     "A32": "[Running campaigns](odoo://view/{\"viewType\":\"list\",\"action\":{\"domain\":[[\"state\",\"=\",\"periodic\"]],\"context\":{},\"modelName\":\"automation.configuration\",\"views\":[[false,\"list\"],[false,\"form\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Running campaigns\"})",
     "A33": "=ODOO.LIST.HEADER(1, \"name\")",
     "A34": "=ODOO.LIST(1,1,\"name\")",
@@ -616,19 +618,20 @@
       "stacked": false,
       "title": {
        "bold": true,
-       "color": "#434343",
+       "color": "#01666b",
+       "fontSize": 18,
        "text": "Mails sent by month"
       },
       "type": "odoo_line",
       "verticalAxisPosition": "left"
      },
-     "height": 330,
+     "height": 370,
      "id": "90e4434a-2362-5d0a-a833-fce47da01501",
      "offset": {
       "x": 0,
       "y": 8
      },
-     "row": 2,
+     "row": 1,
      "tag": "chart",
      "width": 1090
     }
@@ -659,7 +662,6 @@
    },
    "styles": {
     "A18": 1,
-    "A2": 1,
     "A32": 1
    },
    "tables": [
@@ -707,9 +709,13 @@
     "C5": "=FORMAT.LARGE.NUMBER(B5)",
     "C6": "=TEXT(B6,\"0%\")",
     "C7": "=FORMAT.LARGE.NUMBER(B7)",
-    "C8": "=TEXT(B8,\"0%\")"
+    "C8": "=TEXT(B8,\"0%\")",
+    "E6": "=_t(\"Campaign\")",
+    "F6": "=_t(\"Sent\")",
+    "G6": "=_t(\"Opened\")",
+    "H6": "=_t(\"Clicked\")"
    },
-   "colNumber": 3,
+   "colNumber": 5,
    "cols": {
     "0": {
      "size": 220
@@ -718,6 +724,9 @@
      "size": 140
     },
     "2": {
+     "size": 140
+    },
+    "4": {
      "size": 140
     }
    },
@@ -755,6 +764,9 @@
   },
   "3": {
    "fillColor": "#f2f2f2"
+  },
+  "4": {
+   "align": "left"
   }
  },
  "uniqueFigureIds": true,

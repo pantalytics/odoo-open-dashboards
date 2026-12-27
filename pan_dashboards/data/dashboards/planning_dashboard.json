@@ -11,7 +11,10 @@
   "e229d6a8-dbba-540d-8eff-ffb8006476a8": "pan_planning.menu_report_shifts"
  },
  "customTableStyles": {},
- "formats": {},
+ "formats": {
+  "1": "mm/dd/yyyy",
+  "2": "mm/dd/yyyy hh:mm"
+ },
  "globalFilters": [
   {
    "defaultValue": "this_month",
@@ -35,6 +38,11 @@
      "resource_id",
      "=",
      false
+    ],
+    [
+     "start",
+     ">=",
+     "today"
     ]
    ],
    "fieldMatching": {
@@ -55,32 +63,34 @@
    ]
   }
  },
- "pivotNextId": 5,
+ "pivotNextId": 7,
  "pivots": {
   "1": {
    "columns": [],
    "context": {},
-   "domain": [],
+   "domain": [
+    [
+     "resource_type",
+     "=",
+     "user"
+    ]
+   ],
    "fieldMatching": {
     "d557e406-a436-5f50-bf96-6abb87b73133": {
-     "chain": "week",
+     "chain": "start",
      "offset": 0,
-     "type": "date"
+     "type": "datetime"
     }
    },
    "formulaId": "1",
    "id": "1",
    "measures": [
     {
-     "fieldName": "planned_hours",
-     "id": "planned_hours"
-    },
-    {
-     "fieldName": "contract_hours",
-     "id": "contract_hours"
+     "fieldName": "allocated_hours",
+     "id": "allocated_hours"
     }
    ],
-   "model": "pan.planning.hours.report",
+   "model": "pan.planning.shift",
    "name": "Planned hours",
    "rows": [],
    "type": "ODOO"
@@ -90,9 +100,9 @@
    "context": {},
    "domain": [
     [
-     "resource_id",
+     "resource_type",
      "=",
-     false
+     "user"
     ]
    ],
    "fieldMatching": {
@@ -106,12 +116,12 @@
    "id": "2",
    "measures": [
     {
-     "fieldName": "__count",
-     "id": "__count"
+     "fieldName": "employee_id",
+     "id": "employee_id"
     }
    ],
    "model": "pan.planning.shift",
-   "name": "Open shifts",
+   "name": "Employees",
    "rows": [],
    "type": "ODOO"
   },
@@ -120,9 +130,14 @@
    "context": {},
    "domain": [
     [
-     "state",
+     "resource_id",
      "=",
-     "draft"
+     false
+    ],
+    [
+     "start",
+     ">=",
+     "today"
     ]
    ],
    "fieldMatching": {
@@ -141,11 +156,91 @@
     }
    ],
    "model": "pan.planning.shift",
-   "name": "Shifts not published",
+   "name": "Open shifts",
    "rows": [],
    "type": "ODOO"
   },
   "4": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "state",
+     "=",
+     "draft"
+    ],
+    [
+     "start",
+     ">=",
+     "today"
+    ]
+   ],
+   "fieldMatching": {
+    "d557e406-a436-5f50-bf96-6abb87b73133": {
+     "chain": "start",
+     "offset": 0,
+     "type": "datetime"
+    }
+   },
+   "formulaId": "4",
+   "id": "4",
+   "measures": [
+    {
+     "fieldName": "__count",
+     "id": "__count"
+    }
+   ],
+   "model": "pan.planning.shift",
+   "name": "Shifts not published",
+   "rows": [],
+   "type": "ODOO"
+  },
+  "5": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "resource_type",
+     "=",
+     "user"
+    ]
+   ],
+   "fieldMatching": {
+    "d557e406-a436-5f50-bf96-6abb87b73133": {
+     "chain": "start",
+     "offset": 0,
+     "type": "datetime"
+    }
+   },
+   "formulaId": "5",
+   "id": "5",
+   "measures": [
+    {
+     "fieldName": "allocated_hours",
+     "id": "allocated_hours",
+     "userDefinedName": "Planned hours"
+    },
+    {
+     "fieldName": "__count",
+     "id": "__count",
+     "userDefinedName": "Shifts"
+    }
+   ],
+   "model": "pan.planning.shift",
+   "name": "Employee",
+   "rows": [
+    {
+     "fieldName": "employee_id"
+    }
+   ],
+   "sortedColumn": {
+    "domain": [],
+    "measure": "allocated_hours",
+    "order": "desc"
+   },
+   "type": "ODOO"
+  },
+  "6": {
    "columns": [],
    "context": {},
    "domain": [],
@@ -156,8 +251,8 @@
      "type": "date"
     }
    },
-   "formulaId": "4",
-   "id": "4",
+   "formulaId": "6",
+   "id": "6",
    "measures": [
     {
      "fieldName": "planned_hours",
@@ -173,17 +268,14 @@
     }
    ],
    "model": "pan.planning.hours.report",
-   "name": "By employee",
+   "name": "Week",
    "rows": [
     {
-     "fieldName": "employee_id"
+     "fieldName": "week",
+     "granularity": "week",
+     "order": "desc"
     }
    ],
-   "sortedColumn": {
-    "domain": [],
-    "measure": "planned_hours",
-    "order": "desc"
-   },
    "type": "ODOO"
   }
  },
@@ -207,9 +299,7 @@
     "A35:D35": 1
    },
    "cells": {
-    "A18": "[Shift hours by day](odoo://view/{\"viewType\":\"graph\",\"action\":{\"domain\":[[\"resource_type\",\"!=\",\"material\"]],\"context\":{\"group_by\":[\"start:day\"]},\"modelName\":\"pan.planning.shift\",\"views\":[[false,\"graph\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Shift hours by day\"})",
-    "A2": "[Shift hours by role](odoo://view/{\"viewType\":\"pivot\",\"action\":{\"domain\":[[\"resource_type\",\"!=\",\"material\"]],\"context\":{\"group_by\":[\"role_id\"]},\"modelName\":\"pan.planning.shift\",\"views\":[[false,\"pivot\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Shift hours by role\"})",
-    "A34": "[Open shifts](odoo://view/{\"viewType\":\"list\",\"action\":{\"domain\":[[\"resource_id\",\"=\",false]],\"context\":{},\"modelName\":\"pan.planning.shift\",\"views\":[[false,\"list\"],[false,\"form\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Open shifts\"})",
+    "A34": "[Open shifts](odoo://view/{\"viewType\":\"list\",\"action\":{\"domain\":[[\"resource_id\",\"=\",false],[\"start\",\">=\",\"today\"]],\"context\":{},\"modelName\":\"pan.planning.shift\",\"views\":[[false,\"list\"],[false,\"form\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Open shifts\"})",
     "A35": "=ODOO.LIST.HEADER(1, \"start\")",
     "A36": "=ODOO.LIST(1,1,\"start\")",
     "A37": "=ODOO.LIST(1,2,\"start\")",
@@ -254,8 +344,10 @@
     "D43": "=ODOO.LIST(1,8,\"state\")",
     "D44": "=ODOO.LIST(1,9,\"state\")",
     "D45": "=ODOO.LIST(1,10,\"state\")",
+    "E11": "=_t(\"By week\")",
+    "E12": "=PIVOT(6, 5, FALSE, FALSE)",
     "E2": "=_t(\"By employee\")",
-    "E3": "=PIVOT(4, 10, FALSE, FALSE)"
+    "E3": "=PIVOT(5, 7, FALSE, FALSE)"
    },
    "colNumber": 8,
    "cols": {
@@ -322,18 +414,18 @@
       "baselineColorDown": "#DC6965",
       "baselineColorUp": "#00A04A",
       "baselineMode": "text",
-      "chartId": "034cfeec-e66c-5dcd-b0f5-ae4c3edc24d2",
+      "chartId": "6b00b9a9-29de-5cf4-97f8-f731d3a90117",
       "humanize": false,
       "keyValue": "Data!C3",
       "title": {
        "bold": true,
        "color": "#434343",
-       "text": "Contract hours"
+       "text": "Employees"
       },
       "type": "scorecard"
      },
      "height": 105,
-     "id": "034cfeec-e66c-5dcd-b0f5-ae4c3edc24d2",
+     "id": "6b00b9a9-29de-5cf4-97f8-f731d3a90117",
      "offset": {
       "x": 230,
       "y": 11
@@ -439,19 +531,20 @@
       "stacked": false,
       "title": {
        "bold": true,
-       "color": "#434343",
+       "color": "#01666b",
+       "fontSize": 18,
        "text": "Shift hours by role"
       },
       "type": "odoo_bar",
       "verticalAxisPosition": "left"
      },
-     "height": 330,
+     "height": 370,
      "id": "e990e030-2e17-580e-8c3f-9219ff708803",
      "offset": {
       "x": 0,
       "y": 8
      },
-     "row": 2,
+     "row": 1,
      "tag": "chart",
      "width": 490
     },
@@ -501,24 +594,27 @@
       "stacked": false,
       "title": {
        "bold": true,
-       "color": "#434343",
+       "color": "#01666b",
+       "fontSize": 18,
        "text": "Shift hours by day"
       },
       "type": "odoo_line",
       "verticalAxisPosition": "left"
      },
-     "height": 330,
+     "height": 370,
      "id": "e229d6a8-dbba-540d-8eff-ffb8006476a8",
      "offset": {
       "x": 0,
       "y": 8
      },
-     "row": 18,
+     "row": 17,
      "tag": "chart",
      "width": 1090
     }
    ],
-   "formats": {},
+   "formats": {
+    "A36:A45": 2
+   },
    "headerGroups": {
     "COL": [],
     "ROW": []
@@ -535,6 +631,9 @@
     "1": {
      "size": 40
     },
+    "10": {
+     "size": 40
+    },
     "17": {
      "size": 40
     },
@@ -543,9 +642,9 @@
     }
    },
    "styles": {
-    "A18": 1,
-    "A2": 1,
     "A34": 1,
+    "A36:A45": 4,
+    "E11": 1,
     "E2": 1
    },
    "tables": [
@@ -572,21 +671,25 @@
    "cells": {
     "A1": "=_t(\"KPI\")",
     "A2": "=_t(\"Planned hours\")",
-    "A3": "=_t(\"Contract hours\")",
+    "A3": "=_t(\"Employees\")",
     "A4": "=_t(\"Open shifts\")",
     "A5": "=_t(\"Shifts not published\")",
     "B1": "=_t(\"Value\")",
-    "B2": "=PIVOT.VALUE(1,\"planned_hours\")",
-    "B3": "=PIVOT.VALUE(1,\"contract_hours\")",
-    "B4": "=PIVOT.VALUE(2,\"__count\")",
-    "B5": "=PIVOT.VALUE(3,\"__count\")",
+    "B2": "=PIVOT.VALUE(1,\"allocated_hours\")",
+    "B3": "=PIVOT.VALUE(2,\"employee_id\")",
+    "B4": "=PIVOT.VALUE(3,\"__count\")",
+    "B5": "=PIVOT.VALUE(4,\"__count\")",
     "C1": "=_t(\"Shown\")",
     "C2": "=FORMAT.LARGE.NUMBER(B2)",
     "C3": "=FORMAT.LARGE.NUMBER(B3)",
     "C4": "=FORMAT.LARGE.NUMBER(B4)",
-    "C5": "=FORMAT.LARGE.NUMBER(B5)"
+    "C5": "=FORMAT.LARGE.NUMBER(B5)",
+    "E5": "=_t(\"Employee\")",
+    "E6": "=_t(\"Week\")",
+    "F5": "=_t(\"Planned hours\")",
+    "G5": "=_t(\"Shifts\")"
    },
-   "colNumber": 3,
+   "colNumber": 5,
    "cols": {
     "0": {
      "size": 220
@@ -595,6 +698,9 @@
      "size": 140
     },
     "2": {
+     "size": 140
+    },
+    "4": {
      "size": 140
     }
    },
@@ -632,6 +738,9 @@
   },
   "3": {
    "fillColor": "#f2f2f2"
+  },
+  "4": {
+   "align": "left"
   }
  },
  "uniqueFigureIds": true,

@@ -9,7 +9,10 @@
  },
  "chartOdooMenusReferences": {},
  "customTableStyles": {},
- "formats": {},
+ "formats": {
+  "1": "mm/dd/yyyy",
+  "2": "mm/dd/yyyy hh:mm"
+ },
  "globalFilters": [],
  "listNextId": 2,
  "lists": {
@@ -178,7 +181,7 @@
     }
    ],
    "model": "pan.dashboards.recurring",
-   "name": "Top customers",
+   "name": "Customer",
    "rows": [
     {
      "fieldName": "partner_id"
@@ -222,7 +225,7 @@
     }
    ],
    "model": "pan.dashboards.recurring",
-   "name": "Top products",
+   "name": "Product",
    "rows": [
     {
      "fieldName": "product_id"
@@ -258,7 +261,6 @@
    "cells": {
     "A18": "=_t(\"Top customers\")",
     "A19": "=PIVOT(4, 10, FALSE, FALSE)",
-    "A2": "[Revenue per month, last 12 months](odoo://view/{\"viewType\":\"graph\",\"action\":{\"domain\":[[\"is_running\",\"=\",true]],\"context\":{\"group_by\":[\"date:month\"]},\"modelName\":\"pan.dashboards.recurring\",\"views\":[[false,\"graph\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Revenue per month, last 12 months\"})",
     "A32": "[Ending within 30 days](odoo://view/{\"viewType\":\"list\",\"action\":{\"domain\":[[\"is_now\",\"=\",true],[\"is_ending\",\"=\",true]],\"context\":{},\"modelName\":\"pan.dashboards.recurring\",\"views\":[[false,\"list\"],[false,\"form\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Ending within 30 days\"})",
     "A33": "=ODOO.LIST.HEADER(1, \"contract_id\", _t(\"Contract\"))",
     "A34": "=ODOO.LIST(1,1,\"contract_id\")",
@@ -488,7 +490,7 @@
      "col": 0,
      "data": {
       "background": "#FFFFFF",
-      "chartId": "90521d93-14a0-5ff1-bb05-c385893127ea",
+      "chartId": "837e7144-9730-5bda-8456-4a2e2648424e",
       "cumulatedStart": false,
       "dataSets": [
        {}
@@ -524,19 +526,20 @@
       "stacked": false,
       "title": {
        "bold": true,
-       "color": "#434343",
-       "text": "Revenue per month, last 12 months"
+       "color": "#01666b",
+       "fontSize": 18,
+       "text": "Revenue, last 12 months"
       },
       "type": "odoo_line",
       "verticalAxisPosition": "left"
      },
-     "height": 330,
-     "id": "90521d93-14a0-5ff1-bb05-c385893127ea",
+     "height": 370,
+     "id": "837e7144-9730-5bda-8456-4a2e2648424e",
      "offset": {
       "x": 0,
       "y": 8
      },
-     "row": 2,
+     "row": 1,
      "tag": "chart",
      "width": 1090
     }
@@ -567,7 +570,6 @@
    },
    "styles": {
     "A18": 1,
-    "A2": 1,
     "A32": 1,
     "E18": 1
    },
@@ -610,9 +612,15 @@
     "C3": "=FORMAT.LARGE.NUMBER(B3)",
     "C4": "=FORMAT.LARGE.NUMBER(B4)",
     "C5": "=FORMAT.LARGE.NUMBER(B5)",
-    "C6": "=FORMAT.LARGE.NUMBER(B6)"
+    "C6": "=FORMAT.LARGE.NUMBER(B6)",
+    "E4": "=_t(\"Customer\")",
+    "E5": "=_t(\"Product\")",
+    "F4": "=_t(\"Per month\")",
+    "F5": "=_t(\"Per month\")",
+    "G4": "=_t(\"Contracts\")",
+    "G5": "=_t(\"Contracts\")"
    },
-   "colNumber": 3,
+   "colNumber": 5,
    "cols": {
     "0": {
      "size": 220
@@ -621,6 +629,9 @@
      "size": 140
     },
     "2": {
+     "size": 140
+    },
+    "4": {
      "size": 140
     }
    },
@@ -658,6 +669,9 @@
   },
   "3": {
    "fillColor": "#f2f2f2"
+  },
+  "4": {
+   "align": "left"
   }
  },
  "uniqueFigureIds": true,

@@ -11,7 +11,10 @@
   "94ead6c0-6f3b-5315-adab-af9570a2e18b": "pan_rental.menu_report"
  },
  "customTableStyles": {},
- "formats": {},
+ "formats": {
+  "1": "mm/dd/yyyy",
+  "2": "mm/dd/yyyy hh:mm"
+ },
  "globalFilters": [
   {
    "defaultValue": "year_to_date",
@@ -49,7 +52,7 @@
    "fieldMatching": {},
    "id": "1",
    "model": "sale.order",
-   "name": "Next pick-ups and returns",
+   "name": "Pick-ups and returns",
    "orderBy": [
     {
      "asc": true,
@@ -58,7 +61,7 @@
    ]
   }
  },
- "pivotNextId": 8,
+ "pivotNextId": 7,
  "pivots": {
   "1": {
    "columns": [],
@@ -84,14 +87,75 @@
      "fieldName": "price",
      "id": "price",
      "userDefinedName": "Revenue"
+    },
+    {
+     "aggregator": "count_distinct",
+     "fieldName": "order_id",
+     "id": "order_id:count_distinct",
+     "userDefinedName": "Orders"
     }
    ],
    "model": "pan.rental.report",
-   "name": "Rental revenue",
-   "rows": [],
+   "name": "Product",
+   "rows": [
+    {
+     "fieldName": "product_id"
+    }
+   ],
+   "sortedColumn": {
+    "domain": [],
+    "measure": "price",
+    "order": "desc"
+   },
    "type": "ODOO"
   },
   "2": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "state",
+     "=",
+     "sale"
+    ]
+   ],
+   "fieldMatching": {
+    "ebb54e04-6c7e-599c-93d2-cd7984bdc1d3": {
+     "chain": "date",
+     "offset": 0,
+     "type": "date"
+    }
+   },
+   "formulaId": "2",
+   "id": "2",
+   "measures": [
+    {
+     "fieldName": "price",
+     "id": "price",
+     "userDefinedName": "Revenue"
+    },
+    {
+     "aggregator": "count_distinct",
+     "fieldName": "order_id",
+     "id": "order_id:count_distinct",
+     "userDefinedName": "Orders"
+    }
+   ],
+   "model": "pan.rental.report",
+   "name": "Customer",
+   "rows": [
+    {
+     "fieldName": "partner_id"
+    }
+   ],
+   "sortedColumn": {
+    "domain": [],
+    "measure": "price",
+    "order": "desc"
+   },
+   "type": "ODOO"
+  },
+  "3": {
    "columns": [],
    "context": {},
    "domain": [
@@ -107,8 +171,8 @@
     ]
    ],
    "fieldMatching": {},
-   "formulaId": "2",
-   "id": "2",
+   "formulaId": "3",
+   "id": "3",
    "measures": [
     {
      "fieldName": "__count",
@@ -120,7 +184,7 @@
    "rows": [],
    "type": "ODOO"
   },
-  "3": {
+  "4": {
    "columns": [],
    "context": {},
    "domain": [
@@ -136,8 +200,8 @@
     ]
    ],
    "fieldMatching": {},
-   "formulaId": "3",
-   "id": "3",
+   "formulaId": "4",
+   "id": "4",
    "measures": [
     {
      "fieldName": "__count",
@@ -149,7 +213,7 @@
    "rows": [],
    "type": "ODOO"
   },
-  "4": {
+  "5": {
    "columns": [],
    "context": {},
    "domain": [
@@ -165,8 +229,8 @@
     ]
    ],
    "fieldMatching": {},
-   "formulaId": "4",
-   "id": "4",
+   "formulaId": "5",
+   "id": "5",
    "measures": [
     {
      "fieldName": "__count",
@@ -178,7 +242,7 @@
    "rows": [],
    "type": "ODOO"
   },
-  "5": {
+  "6": {
    "columns": [],
    "context": {},
    "domain": [
@@ -194,11 +258,16 @@
       "draft",
       "sent"
      ]
+    ],
+    [
+     "pan_is_cart",
+     "=",
+     false
     ]
    ],
    "fieldMatching": {},
-   "formulaId": "5",
-   "id": "5",
+   "formulaId": "6",
+   "id": "6",
    "measures": [
     {
      "fieldName": "__count",
@@ -208,94 +277,6 @@
    "model": "sale.order",
    "name": "Open quotations",
    "rows": [],
-   "type": "ODOO"
-  },
-  "6": {
-   "columns": [],
-   "context": {},
-   "domain": [
-    [
-     "state",
-     "=",
-     "sale"
-    ]
-   ],
-   "fieldMatching": {
-    "ebb54e04-6c7e-599c-93d2-cd7984bdc1d3": {
-     "chain": "date",
-     "offset": 0,
-     "type": "date"
-    }
-   },
-   "formulaId": "6",
-   "id": "6",
-   "measures": [
-    {
-     "fieldName": "price",
-     "id": "price",
-     "userDefinedName": "Revenue"
-    },
-    {
-     "fieldName": "quantity",
-     "id": "quantity"
-    }
-   ],
-   "model": "pan.rental.report",
-   "name": "Top products",
-   "rows": [
-    {
-     "fieldName": "product_id"
-    }
-   ],
-   "sortedColumn": {
-    "domain": [],
-    "measure": "price",
-    "order": "desc"
-   },
-   "type": "ODOO"
-  },
-  "7": {
-   "columns": [],
-   "context": {},
-   "domain": [
-    [
-     "state",
-     "=",
-     "sale"
-    ]
-   ],
-   "fieldMatching": {
-    "ebb54e04-6c7e-599c-93d2-cd7984bdc1d3": {
-     "chain": "date",
-     "offset": 0,
-     "type": "date"
-    }
-   },
-   "formulaId": "7",
-   "id": "7",
-   "measures": [
-    {
-     "fieldName": "price",
-     "id": "price",
-     "userDefinedName": "Revenue"
-    },
-    {
-     "fieldName": "quantity",
-     "id": "quantity"
-    }
-   ],
-   "model": "pan.rental.report",
-   "name": "Top customers",
-   "rows": [
-    {
-     "fieldName": "partner_id"
-    }
-   ],
-   "sortedColumn": {
-    "domain": [],
-    "measure": "price",
-    "order": "desc"
-   },
    "type": "ODOO"
   }
  },
@@ -320,9 +301,8 @@
    },
    "cells": {
     "A18": "=_t(\"Top products\")",
-    "A19": "=PIVOT(6, 10, FALSE, FALSE)",
-    "A2": "[Rental revenue by month](odoo://view/{\"viewType\":\"graph\",\"action\":{\"domain\":[[\"state\",\"=\",\"sale\"]],\"context\":{\"group_by\":[\"date:month\"]},\"modelName\":\"pan.rental.report\",\"views\":[[false,\"graph\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Rental revenue by month\"})",
-    "A32": "[Next pick-ups and returns](odoo://view/{\"viewType\":\"list\",\"action\":{\"domain\":[[\"pan_is_rental\",\"=\",true],[\"pan_rental_status\",\"in\",[\"pickup\",\"return\"]]],\"context\":{},\"modelName\":\"sale.order\",\"views\":[[false,\"list\"],[false,\"form\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Next pick-ups and returns\"})",
+    "A19": "=PIVOT(1, 10, FALSE, FALSE)",
+    "A32": "[Pick-ups and returns](odoo://view/{\"viewType\":\"list\",\"action\":{\"domain\":[[\"pan_is_rental\",\"=\",true],[\"pan_rental_status\",\"in\",[\"pickup\",\"return\"]]],\"context\":{},\"modelName\":\"sale.order\",\"views\":[[false,\"list\"],[false,\"form\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Pick-ups and returns\"})",
     "A33": "=ODOO.LIST.HEADER(1, \"pan_next_action_date\", _t(\"Planned\"))",
     "A34": "=ODOO.LIST(1,1,\"pan_next_action_date\")",
     "A35": "=ODOO.LIST(1,2,\"pan_next_action_date\")",
@@ -368,7 +348,7 @@
     "D42": "=ODOO.LIST(1,9,\"pan_rental_status\")",
     "D43": "=ODOO.LIST(1,10,\"pan_rental_status\")",
     "E18": "=_t(\"Top customers\")",
-    "E19": "=PIVOT(7, 10, FALSE, FALSE)",
+    "E19": "=PIVOT(2, 10, FALSE, FALSE)",
     "E33": "=ODOO.LIST.HEADER(1, \"user_id\")",
     "E34": "=ODOO.LIST(1,1,\"user_id\")",
     "E35": "=ODOO.LIST(1,2,\"user_id\")",
@@ -593,24 +573,27 @@
       "stacked": false,
       "title": {
        "bold": true,
-       "color": "#434343",
+       "color": "#01666b",
+       "fontSize": 18,
        "text": "Rental revenue by month"
       },
       "type": "odoo_line",
       "verticalAxisPosition": "left"
      },
-     "height": 330,
+     "height": 370,
      "id": "94ead6c0-6f3b-5315-adab-af9570a2e18b",
      "offset": {
       "x": 0,
       "y": 8
      },
-     "row": 2,
+     "row": 1,
      "tag": "chart",
      "width": 1090
     }
    ],
-   "formats": {},
+   "formats": {
+    "A34:A43": 2
+   },
    "headerGroups": {
     "COL": [],
     "ROW": []
@@ -636,8 +619,8 @@
    },
    "styles": {
     "A18": 1,
-    "A2": 1,
     "A32": 1,
+    "A34:A43": 4,
     "E18": 1
    },
    "tables": [
@@ -670,18 +653,24 @@
     "A6": "=_t(\"Open quotations\")",
     "B1": "=_t(\"Value\")",
     "B2": "=PIVOT.VALUE(1,\"price\")",
-    "B3": "=PIVOT.VALUE(2,\"__count\")",
-    "B4": "=PIVOT.VALUE(3,\"__count\")",
-    "B5": "=PIVOT.VALUE(4,\"__count\")",
-    "B6": "=PIVOT.VALUE(5,\"__count\")",
+    "B3": "=PIVOT.VALUE(3,\"__count\")",
+    "B4": "=PIVOT.VALUE(4,\"__count\")",
+    "B5": "=PIVOT.VALUE(5,\"__count\")",
+    "B6": "=PIVOT.VALUE(6,\"__count\")",
     "C1": "=_t(\"Shown\")",
     "C2": "=FORMAT.LARGE.NUMBER(B2)",
     "C3": "=FORMAT.LARGE.NUMBER(B3)",
     "C4": "=FORMAT.LARGE.NUMBER(B4)",
     "C5": "=FORMAT.LARGE.NUMBER(B5)",
-    "C6": "=FORMAT.LARGE.NUMBER(B6)"
+    "C6": "=FORMAT.LARGE.NUMBER(B6)",
+    "E1": "=_t(\"Product\")",
+    "E2": "=_t(\"Customer\")",
+    "F1": "=_t(\"Revenue\")",
+    "F2": "=_t(\"Revenue\")",
+    "G1": "=_t(\"Orders\")",
+    "G2": "=_t(\"Orders\")"
    },
-   "colNumber": 3,
+   "colNumber": 5,
    "cols": {
     "0": {
      "size": 220
@@ -690,6 +679,9 @@
      "size": 140
     },
     "2": {
+     "size": 140
+    },
+    "4": {
      "size": 140
     }
    },
@@ -727,6 +719,9 @@
   },
   "3": {
    "fillColor": "#f2f2f2"
+  },
+  "4": {
+   "align": "left"
   }
  },
  "uniqueFigureIds": true,

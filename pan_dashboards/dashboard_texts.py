@@ -8,7 +8,7 @@ the titles of charts and cards, and the filters. The browser looks them up when 
 shows a dashboard that has an external id of that module.
 
 Two functions for the rest, with the same translations (`words`). Only a text that
-is exactly ours has one: what somebody typed stays as it is.
+is exactly ours has one: what somebody typed stays as it is. `localize` does the days.
 """
 
 import json
@@ -16,6 +16,8 @@ import re
 
 from odoo.tools.translate import code_translations
 
+# The formats of a day and of a day with its time in our files.
+DAY, MINUTE = "mm/dd/yyyy", "mm/dd/yyyy hh:mm"
 LINK = re.compile(r"\[(.+)\]\(odoo://view/(.+)\)")
 TERM = re.compile(r'_t\("([^"]*)"\)')
 
@@ -69,8 +71,22 @@ def translate_names(book, words):
                 view = json.loads(link[2])
             except ValueError:
                 continue  # typed by hand
+            if view.get("name") not in words:
+                continue
             say(view, "name")
             cells[place] = f"[{link[1]}](odoo://view/{json.dumps(view)})"
+
+
+def localize(book, locale):
+    """A day and a time the way the reader writes them. Only the two formats of our
+    files: one that somebody chose stays."""
+    if not locale:
+        return
+    day, time = locale["dateFormat"], locale["timeFormat"].replace(":ss", "")
+    own = {DAY: day, MINUTE: f"{day} {time}"}
+    formats = book.get("formats") or {}
+    for key, format_ in formats.items():
+        formats[key] = own.get(format_, format_)
 
 
 def translate_all(book, words):

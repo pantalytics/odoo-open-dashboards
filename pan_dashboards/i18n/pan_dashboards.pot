@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20261223\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 04:36+0000\n"
-"PO-Revision-Date: 2026-12-27 04:36+0000\n"
+"POT-Creation-Date: 2026-12-27 06:21+0000\n"
+"PO-Revision-Date: 2026-12-27 06:21+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -112,6 +112,8 @@ msgid "9 months ago"
 msgstr ""
 
 #. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/finance_dashboard.json:0
 #: model:ir.model,name:pan_dashboards.model_account_account
 #: model:ir.model.fields,field_description:pan_dashboards.field_pan_dashboards_profit__account_id
 #: model_terms:ir.ui.view,arch_db:pan_dashboards.pan_dashboards_profit_view_search
@@ -162,6 +164,12 @@ msgstr ""
 #. module: pan_dashboards
 #. odoo-javascript
 #: code:addons/pan_dashboards/data/dashboards/finance_dashboard.json:0
+msgid "Bills"
+msgstr ""
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/finance_dashboard.json:0
 msgid "Bills by due date"
 msgstr ""
 
@@ -202,6 +210,18 @@ msgstr ""
 #: code:addons/pan_dashboards/data/dashboards/helpdesk_dashboard.json:0
 #: code:addons/pan_dashboards/data/dashboards/helpdesk_sla_dashboard.json:0
 msgid "By team"
+msgstr ""
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/planning_dashboard.json:0
+msgid "By week"
+msgstr ""
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/marketing_dashboard.json:0
+msgid "Campaign"
 msgstr ""
 
 #. module: pan_dashboards
@@ -287,12 +307,6 @@ msgstr ""
 
 #. module: pan_dashboards
 #. odoo-javascript
-#: code:addons/pan_dashboards/data/dashboards/planning_dashboard.json:0
-msgid "Contract hours"
-msgstr ""
-
-#. module: pan_dashboards
-#. odoo-javascript
 #. odoo-python
 #: code:addons/pan_dashboards/data/dashboards/contracts_dashboard.json:0
 #: code:addons/pan_dashboards/models/spreadsheet_dashboard.py:0
@@ -324,6 +338,11 @@ msgid "Currency"
 msgstr ""
 
 #. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/contracts_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/receivables_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/rental_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/sales_dashboard.json:0
 #: model:ir.model.fields,field_description:pan_dashboards.field_pan_dashboards_receivable__partner_id
 #: model_terms:ir.ui.view,arch_db:pan_dashboards.pan_dashboards_receivable_view_search
 msgid "Customer"
@@ -402,6 +421,8 @@ msgid "Display Name"
 msgstr ""
 
 #. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/finance_dashboard.json:0
 #: model:ir.model.fields,field_description:pan_dashboards.field_pan_dashboards_payable__due
 #: model_terms:ir.ui.view,arch_db:pan_dashboards.pan_dashboards_payable_view_search
 msgid "Due"
@@ -420,6 +441,14 @@ msgstr ""
 
 #. module: pan_dashboards
 #. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/planning_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/timesheets_dashboard.json:0
+msgid "Employee"
+msgstr ""
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/planning_dashboard.json:0
 #: code:addons/pan_dashboards/data/dashboards/timesheets_dashboard.json:0
 msgid "Employees"
 msgstr ""
@@ -530,15 +559,11 @@ msgid "Income"
 msgstr ""
 
 #. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/finance_dashboard.json:0
 #: model:ir.model,name:pan_dashboards.model_pan_dashboards_profit
 #: model_terms:ir.ui.view,arch_db:pan_dashboards.pan_dashboards_profit_view_graph
 msgid "Income and expenses"
-msgstr ""
-
-#. module: pan_dashboards
-#. odoo-javascript
-#: code:addons/pan_dashboards/data/dashboards/finance_dashboard.json:0
-msgid "Income and expenses by month"
 msgstr ""
 
 #. module: pan_dashboards
@@ -740,12 +765,6 @@ msgstr ""
 
 #. module: pan_dashboards
 #. odoo-javascript
-#: code:addons/pan_dashboards/data/dashboards/rental_dashboard.json:0
-msgid "Next pick-ups and returns"
-msgstr ""
-
-#. module: pan_dashboards
-#. odoo-javascript
 #: code:addons/pan_dashboards/static/src/bundle/change_sender.esm.js:0
 msgid ""
 "No connection to the server. Your last changes are not stored yet: keep this"
@@ -779,6 +798,8 @@ msgstr ""
 
 #. module: pan_dashboards
 #. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/helpdesk_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/helpdesk_sla_dashboard.json:0
 #: code:addons/pan_dashboards/data/dashboards/receivables_dashboard.json:0
 #: model:ir.model.fields,field_description:pan_dashboards.field_pan_dashboards_receivable__amount_residual
 #: model_terms:ir.ui.view,arch_db:pan_dashboards.pan_dashboards_receivable_view_list
@@ -892,6 +913,9 @@ msgstr ""
 
 #. module: pan_dashboards
 #. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/manufacturing_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/manufacturing_quality_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/rental_dashboard.json:0
 #: code:addons/pan_dashboards/data/dashboards/sales_dashboard.json:0
 msgid "Orders"
 msgstr ""
@@ -1018,6 +1042,12 @@ msgstr ""
 #. module: pan_dashboards
 #. odoo-javascript
 #: code:addons/pan_dashboards/data/dashboards/rental_dashboard.json:0
+msgid "Pick-ups and returns"
+msgstr ""
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/rental_dashboard.json:0
 msgid "Picked-up"
 msgstr ""
 
@@ -1028,12 +1058,6 @@ msgstr ""
 #: code:addons/pan_dashboards/models/spreadsheet_dashboard.py:0
 #: model:spreadsheet.dashboard,name:pan_dashboards.dashboard_crm
 msgid "Pipeline"
-msgstr ""
-
-#. module: pan_dashboards
-#. odoo-javascript
-#: code:addons/pan_dashboards/data/dashboards/crm_dashboard.json:0
-msgid "Pipeline by stage"
 msgstr ""
 
 #. module: pan_dashboards
@@ -1063,6 +1087,29 @@ msgid ""
 msgstr ""
 
 #. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/helpdesk_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/helpdesk_sla_dashboard.json:0
+msgid "Priority"
+msgstr ""
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/contracts_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/manufacturing_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/manufacturing_quality_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/rental_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/sales_dashboard.json:0
+msgid "Product"
+msgstr ""
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/timesheets_dashboard.json:0
+msgid "Project"
+msgstr ""
+
+#. module: pan_dashboards
 #: model:mis.report.kpi,description:pan_dashboards.mis_kpi_cash_receivable
 msgid "Receivable from customers"
 msgstr ""
@@ -1074,8 +1121,6 @@ msgid "Receivable of the DSO"
 msgstr ""
 
 #. module: pan_dashboards
-#. odoo-javascript
-#: code:addons/pan_dashboards/data/dashboards/receivables_dashboard.json:0
 #: model:ir.actions.act_window,name:pan_dashboards.pan_dashboards_receivable_action
 #: model:ir.ui.menu,name:pan_dashboards.pan_dashboards_receivable_menu
 #: model_terms:ir.ui.view,arch_db:pan_dashboards.pan_dashboards_receivable_view_pivot
@@ -1134,6 +1179,7 @@ msgstr ""
 
 #. module: pan_dashboards
 #. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/rental_dashboard.json:0
 #: code:addons/pan_dashboards/data/dashboards/sales_dashboard.json:0
 #: model:mis.report.kpi,description:pan_dashboards.mis_kpi_pl_revenue
 msgid "Revenue"
@@ -1154,13 +1200,13 @@ msgstr ""
 #. module: pan_dashboards
 #. odoo-javascript
 #: code:addons/pan_dashboards/data/dashboards/contracts_dashboard.json:0
-msgid "Revenue per month, last 12 months"
+msgid "Revenue per year"
 msgstr ""
 
 #. module: pan_dashboards
 #. odoo-javascript
 #: code:addons/pan_dashboards/data/dashboards/contracts_dashboard.json:0
-msgid "Revenue per year"
+msgid "Revenue, last 12 months"
 msgstr ""
 
 #. module: pan_dashboards
@@ -1196,6 +1242,12 @@ msgstr ""
 
 #. module: pan_dashboards
 #. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/crm_dashboard.json:0
+msgid "Salesperson"
+msgstr ""
+
+#. module: pan_dashboards
+#. odoo-javascript
 #: code:addons/pan_dashboards/data/dashboards/marketing_dashboard.json:0
 msgid "Sent"
 msgstr ""
@@ -1210,6 +1262,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pan_dashboards/data/dashboards/planning_dashboard.json:0
 msgid "Shift hours by role"
+msgstr ""
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/planning_dashboard.json:0
+msgid "Shifts"
 msgstr ""
 
 #. module: pan_dashboards
@@ -1254,6 +1312,12 @@ msgstr ""
 #. module: pan_dashboards
 #. odoo-javascript
 #: code:addons/pan_dashboards/data/dashboards/crm_dashboard.json:0
+msgid "Stage"
+msgstr ""
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/crm_dashboard.json:0
 msgid "Stages"
 msgstr ""
 
@@ -1261,6 +1325,13 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pan_dashboards/static/src/bundle/spreadsheet_renderer.esm.js:0
 msgid "Stay"
+msgstr ""
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/helpdesk_dashboard.json:0
+#: code:addons/pan_dashboards/data/dashboards/helpdesk_sla_dashboard.json:0
+msgid "Team"
 msgstr ""
 
 #. module: pan_dashboards
@@ -1405,6 +1476,12 @@ msgstr ""
 
 #. module: pan_dashboards
 #. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/planning_dashboard.json:0
+msgid "Week"
+msgstr ""
+
+#. module: pan_dashboards
+#. odoo-javascript
 #: code:addons/pan_dashboards/data/dashboards/crm_dashboard.json:0
 msgid "Weighted pipeline"
 msgstr ""
@@ -1423,12 +1500,6 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pan_dashboards/data/dashboards/crm_dashboard.json:0
 msgid "Won"
-msgstr ""
-
-#. module: pan_dashboards
-#. odoo-javascript
-#: code:addons/pan_dashboards/data/dashboards/crm_dashboard.json:0
-msgid "Won by month"
 msgstr ""
 
 #. module: pan_dashboards

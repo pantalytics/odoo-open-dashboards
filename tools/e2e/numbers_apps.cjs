@@ -49,7 +49,7 @@ module.exports = ({one, sql, rate, during, today, zone}) => {
                     },
                 ],
                 charts: {
-                    "Income and expenses by month": [
+                    "Income and expenses": [
                         ...sql(`SELECT -SUM(${amount}) ${income} GROUP BY date_trunc('month', l.date)`),
                         ...sql(`SELECT SUM(${amount}) ${expenses} GROUP BY date_trunc('month', l.date)`),
                     ],
@@ -101,7 +101,7 @@ module.exports = ({one, sql, rate, during, today, zone}) => {
                     },
                 ],
                 charts: {
-                    "Revenue per month, last 12 months": months.map((m) => [
+                    "Revenue, last 12 months": months.map((m) => [
                         one(`SELECT SUM(${amount}) ${m}`),
                     ]),
                 },
@@ -137,13 +137,13 @@ module.exports = ({one, sql, rate, during, today, zone}) => {
                     {
                         at: "A20",
                         width: 3,
-                        rows: sql(`SELECT SUM(${price}), SUM(l.product_uom_qty * ${shared}) ${rented}
+                        rows: sql(`SELECT SUM(${price}), COUNT(DISTINCT o.id) ${rented}
                             GROUP BY l.product_id ORDER BY 1 DESC LIMIT 10`),
                     },
                     {
                         at: "E20",
                         width: 3,
-                        rows: sql(`SELECT SUM(${price}), SUM(l.product_uom_qty * ${shared}) ${rented}
+                        rows: sql(`SELECT SUM(${price}), COUNT(DISTINCT o.id) ${rented}
                             GROUP BY o.partner_id ORDER BY 1 DESC LIMIT 10`),
                     },
                 ],
@@ -190,7 +190,9 @@ module.exports = ({one, sql, rate, during, today, zone}) => {
             const all = `${from} AND ${during("s.start", p)}`;
             const work = `${all} AND r.resource_type IS DISTINCT FROM 'material'`;
             const week = `date_trunc('week', s.start AT TIME ZONE 'UTC' AT TIME ZONE r.tz)::date`;
-            const weeks = `FROM (SELECT s.resource_id, SUM(s.allocated_hours) AS planned,
+            const planned = `${all} AND r.resource_type = 'user'`;
+            const coming = `${all} AND (s.start AT TIME ZONE 'UTC' AT TIME ZONE '${zone}')::date >= date '${today()}'`;
+            const weeks = `FROM (SELECT s.resource_id, ${week} AS week, SUM(s.allocated_hours) AS planned,
                     MAX(k.hours_per_week) AS contract
                 FROM pan_planning_shift s JOIN resource_resource r ON r.id = s.resource_id
                 LEFT JOIN resource_calendar k ON k.id = r.calendar_id
@@ -199,17 +201,23 @@ module.exports = ({one, sql, rate, during, today, zone}) => {
                 GROUP BY s.resource_id, s.company_id, ${week}) w`;
             return {
                 figures: {
-                    "Planned hours": one(`SELECT SUM(w.planned) ${weeks}`),
-                    "Contract hours": one(`SELECT SUM(w.contract) ${weeks}`),
-                    "Open shifts": one(`SELECT COUNT(*) ${all} AND s.resource_id IS NULL`),
-                    "Shifts not published": one(`SELECT COUNT(*) ${all} AND s.state = 'draft'`),
+                    "Planned hours": one(`SELECT SUM(s.allocated_hours) ${planned}`),
+                    Employees: one(`SELECT COUNT(DISTINCT s.employee_id) ${planned}`),
+                    "Open shifts": one(`SELECT COUNT(*) ${coming} AND s.resource_id IS NULL`),
+                    "Shifts not published": one(`SELECT COUNT(*) ${coming} AND s.state = 'draft'`),
                 },
                 tables: [
                     {
                         at: "E4",
+                        width: 3,
+                        rows: sql(`SELECT SUM(s.allocated_hours), COUNT(*) ${planned}
+                            GROUP BY s.employee_id ORDER BY 1 DESC, MIN(r.name) LIMIT 7`),
+                    },
+                    {
+                        at: "E13",
                         width: 4,
                         rows: sql(`SELECT SUM(w.planned), SUM(w.contract), SUM(w.planned) - SUM(w.contract)
-                            ${weeks} GROUP BY w.resource_id ORDER BY 1 DESC LIMIT 10`),
+                            ${weeks} GROUP BY w.week ORDER BY w.week DESC LIMIT 5`),
                     },
                 ],
                 charts: {
@@ -220,8 +228,9 @@ module.exports = ({one, sql, rate, during, today, zone}) => {
             };
         },
         timesheets(companies, p) {
-            const from = `FROM account_analytic_line l WHERE l.project_id IS NOT NULL
-                AND l.company_id IN (${companies.join(",")}) AND l.date BETWEEN '${p.from}' AND '${p.to}'`;
+            const ever = `FROM account_analytic_line l WHERE l.project_id IS NOT NULL
+                AND l.company_id IN (${companies.join(",")})`;
+            const from = `${ever} AND l.date BETWEEN '${p.from}' AND '${p.to}'`;
             const hours = `${from} AND l.pan_approval_state IN ('open', 'approved')`;
             const total = (rows) => one(`SELECT SUM(l.unit_amount) ${rows}`);
             const by = (column) => sql(`SELECT SUM(l.unit_amount) ${hours}
@@ -231,7 +240,7 @@ module.exports = ({one, sql, rate, during, today, zone}) => {
                     Hours: total(hours),
                     Employees: one(`SELECT COUNT(DISTINCT l.employee_id) ${hours}`),
                     Approved: total(`${from} AND l.pan_approval_state = 'approved'`),
-                    "To approve": total(`${from} AND l.pan_approval_state = 'open'`),
+                    "To approve": total(`${ever} AND l.pan_approval_state = 'open'`),
                 },
                 tables: [
                     {at: "A20", width: 2, rows: by("project_id")},

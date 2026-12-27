@@ -11,7 +11,10 @@
   "d3f7ea2b-e0fc-52db-ae34-1848751832ce": "crm.menu_crm_opportunities"
  },
  "customTableStyles": {},
- "formats": {},
+ "formats": {
+  "1": "mm/dd/yyyy",
+  "2": "mm/dd/yyyy hh:mm"
+ },
  "globalFilters": [
   {
    "defaultValue": "year_to_date",
@@ -171,7 +174,7 @@
     }
    ],
    "model": "crm.lead",
-   "name": "Stages",
+   "name": "Stage",
    "rows": [
     {
      "fieldName": "stage_id"
@@ -210,7 +213,7 @@
     }
    ],
    "model": "crm.lead",
-   "name": "Salespeople",
+   "name": "Salesperson",
    "rows": [
     {
      "fieldName": "user_id"
@@ -244,8 +247,6 @@
     "A37:E37": 1
    },
    "cells": {
-    "A2": "[Pipeline by stage](odoo://view/{\"viewType\":\"pivot\",\"action\":{\"domain\":[[\"type\",\"=\",\"opportunity\"],[\"won_status\",\"=\",\"pending\"]],\"context\":{\"group_by\":[\"stage_id\"]},\"modelName\":\"crm.lead\",\"views\":[[false,\"pivot\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Pipeline by stage\"})",
-    "A20": "[Won by month](odoo://view/{\"viewType\":\"graph\",\"action\":{\"domain\":[[\"type\",\"=\",\"opportunity\"],[\"won_status\",\"=\",\"won\"]],\"context\":{\"group_by\":[\"date_closed:month\"]},\"modelName\":\"crm.lead\",\"views\":[[false,\"graph\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Won by month\"})",
     "A36": "[Biggest open opportunities](odoo://view/{\"viewType\":\"list\",\"action\":{\"domain\":[[\"type\",\"=\",\"opportunity\"],[\"won_status\",\"=\",\"pending\"]],\"context\":{},\"modelName\":\"crm.lead\",\"views\":[[false,\"list\"],[false,\"form\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Biggest open opportunities\"})",
     "A37": "=ODOO.LIST.HEADER(1, \"name\", _t(\"Opportunity\"))",
     "A38": "=ODOO.LIST(1,1,\"name\")",
@@ -492,19 +493,20 @@
       "stacked": false,
       "title": {
        "bold": true,
-       "color": "#434343",
+       "color": "#01666b",
+       "fontSize": 18,
        "text": "Expected revenue by stage"
       },
       "type": "odoo_bar",
       "verticalAxisPosition": "left"
      },
-     "height": 330,
+     "height": 370,
      "id": "d3f7ea2b-e0fc-52db-ae34-1848751832ce",
      "offset": {
       "x": 0,
       "y": 8
      },
-     "row": 2,
+     "row": 1,
      "tag": "chart",
      "width": 490
     },
@@ -559,19 +561,20 @@
       "stacked": false,
       "title": {
        "bold": true,
-       "color": "#434343",
+       "color": "#01666b",
+       "fontSize": 18,
        "text": "Won revenue by month"
       },
       "type": "odoo_line",
       "verticalAxisPosition": "left"
      },
-     "height": 330,
+     "height": 370,
      "id": "82647ed0-d443-50f6-9352-cce381f3b1f4",
      "offset": {
       "x": 0,
       "y": 8
      },
-     "row": 20,
+     "row": 19,
      "tag": "chart",
      "width": 1090
     }
@@ -604,8 +607,6 @@
     }
    },
    "styles": {
-    "A2": 1,
-    "A20": 1,
     "A36": 1,
     "E12": 1,
     "E2": 1
@@ -649,9 +650,15 @@
     "C3": "=FORMAT.LARGE.NUMBER(B3)",
     "C4": "=FORMAT.LARGE.NUMBER(B4)",
     "C5": "=FORMAT.LARGE.NUMBER(B5)",
-    "C6": "=FORMAT.LARGE.NUMBER(B6)"
+    "C6": "=FORMAT.LARGE.NUMBER(B6)",
+    "E3": "=_t(\"Stage\")",
+    "E4": "=_t(\"Salesperson\")",
+    "F3": "=_t(\"Expected\")",
+    "F4": "=_t(\"Expected\")",
+    "G3": "=_t(\"Weighted pipeline\")",
+    "G4": "=_t(\"Weighted pipeline\")"
    },
-   "colNumber": 3,
+   "colNumber": 5,
    "cols": {
     "0": {
      "size": 220
@@ -660,6 +667,9 @@
      "size": 140
     },
     "2": {
+     "size": 140
+    },
+    "4": {
      "size": 140
     }
    },
@@ -697,6 +707,9 @@
   },
   "3": {
    "fillColor": "#f2f2f2"
+  },
+  "4": {
+   "align": "left"
   }
  },
  "uniqueFigureIds": true,

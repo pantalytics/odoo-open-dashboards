@@ -29,8 +29,7 @@ def finance():
     d.card("Bills to pay", to_pay, "overdue", late)
     d.figure("Transactions to match", "account.bank.statement.line", TO_MATCH)
 
-    title = "Income and expenses by month"
-    d.title("A2", title, (profit, "graph", [], {"group_by": ["date:month", "kind"]}))
+    title = "Income and expenses"
     d.chart(
         title,
         "bar",
@@ -43,7 +42,7 @@ def finance():
         period="date",
     )
     expenses = d.pivot(
-        "Largest expenses",
+        "Account",
         profit,
         EXPENSES,
         [("amount", "Expenses")],
@@ -54,10 +53,10 @@ def finance():
     d.title("A18", "Largest expenses")
     d.pivot_table("A19", expenses)
     due = d.pivot(
-        "Bills to pay",
+        "Due",
         payable,
         [],
-        [("amount_residual", "To pay"), ("__count", None)],
+        [("amount_residual", "To pay"), ("__count", "Bills")],
         rows=["due"],
     )
     d.title("E18", "Bills by due date")
@@ -91,15 +90,14 @@ def contracts():
     d.figure("Ending within 30 days", model, ENDING, "contract_id", "Contracts")
     d.figure("Invoice late", model, LATE, "contract_id", "Contracts")
 
-    title = "Revenue per month, last 12 months"
-    d.title("A2", title, (model, "graph", BY_MONTH, {"group_by": ["date:month"]}))
+    title = "Revenue, last 12 months"
     d.chart(title, "line", model, "amount", "date:month", BY_MONTH, col=0, row=2)
     measures = [("amount", "Per month"), ("contract_id", "Contracts")]
     customers = d.pivot(
-        "Top customers", model, NOW, measures, rows=["partner_id"], sort="amount"
+        "Customer", model, NOW, measures, rows=["partner_id"], sort="amount"
     )
     products = d.pivot(
-        "Top products", model, NOW, measures, rows=["product_id"], sort="amount"
+        "Product", model, NOW, measures, rows=["product_id"], sort="amount"
     )
     d.title("A18", "Top customers")
     d.pivot_table("A19", customers)

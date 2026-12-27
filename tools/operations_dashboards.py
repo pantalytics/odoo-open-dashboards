@@ -1,9 +1,14 @@
 """Rental, manufacturing (with quality), planning, timesheets and marketing campaigns."""
 
-from sheet import HALF_WIDTH, Dashboard
+from sheet import DAY, HALF_WIDTH, MINUTE, Dashboard
 
 RENTED = [["state", "=", "sale"]]
 RENTALS = [["pan_is_rental", "=", True]]
+# Not what a visitor of the website is still choosing, as in the orders of Rental.
+QUOTATIONS = RENTALS + [
+    ["pan_rental_status", "in", ["draft", "sent"]],
+    ["pan_is_cart", "=", False],
+]
 AWAY = RENTALS + [["pan_rental_status", "in", ["pickup", "return"]]]
 
 TO_MAKE = [["state", "in", ["confirmed", "progress", "to_close"]]]
@@ -12,7 +17,11 @@ CHECKED = [["state", "in", ["pass", "fail"]]]
 FAILED = [["state", "=", "fail"]]
 OPEN_ALERTS = [["is_closed", "=", False]]
 
-OPEN_SHIFTS = [["resource_id", "=", False]]
+# From today on: nobody can take a shift of last week any more.
+COMING = [["start", ">=", "today"]]
+OPEN_SHIFTS = [["resource_id", "=", False]] + COMING
+NOT_PUBLISHED = [["state", "=", "draft"]] + COMING
+PLANNED = [["resource_type", "=", "user"]]
 WORK = [["resource_type", "!=", "material"]]
 
 TIMESHEETS = [["project_id", "!=", False], ["pan_approval_state", "!=", "time_off"]]
@@ -30,17 +39,23 @@ SENT = [
 def rental():
     d = Dashboard("rental")
     report, order = "pan.rental.report", "sale.order"
-    d.figure("Rental revenue", report, RENTED, "price", "Revenue", period="date")
+    measures = [("price", "Revenue"), ("order_id:count_distinct", "Orders")]
+    rented = {"sort": "price", "period": "date"}
+    products = d.pivot(
+        "Product", report, RENTED, measures, rows=["product_id"], **rented
+    )
+    customers = d.pivot(
+        "Customer", report, RENTED, measures, rows=["partner_id"], **rented
+    )
+    # The total of the products, and no question of its own: every one goes through
+    # each day of each rental.
+    revenue, _ = d.kpi("Rental revenue", f'=PIVOT.VALUE({products},"price")')
+    d.card("Rental revenue", revenue)
     for title, status in (("Reserved", "pickup"), ("Picked-up", "return")):
         d.figure(title, order, RENTALS + [["pan_rental_status", "=", status]])
     d.figure("Late", order, RENTALS + [["pan_is_late", "=", True]])
-    d.figure(
-        "Open quotations",
-        order,
-        RENTALS + [["pan_rental_status", "in", ["draft", "sent"]]],
-    )
+    d.figure("Open quotations", order, QUOTATIONS)
     title = "Rental revenue by month"
-    d.title("A2", title, (report, "graph", RENTED, {"group_by": ["date:month"]}))
     d.chart(
         title,
         "line",
@@ -52,25 +67,6 @@ def rental():
         row=2,
         period="date",
         menu="pan_rental.menu_report",
-    )
-    measures = [("price", "Revenue"), ("quantity", None)]
-    products = d.pivot(
-        "Top products",
-        report,
-        RENTED,
-        measures,
-        rows=["product_id"],
-        sort="price",
-        period="date",
-    )
-    customers = d.pivot(
-        "Top customers",
-        report,
-        RENTED,
-        measures,
-        rows=["partner_id"],
-        sort="price",
-        period="date",
     )
     d.title("A18", "Top products")
     d.pivot_table("A19", products)
@@ -84,15 +80,22 @@ def rental():
         "pan_rental_status",
         "user_id",
     ]
+    # The late ones come first by their time.
     away = d.list(
-        "Next pick-ups and returns",
+        "Pick-ups and returns",
         order,
         AWAY,
         columns,
         [("pan_next_action_date", True)],
     )
-    d.title("A32", "Next pick-ups and returns", (order, "list", AWAY, {}))
-    d.list_table("A33", away, columns, {"pan_next_action_date": "Planned"})
+    d.title("A32", "Pick-ups and returns", (order, "list", AWAY, {}))
+    d.list_table(
+        "A33",
+        away,
+        columns,
+        {"pan_next_action_date": "Planned"},
+        formats={"pan_next_action_date": MINUTE},
+    )
     return d
 
 
@@ -115,7 +118,6 @@ def manufacturing(with_quality):
         d.figure("Open quality alerts", "pan.quality.alert", OPEN_ALERTS)
 
     title = "Orders to make by status"
-    d.title("A2", title, (order, "pivot", TO_MAKE, {"group_by": ["state"]}))
     d.chart(
         title,
         "bar",
@@ -129,7 +131,7 @@ def manufacturing(with_quality):
         menu="mrp.menu_mrp_production_action",
     )
     products = d.pivot(
-        "To make",
+        "Product",
         order,
         TO_MAKE,
         [("__count", "Orders"), ("product_uom_qty", None)],
@@ -140,10 +142,10 @@ def manufacturing(with_quality):
     d.pivot_table("E3", products, rows=5 if with_quality else 10)
     if with_quality:
         failures = d.pivot(
-            "Failed checks",
+            "Product",
             check,
             FAILED,
-            [("__count", None)],
+            [("__count", "Checks")],
             rows=["product_id"],
             sort="__count",
             **checked,
@@ -151,7 +153,6 @@ def manufacturing(with_quality):
         d.title("E10", "Failed checks", (check, "list", FAILED, {}))
         d.pivot_table("E11", failures, rows=5)
     title = "Orders done by month"
-    d.title("A18", title, (order, "graph", MADE, {"group_by": ["date_finished:month"]}))
     d.chart(
         title,
         "line",
@@ -166,7 +167,7 @@ def manufacturing(with_quality):
     columns = ["name", "product_id", "product_qty", "state", "date_deadline", "user_id"]
     first = d.list("Orders to make", order, TO_MAKE, columns, [("date_deadline", True)])
     d.title("A34", "Orders to make", (order, "list", TO_MAKE, {}))
-    d.list_table("A35", first, columns, {})
+    d.list_table("A35", first, columns, {}, formats={"date_deadline": DAY})
     return d
 
 
@@ -174,22 +175,12 @@ def planning():
     d = Dashboard("planning", period_default="this_month")
     shift, hours = "pan.planning.shift", "pan.planning.hours.report"
     start = {"period": "start", "period_type": "datetime"}
-    total = d.pivot(
-        "Planned hours",
-        hours,
-        [],
-        [("planned_hours", None), ("contract_hours", None)],
-        period="week",
-    )
-    planned, _ = d.kpi("Planned hours", f'=PIVOT.VALUE({total},"planned_hours")')
-    contract, _ = d.kpi("Contract hours", f'=PIVOT.VALUE({total},"contract_hours")')
-    d.card("Planned hours", planned)
-    d.card("Contract hours", contract)
+    d.figure("Planned hours", shift, PLANNED, "allocated_hours", **start)
+    d.figure("Employees", shift, PLANNED, "employee_id", **start)
     d.figure("Open shifts", shift, OPEN_SHIFTS, **start)
-    d.figure("Shifts not published", shift, [["state", "=", "draft"]], **start)
+    d.figure("Shifts not published", shift, NOT_PUBLISHED, **start)
 
     title = "Shift hours by role"
-    d.title("A2", title, (shift, "pivot", WORK, {"group_by": ["role_id"]}))
     d.chart(
         title,
         "bar",
@@ -203,18 +194,28 @@ def planning():
         **start,
     )
     people = d.pivot(
-        "By employee",
+        "Employee",
+        shift,
+        PLANNED,
+        [("allocated_hours", "Planned hours"), ("__count", "Shifts")],
+        rows=["employee_id"],
+        sort="allocated_hours",
+        **start,
+    )
+    d.title("E2", "By employee")
+    d.pivot_table("E3", people, rows=7)
+    # The hours of a contract are per week: beside the whole weeks, not those of a month.
+    weeks = d.pivot(
+        "Week",
         hours,
         [],
         [("planned_hours", None), ("contract_hours", None), ("difference", None)],
-        rows=["employee_id"],
-        sort="planned_hours",
+        rows=["week:week"],
         period="week",
     )
-    d.title("E2", "By employee")
-    d.pivot_table("E3", people)
+    d.title("E11", "By week")
+    d.pivot_table("E12", weeks, rows=5)
     title = "Shift hours by day"
-    d.title("A18", title, (shift, "graph", WORK, {"group_by": ["start:day"]}))
     d.chart(
         title,
         "line",
@@ -232,7 +233,7 @@ def planning():
         "Open shifts", shift, OPEN_SHIFTS, columns, [("start", True)], **start
     )
     d.title("A34", "Open shifts", (shift, "list", OPEN_SHIFTS, {}))
-    d.list_table("A35", open_, columns, {})
+    d.list_table("A35", open_, columns, {}, formats={"start": MINUTE})
     return d
 
 
@@ -250,11 +251,11 @@ def timesheets():
     people, _ = d.kpi("Employees", f'=PIVOT.VALUE({hours},"employee_id")')
     d.card("Hours", total)
     d.figure("Approved", line, APPROVED, "unit_amount", "Hours", period="date")
-    d.figure("To approve", line, TO_APPROVE, "unit_amount", "Hours", period="date")
     d.card("Employees", people)
+    # All of it: the hours of December are to approve in January too.
+    d.figure("To approve", line, TO_APPROVE, "unit_amount", "Hours")
 
     title = "Hours by month"
-    d.title("A2", title, (line, "graph", TIMESHEETS, {"group_by": ["date:month"]}))
     d.chart(
         title,
         "line",
@@ -267,12 +268,12 @@ def timesheets():
         period="date",
         menu="hr_timesheet.timesheet_menu_report_timesheet_by_project",
     )
-    for cell, table, title, field in (
-        ("A18", "A19", "By project", "project_id"),
-        ("E18", "E19", "By employee", "employee_id"),
+    for cell, table, title, name, field in (
+        ("A18", "A19", "By project", "Project", "project_id"),
+        ("E18", "E19", "By employee", "Employee", "employee_id"),
     ):
         pid = d.pivot(
-            title,
+            name,
             line,
             TIMESHEETS,
             [("unit_amount", "Hours")],
@@ -289,7 +290,6 @@ def timesheets():
         TO_APPROVE,
         columns,
         [("date", True), ("id", True)],
-        period="date",
     )
     d.title("A32", "To approve", (line, "list", TO_APPROVE, {}))
     d.list_table("A33", oldest, columns, {"unit_amount": "Hours"})
@@ -320,7 +320,6 @@ def marketing():
         d.share(title, f"{title} (%)", count, sent)
 
     title = "Mails sent by month"
-    d.title("A2", title, (step, "graph", SENT, {"group_by": ["processed_on:month"]}))
     d.chart(
         title,
         "line",
@@ -334,7 +333,7 @@ def marketing():
         **sent_in,
     )
     campaigns = d.pivot(
-        "By campaign",
+        "Campaign",
         step,
         SENT,
         measures,

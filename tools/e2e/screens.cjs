@@ -27,10 +27,13 @@ const CARDS = {
 };
 const KEYS = Object.keys(CARDS);
 // In the editor the head of a pivot says what its panel says: the name as it is stored.
-const HEADERS = ["Revenue", "Expected", "Weighted pipeline", "Overdue", "Top customers",
-    "Top products", "Top debtors", "Stages", "Salespeople", "By team", "By priority", "Largest expenses",
-    "Bills to pay", "To pay", "Expenses", "Per month", "Contracts", "To make", "Orders", "Failed checks",
-    "By employee", "By project", "Hours", "By campaign", "Sent", "Opened", "Clicked"];
+const HEADERS = ["Revenue", "Expected", "Weighted pipeline", "Overdue", "Customer", "Product",
+    "Stage", "Salesperson", "Team", "Priority", "Account", "Due", "Bills", "To pay", "Expenses",
+    "Per month", "Contracts", "Orders", "Checks", "Employee", "Planned hours", "Shifts", "Week",
+    "Project", "Hours", "Campaign", "Sent", "Opened", "Clicked"];
+// How Dutch writes a day, and a day with its time.
+const DAY = /^\d\d-\d\d-\d{4}$/;
+const MINUTE = /^\d\d-\d\d-\d{4} \d\d:\d\d$/;
 const tmp = e2e.folder();
 
 /** The view links on the first sheet: {title: cell}. */
@@ -299,8 +302,38 @@ const TESTS = {
             const at = (col) => getters.getEvaluatedCell({sheetId, col, row: 35}).formattedValue;
             return [at(2), at(4)];
         });
-        same(`the date ${shown[0]}`, /^\d\d-\d\d-\d{4}$/.test(shown[0]), true);
+        same(`the date ${shown[0]}`, DAY.test(shown[0]), true);
         same(`the amount ${shown[1]}`, /\d,\d\d/.test(shown[1]), true);
+        same("no errors", page.errors, []);
+    },
+    async "Dutch: a deadline is a day, a shift and a pick-up have their time, of the reader"() {
+        const page = await e2e.user("e2e_dutch", {companies: [id.dollar], timezoneId: "Europe/Amsterdam"});
+        for (const [key, col, row, format, column, from] of [
+            ["manufacturing", 4, 35, DAY, "date_deadline", `mrp_production
+                WHERE state IN ('confirmed', 'progress', 'to_close')`],
+            ["planning", 0, 35, MINUTE, "start", `pan_planning_shift
+                WHERE resource_id IS NULL AND start >= date_trunc('day', now())`],
+            ["rental", 0, 33, MINUTE, "pan_next_action_date", `sale_order
+                WHERE pan_rental_status IN ('pickup', 'return')`],
+        ]) {
+            await e2e.openDashboard(page, id[key]);
+            if (key === "planning") {
+                await e2e.period(page, undefined);
+            }
+            const shown = await page.evaluate(
+                ([c, r]) => {
+                    const {getters} = window.sheet;
+                    const [sheetId] = getters.getSheetIds();
+                    return getters.getEvaluatedCell({sheetId, col: c, row: r}).formattedValue;
+                },
+                [col, row]
+            );
+            same(`${key}: ${shown}`, format.test(shown), true);
+            const pattern = format === DAY ? "DD-MM-YYYY" : "DD-MM-YYYY HH24:MI";
+            const [[wanted]] = sql(`SELECT to_char(MIN(${column}) AT TIME ZONE 'UTC'
+                AT TIME ZONE 'Europe/Amsterdam', '${pattern}') FROM ${from} AND company_id = ${id.dollar}`);
+            same(`${key}: the first`, shown, wanted);
+        }
         same("no errors", page.errors, []);
     },
     async "Dutch: every text of ours, open, in the editor and in a shared copy"() {
@@ -330,6 +363,21 @@ const TESTS = {
         }
         same("no errors", page.errors, []);
     },
+    async "one request that does not arrive: the figure comes all the same"() {
+        const page = await e2e.user("e2e_boss", {companies: [id.dollar]});
+        let lost = 0;
+        await page.route("**/account.bank.statement.line/formatted_read_grouping_sets", (route) =>
+            lost++ ? route.continue() : route.abort("connectionreset")
+        );
+        await e2e.openDashboard(page, id.finance);
+        same("one was lost", lost > 0, true);
+        const found = await e2e.figures(page);
+        const [[wanted]] = sql(`SELECT COUNT(*) FROM account_bank_statement_line s
+            JOIN account_move m ON m.id = s.move_id
+            WHERE NOT s.is_reconciled AND m.state = 'posted' AND s.company_id = ${id.dollar}`);
+        same("the figure", found["Transactions to match"], Number(wanted));
+        same("no errors in cells", await e2e.errorsIn(page), []);
+    },
     async "the connection is gone while the period is changed"() {
         const page = await e2e.user("e2e_boss", {companies: [id.dollar]});
         await e2e.openDashboard(page, id.sales);
@@ -342,7 +390,8 @@ const TESTS = {
                 value: {type: "relative", period: "last_90_days"},
             });
         });
-        await page.waitForTimeout(3000);
+        // It is asked again for five seconds first.
+        await page.waitForTimeout(7000);
         await e2e.shot(page, "dashboard-offline");
         const during = await e2e.figures(page);
         same("no old figure under the new period", during.Revenue === before.Revenue, false);

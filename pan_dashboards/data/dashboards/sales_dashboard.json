@@ -11,7 +11,10 @@
   "47725a6c-5067-5126-b9de-038ab7ff3478": "sale.menu_reporting_sales"
  },
  "customTableStyles": {},
- "formats": {},
+ "formats": {
+  "1": "mm/dd/yyyy",
+  "2": "mm/dd/yyyy hh:mm"
+ },
  "globalFilters": [
   {
    "defaultValue": "year_to_date",
@@ -159,7 +162,7 @@
     }
    ],
    "model": "sale.report",
-   "name": "Top customers",
+   "name": "Customer",
    "rows": [
     {
      "fieldName": "partner_id"
@@ -208,7 +211,7 @@
     }
    ],
    "model": "sale.report",
-   "name": "Top products",
+   "name": "Product",
    "rows": [
     {
      "fieldName": "product_id"
@@ -244,7 +247,6 @@
    "cells": {
     "A18": "=_t(\"Top customers\")",
     "A19": "=PIVOT(3, 10, FALSE, FALSE)",
-    "A2": "[Revenue by month](odoo://view/{\"viewType\":\"graph\",\"action\":{\"domain\":[[\"state\",\"=\",\"sale\"]],\"context\":{\"group_by\":[\"date:month\"]},\"modelName\":\"sale.report\",\"views\":[[false,\"graph\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Revenue by month\"})",
     "A32": "[Open quotations](odoo://view/{\"viewType\":\"list\",\"action\":{\"domain\":[[\"state\",\"in\",[\"draft\",\"sent\"]]],\"context\":{},\"modelName\":\"sale.order\",\"views\":[[false,\"list\"],[false,\"form\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Open quotations\"})",
     "A33": "=ODOO.LIST.HEADER(1, \"name\")",
     "A34": "=ODOO.LIST(1,1,\"name\")",
@@ -493,19 +495,20 @@
       "stacked": false,
       "title": {
        "bold": true,
-       "color": "#434343",
+       "color": "#01666b",
+       "fontSize": 18,
        "text": "Revenue by month"
       },
       "type": "odoo_line",
       "verticalAxisPosition": "left"
      },
-     "height": 330,
+     "height": 370,
      "id": "47725a6c-5067-5126-b9de-038ab7ff3478",
      "offset": {
       "x": 0,
       "y": 8
      },
-     "row": 2,
+     "row": 1,
      "tag": "chart",
      "width": 1090
     }
@@ -536,7 +539,6 @@
    },
    "styles": {
     "A18": 1,
-    "A2": 1,
     "A32": 1,
     "E18": 1
    },
@@ -579,9 +581,14 @@
     "C3": "=FORMAT.LARGE.NUMBER(B3)",
     "C4": "=FORMAT.LARGE.NUMBER(B4)",
     "C5": "=FORMAT.LARGE.NUMBER(B5)",
-    "C6": "=FORMAT.LARGE.NUMBER(B6)"
+    "C6": "=FORMAT.LARGE.NUMBER(B6)",
+    "E3": "=_t(\"Customer\")",
+    "E4": "=_t(\"Product\")",
+    "F3": "=_t(\"Revenue\")",
+    "F4": "=_t(\"Revenue\")",
+    "G3": "=_t(\"Orders\")"
    },
-   "colNumber": 3,
+   "colNumber": 5,
    "cols": {
     "0": {
      "size": 220
@@ -590,6 +597,9 @@
      "size": 140
     },
     "2": {
+     "size": 140
+    },
+    "4": {
      "size": 140
     }
    },
@@ -627,6 +637,9 @@
   },
   "3": {
    "fillColor": "#f2f2f2"
+  },
+  "4": {
+   "align": "left"
   }
  },
  "uniqueFigureIds": true,

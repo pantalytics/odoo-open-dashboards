@@ -9,7 +9,10 @@
  },
  "chartOdooMenusReferences": {},
  "customTableStyles": {},
- "formats": {},
+ "formats": {
+  "1": "mm/dd/yyyy",
+  "2": "mm/dd/yyyy hh:mm"
+ },
  "globalFilters": [
   {
    "defaultValue": "year_to_date",
@@ -211,7 +214,7 @@
     }
    ],
    "model": "pan.dashboards.profit",
-   "name": "Largest expenses",
+   "name": "Account",
    "rows": [
     {
      "fieldName": "account_id"
@@ -239,11 +242,12 @@
     },
     {
      "fieldName": "__count",
-     "id": "__count"
+     "id": "__count",
+     "userDefinedName": "Bills"
     }
    ],
    "model": "pan.dashboards.payable",
-   "name": "Bills to pay",
+   "name": "Due",
    "rows": [
     {
      "fieldName": "due"
@@ -274,7 +278,6 @@
    "cells": {
     "A18": "=_t(\"Largest expenses\")",
     "A19": "=PIVOT(6, 10, FALSE, FALSE)",
-    "A2": "[Income and expenses by month](odoo://view/{\"viewType\":\"graph\",\"action\":{\"domain\":[],\"context\":{\"group_by\":[\"date:month\",\"kind\"]},\"modelName\":\"pan.dashboards.profit\",\"views\":[[false,\"graph\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Income and expenses by month\"})",
     "A32": "[Bills to pay](odoo://view/{\"viewType\":\"list\",\"action\":{\"domain\":[],\"context\":{},\"modelName\":\"pan.dashboards.payable\",\"views\":[[false,\"list\"],[false,\"form\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Bills to pay\"})",
     "A33": "=ODOO.LIST.HEADER(1, \"move_id\", _t(\"Bill\"))",
     "A34": "=ODOO.LIST(1,1,\"move_id\")",
@@ -497,7 +500,7 @@
      "col": 0,
      "data": {
       "background": "#FFFFFF",
-      "chartId": "5a6439f1-6644-5d39-9d9c-16ceb7dd7829",
+      "chartId": "eb1acce6-8d60-53d3-acce-320c13bff579",
       "dataSets": [
        {
         "backgroundColor": "#4EA7F2"
@@ -537,19 +540,20 @@
       "stacked": false,
       "title": {
        "bold": true,
-       "color": "#434343",
-       "text": "Income and expenses by month"
+       "color": "#01666b",
+       "fontSize": 18,
+       "text": "Income and expenses"
       },
       "type": "odoo_bar",
       "verticalAxisPosition": "left"
      },
-     "height": 330,
-     "id": "5a6439f1-6644-5d39-9d9c-16ceb7dd7829",
+     "height": 370,
+     "id": "eb1acce6-8d60-53d3-acce-320c13bff579",
      "offset": {
       "x": 0,
       "y": 8
      },
-     "row": 2,
+     "row": 1,
      "tag": "chart",
      "width": 1090
     }
@@ -580,7 +584,6 @@
    },
    "styles": {
     "A18": 1,
-    "A2": 1,
     "A32": 1,
     "E18": 1
    },
@@ -626,9 +629,14 @@
     "C4": "=FORMAT.LARGE.NUMBER(B4)",
     "C5": "=FORMAT.LARGE.NUMBER(B5)",
     "C6": "=FORMAT.LARGE.NUMBER(B6)",
-    "C7": "=FORMAT.LARGE.NUMBER(B7)"
+    "C7": "=FORMAT.LARGE.NUMBER(B7)",
+    "E6": "=_t(\"Account\")",
+    "E7": "=_t(\"Due\")",
+    "F6": "=_t(\"Expenses\")",
+    "F7": "=_t(\"To pay\")",
+    "G7": "=_t(\"Bills\")"
    },
-   "colNumber": 3,
+   "colNumber": 5,
    "cols": {
     "0": {
      "size": 220
@@ -637,6 +645,9 @@
      "size": 140
     },
     "2": {
+     "size": 140
+    },
+    "4": {
      "size": 140
     }
    },
@@ -674,6 +685,9 @@
   },
   "3": {
    "fillColor": "#f2f2f2"
+  },
+  "4": {
+   "align": "left"
   }
  },
  "uniqueFigureIds": true,

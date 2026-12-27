@@ -78,16 +78,6 @@ def sales():
     d.card("Average order", average)
     d.card("Open quotations", open_amount, "quotations", open_count)
 
-    d.title(
-        "A2",
-        "Revenue by month",
-        (
-            "sale.report",
-            "graph",
-            CONFIRMED_SALES,
-            {"group_by": ["date:month"]},
-        ),
-    )
     d.chart(
         "Revenue by month",
         "line",
@@ -102,7 +92,7 @@ def sales():
         menu="sale.menu_reporting_sales",
     )
     top = d.pivot(
-        "Top customers",
+        "Customer",
         "sale.report",
         CONFIRMED_SALES + [["partner_id", "!=", False]],
         [("price_subtotal", "Revenue"), ("order_reference", "Orders")],
@@ -112,7 +102,7 @@ def sales():
         period_type="datetime",
     )
     products = d.pivot(
-        "Top products",
+        "Product",
         "sale.report",
         CONFIRMED_SALES + [["product_id", "!=", False]],
         [("price_subtotal", "Revenue"), ("product_uom_qty", None)],
@@ -187,16 +177,6 @@ def receivables():
     d.card("Overdue", overdue_cell)
     d.card("DSO", dso_cell)
 
-    d.title(
-        "A2",
-        "Receivables by age",
-        (
-            "pan.dashboards.receivable",
-            "pivot",
-            [],
-            {"group_by": ["age_bucket"]},
-        ),
-    )
     d.chart(
         "Open receivables by age",
         "bar",
@@ -209,7 +189,7 @@ def receivables():
         width=HALF_WIDTH,
     )
     debtors = d.pivot(
-        "Top debtors",
+        "Customer",
         "pan.dashboards.receivable",
         [],
         [("amount_residual", "Open"), ("amount_overdue", "Overdue")],
@@ -218,16 +198,6 @@ def receivables():
     )
     d.title("E2", "Top debtors")
     d.pivot_table("E3", debtors)
-    d.title(
-        "A18",
-        "Invoiced by month",
-        (
-            "account.invoice.report",
-            "graph",
-            CUSTOMER_INVOICES,
-            {"group_by": ["invoice_date:month"]},
-        ),
-    )
     d.chart(
         "Invoiced by month",
         "line",
@@ -291,16 +261,6 @@ def crm():
     d.card("Open opportunities", count)
     d.card("Won", won_cell, "deals won", won_count)
 
-    d.title(
-        "A2",
-        "Pipeline by stage",
-        (
-            "crm.lead",
-            "pivot",
-            OPEN_OPPORTUNITIES,
-            {"group_by": ["stage_id"]},
-        ),
-    )
     d.chart(
         "Expected revenue by stage",
         "bar",
@@ -314,7 +274,7 @@ def crm():
         menu="crm.menu_crm_opportunities",
     )
     stages = d.pivot(
-        "Stages",
+        "Stage",
         "crm.lead",
         OPEN_OPPORTUNITIES,
         [
@@ -327,7 +287,7 @@ def crm():
     d.title("E2", "Stages")
     d.pivot_table("E3", stages)
     sellers = d.pivot(
-        "Salespeople",
+        "Salesperson",
         "crm.lead",
         OPEN_OPPORTUNITIES,
         [("expected_revenue", "Expected"), ("prorated_revenue", "Weighted pipeline")],
@@ -336,16 +296,6 @@ def crm():
     )
     d.title("E12", "Salespeople")
     d.pivot_table("E13", sellers, rows=6)
-    d.title(
-        "A20",
-        "Won by month",
-        (
-            "crm.lead",
-            "graph",
-            WON,
-            {"group_by": ["date_closed:month"]},
-        ),
-    )
     d.chart(
         "Won revenue by month",
         "line",

@@ -8,3 +8,5 @@ from . import test_upgrade
 from . import test_upload
 from . import test_menu_icon
 from . import test_finance
+from . import test_figures
+from . import test_rights

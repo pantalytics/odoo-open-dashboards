@@ -11,7 +11,10 @@
   "6ef2c5a3-ef9f-511d-930c-c29b38d939f9": "account.menu_action_account_invoice_report_all"
  },
  "customTableStyles": {},
- "formats": {},
+ "formats": {
+  "1": "mm/dd/yyyy",
+  "2": "mm/dd/yyyy hh:mm"
+ },
  "globalFilters": [
   {
    "defaultValue": "year_to_date",
@@ -158,7 +161,7 @@
     }
    ],
    "model": "pan.dashboards.receivable",
-   "name": "Top debtors",
+   "name": "Customer",
    "rows": [
     {
      "fieldName": "partner_id"
@@ -192,8 +195,6 @@
     "A35:E35": 1
    },
    "cells": {
-    "A18": "[Invoiced by month](odoo://view/{\"viewType\":\"graph\",\"action\":{\"domain\":[[\"state\",\"=\",\"posted\"],[\"move_type\",\"in\",[\"out_invoice\",\"out_refund\"]]],\"context\":{\"group_by\":[\"invoice_date:month\"]},\"modelName\":\"account.invoice.report\",\"views\":[[false,\"graph\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Invoiced by month\"})",
-    "A2": "[Receivables by age](odoo://view/{\"viewType\":\"pivot\",\"action\":{\"domain\":[],\"context\":{\"group_by\":[\"age_bucket\"]},\"modelName\":\"pan.dashboards.receivable\",\"views\":[[false,\"pivot\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Receivables by age\"})",
     "A34": "[Overdue invoices](odoo://view/{\"viewType\":\"list\",\"action\":{\"domain\":[[\"age_bucket\",\"!=\",\"not_due\"],[\"amount_residual\",\">\",0]],\"context\":{},\"modelName\":\"pan.dashboards.receivable\",\"views\":[[false,\"list\"],[false,\"form\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Overdue invoices\"})",
     "A35": "=ODOO.LIST.HEADER(1, \"move_id\", _t(\"Invoice\"))",
     "A36": "=ODOO.LIST(1,1,\"move_id\")",
@@ -423,19 +424,20 @@
       "stacked": false,
       "title": {
        "bold": true,
-       "color": "#434343",
+       "color": "#01666b",
+       "fontSize": 18,
        "text": "Open receivables by age"
       },
       "type": "odoo_bar",
       "verticalAxisPosition": "left"
      },
-     "height": 330,
+     "height": 370,
      "id": "f11a54a6-28bb-59a1-9d23-dbf94d05d4d4",
      "offset": {
       "x": 0,
       "y": 8
      },
-     "row": 2,
+     "row": 1,
      "tag": "chart",
      "width": 490
     },
@@ -493,19 +495,20 @@
       "stacked": false,
       "title": {
        "bold": true,
-       "color": "#434343",
+       "color": "#01666b",
+       "fontSize": 18,
        "text": "Invoiced by month"
       },
       "type": "odoo_line",
       "verticalAxisPosition": "left"
      },
-     "height": 330,
+     "height": 370,
      "id": "6ef2c5a3-ef9f-511d-930c-c29b38d939f9",
      "offset": {
       "x": 0,
       "y": 8
      },
-     "row": 18,
+     "row": 17,
      "tag": "chart",
      "width": 1090
     }
@@ -535,8 +538,6 @@
     }
    },
    "styles": {
-    "A18": 1,
-    "A2": 1,
     "A34": 1,
     "E2": 1
    },
@@ -585,9 +586,12 @@
     "C5": "=FORMAT.LARGE.NUMBER(B5)",
     "C6": "=FORMAT.LARGE.NUMBER(B6)",
     "C7": "=FORMAT.LARGE.NUMBER(B7)",
-    "C8": "=CONCATENATE(B8, _t(\" days\"))"
+    "C8": "=CONCATENATE(B8, _t(\" days\"))",
+    "E4": "=_t(\"Customer\")",
+    "F4": "=_t(\"Open\")",
+    "G4": "=_t(\"Overdue\")"
    },
-   "colNumber": 3,
+   "colNumber": 5,
    "cols": {
     "0": {
      "size": 220
@@ -596,6 +600,9 @@
      "size": 140
     },
     "2": {
+     "size": 140
+    },
+    "4": {
      "size": 140
     }
    },
@@ -633,6 +640,9 @@
   },
   "3": {
    "fillColor": "#f2f2f2"
+  },
+  "4": {
+   "align": "left"
   }
  },
  "uniqueFigureIds": true,

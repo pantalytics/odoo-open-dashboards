@@ -32,14 +32,14 @@ Added here:
   |---|---|---|---|
   | Sales | Sales is installed | Revenue, orders, average order, open quotations | Revenue by month, top customers, top products, the open quotations |
   | Cash and receivables | always (Invoicing) | Cash and bank, open receivables, overdue, DSO | Receivables by age (not due, 1-30, 31-60, 61-90, over 90 days late), top debtors, invoiced by month, the overdue invoices |
-  | Finance | [Open Accounting](https://github.com/pantalytics/odoo-open-accounting) is installed | Income, expenses, result, bills to pay and how much of it is overdue, transactions to match | Income and expenses by month, the largest expenses, bills by due date, the bills to pay |
+  | Finance | [Open Accounting](https://github.com/pantalytics/odoo-open-accounting) is installed | Income, expenses, result, bills to pay and how much of it is overdue, transactions to match | Income and expenses, the largest expenses, bills by due date, the bills to pay |
   | Pipeline | CRM is installed | Pipeline, weighted pipeline, open opportunities, won | Pipeline by stage and by salesperson, won by month, the biggest open opportunities |
   | Contracts | OCA `contract` is installed | Revenue per month and per year, running contracts, ending within 30 days, invoice late | Revenue per month over the last 12 months, top customers, top products, the contracts that end |
-  | Rental | [Open Rental](https://github.com/pantalytics/odoo-open-rental) is installed | Rental revenue, reserved, picked-up, late, open quotations | Rental revenue by month, top products, top customers, the next pick-ups and returns |
+  | Rental | [Open Rental](https://github.com/pantalytics/odoo-open-rental) is installed | Rental revenue, reserved, picked-up, late, open quotations | Rental revenue by month, top products, top customers, the pick-ups and returns, the late ones first |
   | Helpdesk | OCA `helpdesk_mgmt` is installed | Open, unassigned, new and closed tickets, and SLA breaches when `helpdesk_mgmt_sla` (or Helpdesk Pro) is there | Open tickets by stage, team and priority, new tickets by month, the oldest open tickets or those past their SLA |
   | Manufacturing | Manufacturing is installed | Orders to make, late, done, in progress; with Open Quality ([Open Manufacturing](https://github.com/pantalytics/odoo-open-manufacturing)) failed checks and open quality alerts | Orders by status, what to make and the failed checks by product, orders done by month, the orders to make |
-  | Planning | [Open Planning](https://github.com/pantalytics/odoo-open-planning) is installed | Planned hours, contract hours, open shifts, shifts not published | Hours by role, by employee and by day, the open shifts |
-  | Timesheets | [Open Timesheets](https://github.com/pantalytics/odoo-open-timesheets) is installed | Hours, approved, to approve, employees | Hours by month, by project and by employee, what to approve |
+  | Planning | [Open Planning](https://github.com/pantalytics/odoo-open-planning) is installed | Planned hours, employees, open shifts and shifts not published from today on | Hours by role, by employee and by day, the hours of each week beside those of the contracts, the open shifts |
+  | Timesheets | [Open Timesheets](https://github.com/pantalytics/odoo-open-timesheets) is installed | Hours, approved, employees, and all that is still to approve | Hours by month, by project and by employee, what to approve |
   | Marketing campaigns | [Open Marketing Automation](https://github.com/pantalytics/odoo-open-marketing-automation) is installed | Running campaigns, participants in progress, mails sent, opened, clicked | Mails by month, by campaign, the running campaigns |
 
   Each dashboard opens on this year so far, Planning on this month; the Period
@@ -156,7 +156,8 @@ the editor the head of a pivot shows its name as it is stored.
 - Contracts shows what the contracts are worth now, looked back over 12 months. A
   price somebody changed counts in the months before too, and a line that was
   cancelled is in none of them.
-- Contract hours in Planning are those of the weeks somebody has a shift in.
+- Contract hours in Planning are those of the weeks somebody has a shift in, and of
+  whole weeks: a week counts in the month its Monday is in.
 - Spreadsheets do not live in folders: they have tags, an owner, contributors
   and readers.
 

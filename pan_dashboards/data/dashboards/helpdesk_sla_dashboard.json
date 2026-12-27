@@ -11,7 +11,10 @@
   "a9541035-567d-50ab-a128-6df2b9bc36c8": "helpdesk_mgmt.helpdesk_ticket_main_menu"
  },
  "customTableStyles": {},
- "formats": {},
+ "formats": {
+  "1": "mm/dd/yyyy",
+  "2": "mm/dd/yyyy hh:mm"
+ },
  "globalFilters": [
   {
    "defaultValue": "year_to_date",
@@ -216,7 +219,7 @@
     }
    ],
    "model": "helpdesk.ticket",
-   "name": "By team",
+   "name": "Team",
    "rows": [
     {
      "fieldName": "team_id"
@@ -250,7 +253,7 @@
     }
    ],
    "model": "helpdesk.ticket",
-   "name": "By priority",
+   "name": "Priority",
    "rows": [
     {
      "fieldName": "priority"
@@ -279,8 +282,6 @@
     "A35:F35": 1
    },
    "cells": {
-    "A18": "[New tickets by month](odoo://view/{\"viewType\":\"graph\",\"action\":{\"domain\":[],\"context\":{\"group_by\":[\"create_date:month\"]},\"modelName\":\"helpdesk.ticket\",\"views\":[[false,\"graph\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"New tickets by month\"})",
-    "A2": "[Open tickets by stage](odoo://view/{\"viewType\":\"pivot\",\"action\":{\"domain\":[[\"stage_id.closed\",\"=\",false]],\"context\":{\"group_by\":[\"stage_id\"]},\"modelName\":\"helpdesk.ticket\",\"views\":[[false,\"pivot\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Open tickets by stage\"})",
     "A34": "[Open tickets past their SLA](odoo://view/{\"viewType\":\"list\",\"action\":{\"domain\":[[\"stage_id.closed\",\"=\",false],[\"sla_expired\",\"=\",true]],\"context\":{},\"modelName\":\"helpdesk.ticket\",\"views\":[[false,\"list\"],[false,\"form\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Open tickets past their SLA\"})",
     "A35": "=ODOO.LIST.HEADER(1, \"number\", _t(\"Ticket\"))",
     "A36": "=ODOO.LIST(1,1,\"number\")",
@@ -556,19 +557,20 @@
       "stacked": false,
       "title": {
        "bold": true,
-       "color": "#434343",
+       "color": "#01666b",
+       "fontSize": 18,
        "text": "Open tickets by stage"
       },
       "type": "odoo_bar",
       "verticalAxisPosition": "left"
      },
-     "height": 330,
+     "height": 370,
      "id": "28ea366b-2a3d-50bd-99bb-5970af8d02ce",
      "offset": {
       "x": 0,
       "y": 8
      },
-     "row": 2,
+     "row": 1,
      "tag": "chart",
      "width": 490
     },
@@ -612,19 +614,20 @@
       "stacked": false,
       "title": {
        "bold": true,
-       "color": "#434343",
+       "color": "#01666b",
+       "fontSize": 18,
        "text": "New tickets by month"
       },
       "type": "odoo_line",
       "verticalAxisPosition": "left"
      },
-     "height": 330,
+     "height": 370,
      "id": "a9541035-567d-50ab-a128-6df2b9bc36c8",
      "offset": {
       "x": 0,
       "y": 8
      },
-     "row": 18,
+     "row": 17,
      "tag": "chart",
      "width": 1090
     }
@@ -657,8 +660,6 @@
     }
    },
    "styles": {
-    "A18": 1,
-    "A2": 1,
     "A34": 1,
     "E11": 1,
     "E2": 1
@@ -702,9 +703,13 @@
     "C3": "=FORMAT.LARGE.NUMBER(B3)",
     "C4": "=FORMAT.LARGE.NUMBER(B4)",
     "C5": "=FORMAT.LARGE.NUMBER(B5)",
-    "C6": "=FORMAT.LARGE.NUMBER(B6)"
+    "C6": "=FORMAT.LARGE.NUMBER(B6)",
+    "E6": "=_t(\"Team\")",
+    "E7": "=_t(\"Priority\")",
+    "F6": "=_t(\"Open\")",
+    "F7": "=_t(\"Open\")"
    },
-   "colNumber": 3,
+   "colNumber": 5,
    "cols": {
     "0": {
      "size": 220
@@ -713,6 +718,9 @@
      "size": 140
     },
     "2": {
+     "size": 140
+    },
+    "4": {
      "size": 140
     }
    },
@@ -750,6 +758,9 @@
   },
   "3": {
    "fillColor": "#f2f2f2"
+  },
+  "4": {
+   "align": "left"
   }
  },
  "uniqueFigureIds": true,

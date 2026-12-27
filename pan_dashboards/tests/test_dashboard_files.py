@@ -72,7 +72,10 @@ class TestDashboardFiles(TransactionCase):
                         else f"{m['fieldName']}:{m.get('aggregator') or model._fields[m['fieldName']].aggregator or 'count_distinct'}"
                         for m in pivot["measures"]
                     ]
-                    groupby = [d["fieldName"] for d in pivot["rows"] + pivot["columns"]]
+                    groupby = [
+                        ":".join(filter(None, (d["fieldName"], d.get("granularity"))))
+                        for d in pivot["rows"] + pivot["columns"]
+                    ]
                     model._read_group(pivot["domain"], groupby, aggregates)
             for list_ in data["lists"].values():
                 with self.subTest(file=name, list=list_["name"]):

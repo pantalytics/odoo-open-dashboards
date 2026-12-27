@@ -24,11 +24,20 @@ STYLES = {
     "1": {"textColor": "#01666b", "bold": True, "fontSize": 16},
     "2": {"textColor": "#434343", "bold": True, "fontSize": 11},
     "3": {"fillColor": "#f2f2f2"},
+    "4": {"align": "left"},
 }
+# In pixels, those of the cells in points. On a phone it stands beside a button.
+TITLE = {"color": "#01666b", "bold": True, "fontSize": 18}
+# Who reads gets these in their own notation (`localize` in dashboard_texts.py).
+FORMATS = {
+    "1": LOCALE["dateFormat"],
+    "2": LOCALE["dateFormat"] + " " + LOCALE["timeFormat"].replace(":ss", ""),
+}
+DAY, MINUTE = 1, 2
 BORDERS = {"1": {"bottom": {"style": "thin", "color": "#CCCCCC"}}}
 CARD_COLORS = ("#EFF6FF", "#FFF7ED", "#F0FDF4", "#FEF2F2")
 CARD_WIDTH, CARD_HEIGHT, CARD_GAP = 220, 105, 10
-DEFAULT_ROW = 23
+DEFAULT_ROW, TITLE_ROW = 23, 40
 # Two blocks of three columns (a pivot is a label and two measures) with a
 # gap between them; a list runs across both. All of it fits beside the list of
 # dashboards and a scroll bar on a screen of 1440.
@@ -82,6 +91,7 @@ class Dashboard:
     def __init__(self, key, period_label="Period", period_default="year_to_date"):
         self.key = key
         self.cells, self.styles, self.borders = {}, {}, {}
+        self.formats = {}
         self.figures, self.tables, self.rows = [], [], {}
         self.data_cells, self.data_styles = {}, {}
         self.pivots, self.lists, self.menus = {}, {}, {}
@@ -129,9 +139,11 @@ class Dashboard:
     ):
         """A pivot data source. `measures` are (field, label) pairs, without a label
         for the name of the field; `field:count` counts the records that have it.
-        `period` is the date field the dashboard's Period
-        filter narrows. Odoo finds no text to translate in a pivot: only use a name
-        or a label that is a title, a card or a header too."""
+        `rows` are fields, a date with its granularity (`week:week`), last first.
+        `period` is the date field the dashboard's Period filter narrows. The name
+        stands above the first column of a table: say what is in it. Odoo finds no
+        text to translate in a pivot: only use a label that is a title, a card or a
+        header too."""
         pid = str(len(self.pivots) + 1)
         pivot = {
             "type": "ODOO",
@@ -150,7 +162,13 @@ class Dashboard:
                 }
                 for f, label in measures
             ],
-            "rows": [{"fieldName": f} for f in rows],
+            "rows": [
+                {"fieldName": f.split(":")[0], "granularity": f.split(":")[1]}
+                | {"order": "desc"}
+                if ":" in f
+                else {"fieldName": f}
+                for f in rows
+            ],
             "columns": [{"fieldName": f} for f in columns],
             "fieldMatching": self._matching(period, period_type),
         }
@@ -252,7 +270,8 @@ class Dashboard:
         self.card(title, shown)
 
     def title(self, cell, text, view=None):
-        """A section title; with `view`, a link to the list or chart behind it."""
+        """The title of a table; with `view`, a link to the records behind it. A chart
+        has its own."""
         if view:
             model, view_type, domain, context = view
             views = [[False, view_type], [False, "form"], [False, "search"]]
@@ -276,7 +295,7 @@ class Dashboard:
             self.cells[cell] = f'=_t("{text}")'
         self.styles[cell] = 1
         row = int("".join(ch for ch in cell if ch.isdigit())) - 1
-        self.rows[str(row)] = {"size": 40}
+        self.rows[str(row)] = {"size": TITLE_ROW}
 
     def chart(
         self,
@@ -294,13 +313,15 @@ class Dashboard:
         period_type="date",
         menu=None,
     ):
-        """An Odoo graph (kind: line, bar or pie) placed at (col, row). `groupby` is
-        a field, or a list: the axis, then what each point is split by."""
+        """An Odoo graph (kind: line, bar or pie) that ends where a table would that
+        starts at (col, row): its title stands on the row above, as those of the tables
+        do. In the graph and not in a cell, for a phone shows no cells. `groupby` is a
+        field, or a list: the axis, then what each point is split by."""
         groups = [groupby] if isinstance(groupby, str) else list(groupby)
         fid = stable_id(self.key, "chart", title)
         data = {
             "type": f"odoo_{kind}",
-            "title": {"text": title, "bold": True, "color": "#434343"},
+            "title": {"text": title, **TITLE},
             "background": "#FFFFFF",
             "legendPosition": (
                 "right" if kind == "pie" else "top" if len(groups) > 1 else "none"
@@ -338,23 +359,30 @@ class Dashboard:
                 "id": fid,
                 "tag": "chart",
                 "width": width,
-                "height": height,
+                "height": height + TITLE_ROW,
                 "col": col,
-                "row": row,
+                "row": row - 1,
                 "offset": {"x": 0, "y": 8},
                 "data": data,
             }
         )
+        self.rows[str(row - 1)] = {"size": TITLE_ROW}
         self.last_row = max(self.last_row, row + (height + 8) // DEFAULT_ROW + 1)
         if menu:
             self.menus[fid] = menu
 
     def pivot_table(self, cell, pid, rows=10):
         self.cells[cell] = f"=PIVOT({pid}, {rows}, FALSE, FALSE)"
+        # Here Odoo finds what stands above its columns.
+        pivot = self.pivots[pid]
+        labels = [m["userDefinedName"] for m in pivot["measures"] if len(m) > 2]
+        for i, label in enumerate([pivot["name"], *labels]):
+            self.data_cells[f"{col_name(4 + i)}{pid}"] = f'=_t("{label}")'
         self.last_row = max(self.last_row, int(cell[1:]) + rows)
 
-    def list_table(self, top_left, lid, columns, labels, rows=10):
-        """ODOO.LIST cells: a header row, then `rows` records."""
+    def list_table(self, top_left, lid, columns, labels, rows=10, formats=()):
+        """ODOO.LIST cells: a header row, then `rows` records. `formats` for a time of
+        which the day (DAY) or the hour and minute (MINUTE) is enough."""
         col0 = ord(top_left[0]) - ord("A")
         row0 = int(top_left[1:])
         for i, field in enumerate(columns):
@@ -363,6 +391,10 @@ class Dashboard:
             header = f'=ODOO.LIST.HEADER({lid}, "{field}"'
             header += f', _t("{label}"))' if label else ")"
             self.cells[f"{col}{row0}"] = header
+            if field in formats:
+                moments = f"{col}{row0 + 1}:{col}{row0 + rows}"
+                self.formats[moments] = formats[field]
+                self.styles[moments] = 4
             for n in range(1, rows + 1):
                 self.cells[f"{col}{row0 + n}"] = f'=ODOO.LIST({lid},{n},"{field}")'
         self.last_row = max(self.last_row, row0 + rows)
@@ -382,7 +414,7 @@ class Dashboard:
             "merges": [],
             "cells": self.cells,
             "styles": self.styles,
-            "formats": {},
+            "formats": self.formats,
             "borders": self.borders,
             "conditionalFormats": [],
             "dataValidationRules": [],
@@ -397,12 +429,18 @@ class Dashboard:
             dashboard,
             id="sheet2",
             name="Data",
-            colNumber=3,
+            colNumber=5,
             rowNumber=max(30, self.data_row + 5),
             rows={},
-            cols={"0": {"size": 220}, "1": {"size": 140}, "2": {"size": 140}},
+            cols={
+                "0": {"size": 220},
+                "1": {"size": 140},
+                "2": {"size": 140},
+                "4": {"size": 140},
+            },
             cells=self.data_cells,
             styles=self.data_styles,
+            formats={},
             borders={},
             figures=[],
             tables=[],
@@ -412,7 +450,7 @@ class Dashboard:
             "version": VERSION,
             "sheets": [dashboard, data],
             "styles": STYLES,
-            "formats": {},
+            "formats": FORMATS,
             "borders": BORDERS,
             "revisionId": "START_REVISION",
             "uniqueFigureIds": True,

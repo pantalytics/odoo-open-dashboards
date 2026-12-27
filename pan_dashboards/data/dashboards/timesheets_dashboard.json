@@ -11,7 +11,10 @@
   "9870f8ba-1a87-5e00-9e2a-93329cc52ae0": "hr_timesheet.timesheet_menu_report_timesheet_by_project"
  },
  "customTableStyles": {},
- "formats": {},
+ "formats": {
+  "1": "mm/dd/yyyy",
+  "2": "mm/dd/yyyy hh:mm"
+ },
  "globalFilters": [
   {
    "defaultValue": "year_to_date",
@@ -43,13 +46,7 @@
      "open"
     ]
    ],
-   "fieldMatching": {
-    "73009bf7-4cea-58ba-96f1-056276abd1ac": {
-     "chain": "date",
-     "offset": 0,
-     "type": "date"
-    }
-   },
+   "fieldMatching": {},
    "id": "1",
    "model": "account.analytic.line",
    "name": "To approve",
@@ -159,13 +156,7 @@
      "open"
     ]
    ],
-   "fieldMatching": {
-    "73009bf7-4cea-58ba-96f1-056276abd1ac": {
-     "chain": "date",
-     "offset": 0,
-     "type": "date"
-    }
-   },
+   "fieldMatching": {},
    "formulaId": "3",
    "id": "3",
    "measures": [
@@ -212,7 +203,7 @@
     }
    ],
    "model": "account.analytic.line",
-   "name": "By project",
+   "name": "Project",
    "rows": [
     {
      "fieldName": "project_id"
@@ -257,7 +248,7 @@
     }
    ],
    "model": "account.analytic.line",
-   "name": "By employee",
+   "name": "Employee",
    "rows": [
     {
      "fieldName": "employee_id"
@@ -293,7 +284,6 @@
    "cells": {
     "A18": "=_t(\"By project\")",
     "A19": "=PIVOT(4, 10, FALSE, FALSE)",
-    "A2": "[Hours by month](odoo://view/{\"viewType\":\"graph\",\"action\":{\"domain\":[[\"project_id\",\"!=\",false],[\"pan_approval_state\",\"!=\",\"time_off\"]],\"context\":{\"group_by\":[\"date:month\"]},\"modelName\":\"account.analytic.line\",\"views\":[[false,\"graph\"],[false,\"list\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"Hours by month\"})",
     "A32": "[To approve](odoo://view/{\"viewType\":\"list\",\"action\":{\"domain\":[[\"project_id\",\"!=\",false],[\"pan_approval_state\",\"=\",\"open\"]],\"context\":{},\"modelName\":\"account.analytic.line\",\"views\":[[false,\"list\"],[false,\"form\"],[false,\"search\"]]},\"threshold\":0,\"name\":\"To approve\"})",
     "A33": "=ODOO.LIST.HEADER(1, \"date\")",
     "A34": "=ODOO.LIST(1,1,\"date\")",
@@ -445,18 +435,18 @@
       "baselineColorDown": "#DC6965",
       "baselineColorUp": "#00A04A",
       "baselineMode": "text",
-      "chartId": "10f92292-6183-5a8d-8108-b9cc3d34897d",
+      "chartId": "dbda75f4-4fd1-56f3-ae55-ee76d45f013e",
       "humanize": false,
-      "keyValue": "Data!C5",
+      "keyValue": "Data!C3",
       "title": {
        "bold": true,
        "color": "#434343",
-       "text": "To approve"
+       "text": "Employees"
       },
       "type": "scorecard"
      },
      "height": 105,
-     "id": "10f92292-6183-5a8d-8108-b9cc3d34897d",
+     "id": "dbda75f4-4fd1-56f3-ae55-ee76d45f013e",
      "offset": {
       "x": 460,
       "y": 11
@@ -472,18 +462,18 @@
       "baselineColorDown": "#DC6965",
       "baselineColorUp": "#00A04A",
       "baselineMode": "text",
-      "chartId": "dbda75f4-4fd1-56f3-ae55-ee76d45f013e",
+      "chartId": "10f92292-6183-5a8d-8108-b9cc3d34897d",
       "humanize": false,
-      "keyValue": "Data!C3",
+      "keyValue": "Data!C5",
       "title": {
        "bold": true,
        "color": "#434343",
-       "text": "Employees"
+       "text": "To approve"
       },
       "type": "scorecard"
      },
      "height": 105,
-     "id": "dbda75f4-4fd1-56f3-ae55-ee76d45f013e",
+     "id": "10f92292-6183-5a8d-8108-b9cc3d34897d",
      "offset": {
       "x": 690,
       "y": 11
@@ -543,19 +533,20 @@
       "stacked": false,
       "title": {
        "bold": true,
-       "color": "#434343",
+       "color": "#01666b",
+       "fontSize": 18,
        "text": "Hours by month"
       },
       "type": "odoo_line",
       "verticalAxisPosition": "left"
      },
-     "height": 330,
+     "height": 370,
      "id": "9870f8ba-1a87-5e00-9e2a-93329cc52ae0",
      "offset": {
       "x": 0,
       "y": 8
      },
-     "row": 2,
+     "row": 1,
      "tag": "chart",
      "width": 1090
     }
@@ -586,7 +577,6 @@
    },
    "styles": {
     "A18": 1,
-    "A2": 1,
     "A32": 1,
     "E18": 1
    },
@@ -626,9 +616,13 @@
     "C2": "=FORMAT.LARGE.NUMBER(B2)",
     "C3": "=FORMAT.LARGE.NUMBER(B3)",
     "C4": "=FORMAT.LARGE.NUMBER(B4)",
-    "C5": "=FORMAT.LARGE.NUMBER(B5)"
+    "C5": "=FORMAT.LARGE.NUMBER(B5)",
+    "E4": "=_t(\"Project\")",
+    "E5": "=_t(\"Employee\")",
+    "F4": "=_t(\"Hours\")",
+    "F5": "=_t(\"Hours\")"
    },
-   "colNumber": 3,
+   "colNumber": 5,
    "cols": {
     "0": {
      "size": 220
@@ -637,6 +631,9 @@
      "size": 140
     },
     "2": {
+     "size": 140
+    },
+    "4": {
      "size": 140
     }
    },
@@ -674,6 +671,9 @@
   },
   "3": {
    "fillColor": "#f2f2f2"
+  },
+  "4": {
+   "align": "left"
   }
  },
  "uniqueFigureIds": true,

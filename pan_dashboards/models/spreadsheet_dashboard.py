@@ -20,7 +20,7 @@ from odoo.tools.misc import file_path
 from odoo.tools.translate import LazyTranslate
 
 from ..dashboard_check import models_of, problems
-from ..dashboard_texts import translate_all, translate_names, words
+from ..dashboard_texts import localize, translate_all, translate_names, words
 
 _logger = logging.getLogger(__name__)
 _lt = LazyTranslate(__name__)
@@ -199,13 +199,15 @@ class SpreadsheetDashboard(models.Model):
 
     def _get_serialized_readonly_dashboard(self):
         """Readers get the changes made since the content was written too, and what
-        Odoo does not translate of ours in their language."""
+        Odoo does not translate of ours in their language, days included."""
         body = super()._get_serialized_readonly_dashboard()
-        pending, own = self._pan_messages(), self._pan_words()
-        if pending or own:
+        pending, ours = self._pan_messages(), self._pan_is_ours()
+        if pending or ours:
             body = json.loads(body)
             body["revisions"] = pending
-            translate_names(body["snapshot"], own)
+            if ours:
+                translate_names(body["snapshot"], self._pan_words())
+                localize(body["snapshot"], self._pan_locale())
             body = json.dumps(body)
         return body
 
@@ -227,6 +229,12 @@ class SpreadsheetDashboard(models.Model):
         """The translations of our texts for who reads this, none when it is not ours."""
         return words(MODULE, self.env.lang) if self._pan_is_ours() else {}
 
+    def _pan_locale(self):
+        """How the reader writes days and times; none for one without a language in
+        a database without English."""
+        lang = self.env["res.lang"]._lang_get(self.env.user.lang or "en_US")
+        return lang and lang._odoo_lang_to_spreadsheet_locale()
+
     def get_spreadsheet_data(self):
         """For the editor, which leaves the content itself as it is."""
         namespace = self._get_dashboard_translation_namespace()
@@ -236,11 +244,15 @@ class SpreadsheetDashboard(models.Model):
         """A copy of ours is made in the language of who makes it."""
         result = super().copy_data(default)
         for dashboard, vals in zip(self, result):
-            own = dashboard._pan_words()
             given = "spreadsheet_binary_data" in (default or {})
-            if own and dashboard.spreadsheet_binary_data and not given:
+            if (
+                dashboard.spreadsheet_binary_data
+                and not given
+                and dashboard._pan_is_ours()
+            ):
                 book = json.loads(base64.b64decode(dashboard.spreadsheet_binary_data))
-                translate_all(book, own)
+                translate_all(book, dashboard._pan_words())
+                localize(book, dashboard._pan_locale())
                 content = base64.b64encode(json.dumps(book).encode())
                 vals["spreadsheet_binary_data"] = content
         return result
