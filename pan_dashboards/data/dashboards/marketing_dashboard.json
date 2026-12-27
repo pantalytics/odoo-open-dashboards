@@ -755,7 +755,7 @@
     "A1": "=_t(\"KPI\")",
     "A2": "=_t(\"Running campaigns\")",
     "A3": "=_t(\"Participants in progress\")",
-    "A4": "=_t(\"Mails sent\")",
+    "A4": "=_t(\"Sent\")",
     "A5": "=_t(\"Opened\")",
     "A6": "=_t(\"Opened (%)\")",
     "A7": "=_t(\"Clicked\")",

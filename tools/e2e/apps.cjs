@@ -1,11 +1,13 @@
-// The dashboards while apps come and go. This uninstalls the helpdesk and puts it
-// back without its tickets: run it last, or on a database to throw away.
+// The dashboards while apps come and go. This uninstalls apps and puts them
+// back without their records: run it last, or on a database to throw away.
 //
 //   ODOO_URL=... ODOO_PSQL=... ODOO_SHELL=... node tools/e2e/apps.cjs [name]
 const e2e = require("./lib.cjs");
 const {same, sql, until} = e2e;
 
 const id = {};
+const KEYS = ["sales", "receivables", "finance", "crm", "contracts", "rental", "helpdesk",
+    "manufacturing", "planning", "timesheets", "marketing"];
 const state = (key) =>
     sql(`SELECT is_published FROM spreadsheet_dashboard WHERE id = ${id[key]}`)[0]?.[0];
 
@@ -32,7 +34,7 @@ const TESTS = {
             [].concat(await page.rpc("res.company", "create", [[{name: "E2E Empty"}]]))[0];
         await page.rpc("res.users", "write", [[Number(admin)], {company_ids: [[4, company]]}]);
         const other = await e2e.user("admin", {companies: [company]});
-        for (const key of ["sales", "receivables", "crm"]) {
+        for (const key of KEYS) {
             await e2e.openDashboard(other, id[key]);
             same(`${key}: errors`, await e2e.errorsIn(other), []);
             const numbers = Object.values(await e2e.figures(other)).filter((v) => v);
@@ -79,6 +81,40 @@ const TESTS = {
         await e2e.shot(last, "helpdesk-back");
         same("no errors", last.errors, []);
     },
+    async "quality goes: Manufacturing goes on without it, and gets it back"() {
+        const content = () =>
+            sql(`SELECT a.checksum FROM ir_attachment a WHERE a.res_model = 'spreadsheet.dashboard'
+                AND a.res_field = 'spreadsheet_binary_data' AND a.res_id = ${id.manufacturing}`)[0][0];
+        const before = content();
+        await module(await e2e.user("admin"), "pan_quality_mrp", "button_immediate_uninstall");
+        await module(await e2e.user("admin"), "pan_quality", "button_immediate_uninstall");
+        const page = await e2e.user("admin");
+        await e2e.openDashboard(page, id.manufacturing);
+        same("published", state("manufacturing"), "t");
+        same("another file", content() === before, false);
+        same("no cell has an error", await e2e.errorsIn(page), []);
+        same("no checks", "Failed checks" in (await e2e.figures(page)), false);
+        await module(await e2e.user("admin"), "pan_quality_mrp", "button_immediate_install");
+        await until("the first file", async () => content() === before);
+        const last = await e2e.user("admin");
+        await e2e.openDashboard(last, id.manufacturing);
+        same("no cell has an error after that", await e2e.errorsIn(last), []);
+    },
+    async "contracts go, and their dashboard with them"() {
+        await module(await e2e.user("admin"), "contract", "button_immediate_uninstall");
+        same("unpublished", state("contracts"), "f");
+        same("our part of it went too", sql(`SELECT state FROM ir_module_module
+            WHERE name = 'pan_dashboards_contract'`)[0][0], "uninstalled");
+        const page = await e2e.user("admin");
+        await e2e.openDashboard(page, id.sales);
+        same("sales still works", await e2e.errorsIn(page), []);
+        await module(await e2e.user("admin"), "contract", "button_immediate_install");
+        await until("published", async () => state("contracts") === "t" || state("contracts"));
+        const last = await e2e.user("admin");
+        await e2e.openDashboard(last, id.contracts);
+        same("no cell has an error", await e2e.errorsIn(last), []);
+        same("no errors", last.errors, []);
+    },
     async "Dashboards Pro itself is uninstalled and installed again"() {
         const page = await e2e.user("admin");
         const count = () => {
@@ -93,7 +129,7 @@ const TESTS = {
         same("made again", count(), before);
         Object.assign(id, e2e.ids());
         const last = await e2e.user("admin");
-        for (const key of ["sales", "receivables", "crm", "helpdesk"]) {
+        for (const key of KEYS) {
             await e2e.openDashboard(last, id[key]);
             same(`${key}: errors`, await e2e.errorsIn(last), []);
         }

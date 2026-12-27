@@ -212,6 +212,12 @@ msgstr "Per team"
 #. module: pan_dashboards
 #. odoo-javascript
 #: code:addons/pan_dashboards/data/dashboards/receivables_dashboard.json:0
+msgid "Cash"
+msgstr "Geld"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/receivables_dashboard.json:0
 #: model:mis.report.kpi,description:pan_dashboards.mis_kpi_cash_cash
 msgid "Cash and bank"
 msgstr "Kas en bank"
@@ -291,7 +297,9 @@ msgid "Contract hours"
 msgstr "Contracturen"
 
 #. module: pan_dashboards
+#. odoo-javascript
 #. odoo-python
+#: code:addons/pan_dashboards/data/dashboards/contracts_dashboard.json:0
 #: code:addons/pan_dashboards/models/spreadsheet_dashboard.py:0
 #: model:spreadsheet.dashboard,name:pan_dashboards.dashboard_contracts
 msgid "Contracts"
@@ -1027,8 +1035,8 @@ msgstr "Periode"
 #. module: pan_dashboards
 #. odoo-javascript
 #: code:addons/pan_dashboards/data/dashboards/rental_dashboard.json:0
-msgid "Picked up"
-msgstr ""
+msgid "Picked-up"
+msgstr "Opgehaald"
 
 #. module: pan_dashboards
 #. odoo-javascript
@@ -1206,6 +1214,12 @@ msgstr "Verkoop"
 #: code:addons/pan_dashboards/data/dashboards/crm_dashboard.json:0
 msgid "Salespeople"
 msgstr "Verkopers"
+
+#. module: pan_dashboards
+#. odoo-javascript
+#: code:addons/pan_dashboards/data/dashboards/marketing_dashboard.json:0
+msgid "Sent"
+msgstr "Verzonden"
 
 #. module: pan_dashboards
 #. odoo-javascript

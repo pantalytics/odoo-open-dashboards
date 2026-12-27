@@ -51,16 +51,24 @@ async function letIn(module, group, keys, call) {
 const TESTS = {
     async "an employee has no Management dashboards"() {
         const page = await e2e.user("e2e_plain");
+        const keys = Object.keys(id).filter((key) => !["dollar", "euro"].includes(key));
+        same("every dashboard", keys.length, 11);
         const found = await page.rpc("spreadsheet.dashboard", "search_read", [
-            [["id", "in", [id.sales, id.receivables, id.crm, id.helpdesk]]],
+            [["id", "in", keys.map((key) => id[key])]],
             ["name"],
         ]);
         same("dashboards", found, []);
-        for (const key of ["sales", "receivables", "crm", "helpdesk"]) {
+        for (const key of keys) {
             const code = await status(page, `/spreadsheet/dashboard/data/${id[key]}`);
             same(`the data of ${key}`, code === 403 || code === 404, true);
         }
-        for (const model of ["pan.dashboards.receivable", "pan.dashboards.dso"]) {
+        for (const model of [
+            "pan.dashboards.receivable",
+            "pan.dashboards.dso",
+            "pan.dashboards.payable",
+            "pan.dashboards.profit",
+            "pan.dashboards.recurring",
+        ]) {
             await refused(model, () => page.rpc(model, "search_read", [[], []]));
             await refused(model, () =>
                 page.rpc(model, "formatted_read_group", [[], [], ["__count"]])
@@ -68,9 +76,10 @@ const TESTS = {
         }
     },
     async "a dashboard given to an employee shows no figure they may not read"() {
-        await letIn("base", "group_user", ["sales", "receivables"], async () => {
+        const closed = ["sales", "receivables", "finance", "contracts", "rental", "manufacturing"];
+        await letIn("base", "group_user", closed, async () => {
             const page = await e2e.user("e2e_plain", {companies: [id.dollar, id.euro]});
-            for (const key of ["sales", "receivables"]) {
+            for (const key of closed) {
                 await e2e.openDashboard(page, id[key]);
                 const numbers = Object.entries(await e2e.figures(page)).filter(
                     ([, value]) => typeof value === "number"

@@ -169,10 +169,8 @@ def receivables():
     )
     # Who may read orders but no receivables gets no error on journal items but
     # nothing: an error here too, not 0 as if the bank is empty.
-    cash_cell, _ = d.kpi(
-        "Cash and bank",
-        f'=IF(ISERROR({owed}), {owed}, PIVOT.VALUE({cash},"balance"))',
-    )
+    _, balance = d.kpi("Cash", f'=PIVOT.VALUE({cash},"balance")')
+    cash_cell, _ = d.kpi("Cash and bank", f"=IFERROR({balance}+0*{owed}, {owed})")
     overdue_cell, _ = d.kpi("Overdue", f'=PIVOT.VALUE({open_},"amount_overdue")')
     # Each in a cell of its own, so that the card opens them.
     _, owed_now = d.kpi(

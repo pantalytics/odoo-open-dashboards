@@ -596,7 +596,7 @@
     "A1": "=_t(\"KPI\")",
     "A2": "=_t(\"Revenue per month\")",
     "A3": "=_t(\"Revenue per year\")",
-    "A4": "=_t(\"Running contracts\")",
+    "A4": "=_t(\"Contracts\")",
     "A5": "=_t(\"Ending within 30 days\")",
     "A6": "=_t(\"Invoice late\")",
     "B1": "=_t(\"Value\")",

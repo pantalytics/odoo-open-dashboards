@@ -131,7 +131,7 @@ def manufacturing(with_quality):
         "To make",
         order,
         TO_MAKE,
-        [("__count", "Orders"), ("product_uom_qty", "Quantity")],
+        [("__count", "Orders"), ("product_uom_qty", None)],
         rows=["product_id"],
         sort="__count",
     )
@@ -309,7 +309,7 @@ def marketing():
     )
     d.figure("Participants in progress", "automation.record", IN_CAMPAIGN)
     total = d.pivot("Mails sent", step, SENT, measures, **sent_in)
-    shown, sent = d.kpi("Mails sent", f'=PIVOT.VALUE({total},"__count")')
+    shown, sent = d.kpi("Sent", f'=PIVOT.VALUE({total},"__count")')
     d.card("Mails sent", shown)
     for title, field in (("Opened", "mail_opened_on"), ("Clicked", "mail_clicked_on")):
         pid = d.pivot(

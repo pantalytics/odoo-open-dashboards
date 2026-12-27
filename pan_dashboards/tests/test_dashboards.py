@@ -1,6 +1,7 @@
 # Copyright 2026 Pantalytics
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 
+import base64
 import json
 from unittest.mock import patch
 
@@ -10,6 +11,20 @@ from odoo.service.model import call_kw
 from odoo.tests import TransactionCase, new_test_user, tagged
 
 MODULE = "pan_dashboards"
+# In the order of the menu.
+NAMES = {
+    "sales": "Sales",
+    "receivables": "Cash and receivables",
+    "finance": "Finance",
+    "crm": "Pipeline",
+    "contracts": "Contracts",
+    "rental": "Rental",
+    "helpdesk": "Helpdesk",
+    "manufacturing": "Manufacturing",
+    "planning": "Planning",
+    "timesheets": "Timesheets",
+    "marketing": "Marketing campaigns",
+}
 
 
 @tagged("post_install", "-at_install")
@@ -24,19 +39,19 @@ class TestDashboards(TransactionCase):
         return self.env.ref(f"{MODULE}.dashboard_{key}", raise_if_not_found=False)
 
     def test_one_dashboard_per_installed_app(self):
-        """CI installs Sales, CRM, Invoicing and the OCA helpdesk: all four
-        are there, in the Management group, in order."""
+        """CI installs every app there is a dashboard for: all are there, in the
+        Management group, in order."""
         self.assertEqual(self.group.name, "Management")
-        keys = ["sales", "receivables", "crm", "helpdesk"]
-        dashboards = [self.dashboard(k) for k in keys]
-        self.assertTrue(all(dashboards), keys)
+        self.assertEqual({s["key"] for s in self.Dashboard._pan_specs()}, set(NAMES))
+        dashboards = [self.dashboard(k) for k in NAMES]
+        self.assertTrue(all(dashboards))
         self.assertEqual(
             [
                 d.name
                 for d in self.group.dashboard_ids.sorted("sequence")
                 if d in dashboards
             ],
-            ["Sales", "Cash and receivables", "Pipeline", "Helpdesk"],
+            list(NAMES.values()),
         )
         for dashboard in dashboards:
             self.assertEqual(dashboard.dashboard_group_id, self.group)
@@ -46,7 +61,7 @@ class TestDashboards(TransactionCase):
     def test_editable_in_spreadsheet_dashboard_oca(self):
         """The external id is noupdate, which is what spreadsheet_dashboard_oca
         reads as editable; an upgrade keeps what people changed."""
-        for key in ("sales", "receivables", "crm", "helpdesk"):
+        for key in NAMES:
             dashboard = self.dashboard(key)
             self.assertTrue(dashboard.can_edit, key)
             raw = dashboard.spreadsheet_raw
@@ -108,6 +123,59 @@ class TestDashboards(TransactionCase):
         with patch.object(module, "problems", no_sla):
             name, _raw = self.Dashboard._pan_pick_file(spec)
         self.assertEqual(name, "helpdesk_dashboard.json")
+
+    def spec(self, key):
+        return next(s for s in self.Dashboard._pan_specs() if s["key"] == key)
+
+    def test_app_without_a_model_of_its_own(self):
+        """Finance is for who has Open Accounting, which only its module says."""
+        spec = dict(self.spec("finance"), key="finance_test")
+        finance = self.dashboard("finance")
+        installed = self.env.registry._init_modules
+        with patch.object(
+            self.env.registry, "_init_modules", installed - {"pan_accounting"}
+        ):
+            made, skipped = self.Dashboard._pan_create_dashboards([spec])
+            self.assertFalse(made or skipped)
+            self.Dashboard._register_hook()
+            self.assertFalse(finance.is_published)
+        self.Dashboard._register_hook()
+        self.assertTrue(finance.is_published)
+        made, _skipped = self.Dashboard._pan_create_dashboards([spec])
+        self.assertTrue(made)
+
+    def content(self, key):
+        return base64.b64decode(self.dashboard(key).spreadsheet_binary_data)
+
+    def test_file_follows_the_apps(self):
+        """Quality goes: Manufacturing goes on without its checks. It comes back: so
+        do they. Not when somebody changed the dashboard."""
+        full, plain = map(module.load_file, self.spec("manufacturing")["files"])
+        self.assertEqual(self.content("manufacturing"), full)
+        real = module.problems
+
+        def no_quality(env, data, label=""):
+            gone = {"pan.quality.check", "pan.quality.alert"} & module.models_of(data)
+            return ["gone"] if gone else real(env, data, label)
+
+        with patch.object(module, "problems", no_quality):
+            self.Dashboard._register_hook()
+            self.assertEqual(self.content("manufacturing"), plain)
+            dashboard = self.dashboard("manufacturing")
+            self.assertTrue(dashboard.is_published)
+            self.assertEqual(
+                set(dashboard.main_data_model_ids.mapped("model")),
+                module.models_of(json.loads(plain)),
+            )
+        self.Dashboard._register_hook()
+        self.assertEqual(self.content("manufacturing"), full)
+        # Changed by somebody.
+        dashboard = self.dashboard("manufacturing")
+        dashboard.spreadsheet_raw = dict(dashboard.spreadsheet_raw, mine=1)
+        mine = self.content("manufacturing")
+        with patch.object(module, "problems", no_quality):
+            self.Dashboard._register_hook()
+        self.assertEqual(self.content("manufacturing"), mine)
 
     def broken_sales(self):
         return dict(

@@ -1,7 +1,7 @@
 # Runs in an Odoo shell (tools/e2e/lib.cjs). Random records, the same at every
 # run, in two companies of its own: E2E Dollar (USD) and E2E Euro (EUR), with
 # orders, invoices and quotations in both currencies. Users, password = login:
-#   e2e_boss   manages sales, invoicing, purchases and helpdesk, both companies, Auckland
+#   e2e_boss   manages every app that has a dashboard, both companies, Auckland
 #   e2e_dutch  the same in Dutch notation, Amsterdam
 #   e2e_plain  an employee without any app
 #   e2e_keeper manages dashboards and sales, no invoicing
@@ -43,6 +43,10 @@ else:
         "account.group_account_manager",
         "helpdesk_mgmt.group_helpdesk_manager",
         "purchase.group_purchase_user",
+        "mrp.group_mrp_manager",
+        "pan_planning.group_planner",
+        "hr_timesheet.group_hr_timesheet_approver",
+        "mass_mailing.group_mass_mailing_user",
         "spreadsheet_oca.group_user",
         "base.group_multi_company",
         "base.group_multi_currency",

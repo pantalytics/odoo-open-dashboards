@@ -251,8 +251,7 @@
     },
     {
      "fieldName": "product_uom_qty",
-     "id": "product_uom_qty",
-     "userDefinedName": "Quantity"
+     "id": "product_uom_qty"
     }
    ],
    "model": "mrp.production",

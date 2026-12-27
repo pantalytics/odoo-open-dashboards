@@ -37,12 +37,17 @@ function folder() {
     return made;
 }
 
-/** The records every script reads: random, the same at every run (data.py). */
+/** The records every script reads: random, the same at every run (data.py, and
+ * data_apps.py for the other apps that are there). */
 function prepare() {
-    const code = fs.readFileSync(path.join(__dirname, "data.py")).toString();
-    const out = shell(code);
-    if (!out.includes("E2E-DATA-READY")) {
-        throw new Error(`No test data:\n${out.slice(-3000)}`);
+    for (const [file, ready] of [
+        ["data.py", "E2E-DATA-READY"],
+        ["data_apps.py", "E2E-APPS-READY"],
+    ]) {
+        const out = shell(fs.readFileSync(path.join(__dirname, file)).toString());
+        if (!out.includes(ready)) {
+            throw new Error(`No test data:\n${out.slice(-3000)}`);
+        }
     }
 }
 
@@ -236,7 +241,8 @@ const table = (page, xc, width, height = 40) =>
         [xc, width, height]
     );
 
-/** The points of a chart: {label: value}. */
+/** The points of a chart: {label: value}, of a chart with more than one series
+ * {label, series: value}. */
 const chart = (page, title) =>
     page.evaluate((name) => {
         const {getters} = window.sheet;
@@ -248,9 +254,14 @@ const chart = (page, title) =>
                 });
                 if (chartId && figure) {
                     const {data} = getters.getChartRuntime(chartId).chartJsConfig;
-                    const [set] = data.datasets;
+                    const many = data.datasets.length > 1;
                     return Object.fromEntries(
-                        data.labels.map((label, i) => [label, set?.data[i]])
+                        data.datasets.flatMap((set) =>
+                            data.labels.map((label, i) => [
+                                many ? `${label}, ${set.label}` : label,
+                                set.data[i],
+                            ])
+                        )
                     );
                 }
             }

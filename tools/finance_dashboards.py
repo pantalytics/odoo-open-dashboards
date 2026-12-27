@@ -84,7 +84,7 @@ def contracts():
     )
     amount, per_month = d.kpi("Revenue per month", f'=PIVOT.VALUE({now},"amount")')
     year, _ = d.kpi("Revenue per year", f'=PIVOT.VALUE({now},"amount")*12')
-    running, _ = d.kpi("Running contracts", f'=PIVOT.VALUE({now},"contract_id")')
+    running, _ = d.kpi("Contracts", f'=PIVOT.VALUE({now},"contract_id")')
     d.card("Revenue per month", amount)
     d.card("Revenue per year", year)
     d.card("Running contracts", running)

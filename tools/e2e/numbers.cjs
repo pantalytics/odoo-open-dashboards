@@ -121,6 +121,8 @@ const DASHBOARDS = {
                 WHERE payment_account_id IS NOT NULL
             UNION SELECT res_id FROM ir_model_data WHERE model = 'account.account'
                 AND name ~ '_account_journal_payment_(debit|credit)_account_id$')`;
+        const cash = one(`SELECT SUM(l.balance ${own}) ${lines}
+            AND (a.account_type = 'asset_cash' OR a.id IN ${transit})`);
         const receivable = one(`SELECT SUM(${due} ${own}) ${open}`);
         const invoiced = one(`SELECT SUM(m.amount_total_signed ${own}) FROM account_move m
             JOIN res_company c ON c.id = m.company_id
@@ -134,8 +136,10 @@ const DASHBOARDS = {
         const age = `date '${today}' - COALESCE(l.date_maturity, l.date)`;
         return {
             figures: {
-                "Cash and bank": one(`SELECT SUM(l.balance ${own}) ${lines}
-                    AND (a.account_type = 'asset_cash' OR a.id IN ${transit})`),
+                Cash: cash,
+                "Cash and bank": cash,
+                "Receivable of the DSO": receivable,
+                "Invoiced, last 90 days": invoiced,
                 "Open receivables": receivable,
                 Overdue: one(`SELECT SUM(${due} ${own}) ${open} ${late}`),
                 "DSO (days)": invoiced > 0 ? Math.round((receivable / invoiced) * 90) : 0,
@@ -221,6 +225,11 @@ const DASHBOARDS = {
     },
 };
 
+Object.assign(
+    DASHBOARDS,
+    require("./numbers_apps.cjs")({one, sql, rate, during, today: () => today, zone: TZ})
+);
+
 const sorted = (values) =>
     values
         .map((v) => Number(v))
@@ -230,7 +239,7 @@ const sorted = (values) =>
 async function compare(page, key, companies, p) {
     const wanted = DASHBOARDS[key](companies, p);
     const wrong = [];
-    const check = (what, found, value, margin) => {
+    const check = (what, found, value, margin = wanted.margin) => {
         try {
             close(what, found, value, margin);
         } catch (error) {
@@ -256,11 +265,11 @@ async function compare(page, key, companies, p) {
         // A chart by date shows days, months or years as the period is long: then
         // the points are others, and add up to the same.
         const total = (values) => values.reduce((sum, value) => sum + value, 0);
-        check(`${title}, total`, total(seen), total(real), 0.05);
+        check(`${title}, total`, total(seen), total(real), wanted.margin || 0.05);
         if (seen.length !== real.length) {
             continue;
         }
-        real.forEach((value, i) => check(`${title}, point ${i + 1}`, seen[i], value, 0.02));
+        real.forEach((value, i) => check(`${title}, point ${i + 1}`, seen[i], value, wanted.margin || 0.02));
     }
     const errors = await e2e.errorsIn(page);
     if (errors.length) {
@@ -290,9 +299,13 @@ for (const key of Object.keys(DASHBOARDS)) {
             const page = await e2e.user("e2e_boss", {timezoneId: TZ, companies: companies()});
             await e2e.openDashboard(page, id[key]);
             const wrong = [];
-            for (const [label, p] of Object.entries(PERIODS)) {
+            // Contracts are as they are today: no Period to choose.
+            const periods = key === "contracts" ? {today: PERIODS["all time"]} : PERIODS;
+            for (const [label, p] of Object.entries(periods)) {
                 const values = p();
-                await e2e.period(page, values.value);
+                if (key !== "contracts") {
+                    await e2e.period(page, values.value);
+                }
                 const found = await compare(page, key, companies(), values);
                 wrong.push(...found.map((line) => `${label}: ${line}`));
                 page.errors.length = 0;

@@ -6,6 +6,7 @@ an Odoo or OCA upgrade fails here instead of showing an empty card."""
 
 import copy
 import json
+import re
 from pathlib import Path
 
 from odoo.addons.pan_dashboards.dashboard_check import models_of, problems
@@ -68,7 +69,7 @@ class TestDashboardFiles(TransactionCase):
                     aggregates = [
                         "__count"
                         if m["fieldName"] == "__count"
-                        else f"{m['fieldName']}:{model._fields[m['fieldName']].aggregator or 'count_distinct'}"
+                        else f"{m['fieldName']}:{m.get('aggregator') or model._fields[m['fieldName']].aggregator or 'count_distinct'}"
                         for m in pivot["measures"]
                     ]
                     groupby = [d["fieldName"] for d in pivot["rows"] + pivot["columns"]]
@@ -119,6 +120,46 @@ class TestDashboardFiles(TransactionCase):
         self.assertIn("no field amount_untaxed_nostore", found)
         self.assertIn("model sale.order.gone is not installed", found)
         self.assertIn("pivot 99 does not exist", found)
+
+    def test_guard_catches_a_count_of_nothing(self):
+        """A measure that counts one of its fields is looked at too."""
+        _name, data = next(
+            (n, d) for n, d in self.files() if n == "marketing_dashboard.json"
+        )
+        for wrong, said in (
+            ({"fieldName": "mail_opened_renamed"}, "no field mail_opened_renamed"),
+            ({"aggregator": None}, "mail_opened_on cannot be summed"),
+        ):
+            broken = copy.deepcopy(data)
+            measures = [
+                m
+                for pivot in broken["pivots"].values()
+                for m in pivot["measures"]
+                if m["fieldName"] == "mail_opened_on"
+            ]
+            self.assertTrue(measures)
+            measures[0].update(wrong)
+            with self.subTest(said):
+                self.assertIn(said, "\n".join(problems(self.env, broken)))
+
+    def test_every_card_has_a_figure_of_a_pivot(self):
+        """So that a click on the card opens its records (card_records.esm.js): from
+        the cell of the card, the first reference of each formula leads to one."""
+        for name, data in self.files():
+            cells = data["sheets"][1]["cells"]
+            for figure in data["sheets"][0]["figures"]:
+                card = figure["data"]
+                if card["type"] != "scorecard":
+                    continue
+                with self.subTest(file=name, card=card["title"]["text"]):
+                    formula = cells[card["keyValue"].split("!")[1]]
+                    for _step in range(5):
+                        if "PIVOT.VALUE(" in formula:
+                            break
+                        formula = cells[re.search(r"[A-Z]\d+", formula)[0]]
+                    self.assertRegex(
+                        formula, r'^=(IFERROR\()?PIVOT\.VALUE\(\d+,"[^"]+"\)'
+                    )
 
     def test_models_of(self):
         _name, data = next(

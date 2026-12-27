@@ -7,3 +7,4 @@ from . import test_receivables
 from . import test_upgrade
 from . import test_upload
 from . import test_menu_icon
+from . import test_finance

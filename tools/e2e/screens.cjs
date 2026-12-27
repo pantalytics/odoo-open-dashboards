@@ -11,8 +11,21 @@ const e2e = require("./lib.cjs");
 const {close, same, sql} = e2e;
 
 const id = {};
-const KEYS = ["sales", "receivables", "crm", "helpdesk"];
-const CARDS = {sales: "Omzet", receivables: "Verlopen", crm: "Gewogen pijplijn", helpdesk: "Niet toegewezen"};
+// Each dashboard with one of its cards in Dutch.
+const CARDS = {
+    sales: "Omzet",
+    receivables: "Verlopen",
+    finance: "Te betalen facturen",
+    crm: "Gewogen pijplijn",
+    contracts: "Omzet per maand",
+    rental: "Gereserveerd",
+    helpdesk: "Niet toegewezen",
+    manufacturing: "Te maken orders",
+    planning: "Geplande uren",
+    timesheets: "Goed te keuren",
+    marketing: "Verzonden mails",
+};
+const KEYS = Object.keys(CARDS);
 // In the editor the head of a pivot says what its panel says: the name as it is stored.
 const HEADERS = ["Revenue", "Expected", "Weighted pipeline", "Overdue", "Top customers",
     "Top products", "Top debtors", "Stages", "Salespeople", "By team", "By priority"];
@@ -111,6 +124,38 @@ const TESTS = {
                 });
                 if (await page.locator(".o_list_view .o_data_row").count()) {
                     same(`${title}: records`, await pager(page), count);
+                }
+            }
+        }
+        same("no errors", page.errors, []);
+    },
+    async "each card opens the records its figure comes from"() {
+        const page = await e2e.user("e2e_boss", {companies: [id.dollar]});
+        for (const key of KEYS) {
+            await e2e.openDashboard(page, id[key]);
+            const cards = await page.evaluate(() => {
+                const {getters} = window.sheet;
+                const [sheetId] = getters.getSheetIds();
+                return getters
+                    .getChartIds(sheetId)
+                    .filter((i) => getters.getChartType(i) === "scorecard").length;
+            });
+            const buttons = page.locator("canvas.o-scorecard[role=button]");
+            same(`${key}: cards to click`, await buttons.count(), cards);
+            for (let i = 0; i < cards; i++) {
+                if (i) {
+                    await e2e.openDashboard(page, id[key]);
+                }
+                // What the list asks for is what the pivot under the card counts.
+                const asked = page.waitForRequest((r) => r.url().includes("/web_search_read"));
+                await buttons.nth(i).click();
+                const {model, kwargs} = (await asked).postDataJSON().params;
+                await page.waitForSelector(".o_list_view", {timeout: 15000});
+                const count = await page.rpc(model, "search_count", [kwargs.domain], {
+                    context: {allowed_company_ids: [id.dollar]},
+                });
+                if (count) {
+                    same(`${key}, card ${i + 1}: records`, await pager(page), count);
                 }
             }
         }
@@ -236,6 +281,7 @@ const TESTS = {
         });
         for (const key of KEYS) {
             await e2e.openDashboard(page, id[key]);
+            await e2e.shot(page, `phone-${key}`);
             const wide = await page.evaluate(() => document.documentElement.scrollWidth);
             same(`${key}: no wider than the phone`, wide <= 390, true);
             same(`${key}: figures`, (await page.locator(".o-figure, .o-scorecard, .o_figure_container canvas, canvas").count()) >= 4, true);
