@@ -283,6 +283,33 @@ class TestReceivables(AccountTestInvoicingCommon):
         )
         self.env.cr.execute(SQL("ANALYZE %s", table))
 
+    def work(self, node):
+        """The rows this step of a plan and those below it went through."""
+        rows = node["Actual Rows"] + sum(
+            value for key, value in node.items() if key.startswith("Rows Removed")
+        )
+        below = sum(map(self.work, node.get("Plans", [])))
+        return rows * node["Actual Loops"] + below
+
+    def test_the_currencies_are_read_apart_from_the_items(self):
+        """With 50,000 open items PostgreSQL held each of them against every currency
+        there is, 6,300,000 pairs. It expects 200 items there, so a small database
+        does not show it: what is checked is that they are never joined."""
+        self.invoice(300, 40)
+        for name in ("receivable", "payable", "dso"):
+            query = self.env[f"pan.dashboards.{name}"]._table_query
+            self.env.cr.execute(SQL("EXPLAIN (FORMAT JSON) %s", query))
+            [[plan]] = self.env.cr.fetchone()
+            found, steps = [], [(plan["Plan"], None)]
+            while steps:
+                node, cte = steps.pop()
+                cte = node.get("Subplan Name") or cte
+                if node.get("Relation Name") == "res_currency":
+                    found.append(cte)
+                steps += [(below, cte) for below in node.get("Plans", [])]
+            with self.subTest(name):
+                self.assertEqual(set(found), {"CTE currency"})
+
     def test_thousands_of_payments(self):
         """The work grows with the invoices and the payments, not with the one times
         the other: 2,000 of each are 4,000,000 pairs."""
@@ -304,13 +331,6 @@ class TestReceivables(AccountTestInvoicingCommon):
         self.assertEqual(self.dso().open_receivable, 200 * (count + 1))
         query = self.env["pan.dashboards.receivable"]._table_query
 
-        def work(node):
-            """The rows this step and those below it went through."""
-            rows = node["Actual Rows"] + sum(
-                value for key, value in node.items() if key.startswith("Rows Removed")
-            )
-            return rows * node["Actual Loops"] + sum(map(work, node.get("Plans", [])))
-
         # Also without hash joins: PostgreSQL leaves them out when it expects a few
         # rows, and it cannot know better in a query like this one.
         self.env.cr.execute("SET LOCAL enable_mergejoin = off")
@@ -320,7 +340,7 @@ class TestReceivables(AccountTestInvoicingCommon):
                 self.env.cr.execute(SQL("EXPLAIN (ANALYZE, FORMAT JSON) %s", query))
                 [[plan]] = self.env.cr.fetchone()
                 self.env.cr.execute(SQL("SET LOCAL %s = on", SQL.identifier(off)))
-                self.assertLess(work(plan["Plan"]), count * count / 5)
+                self.assertLess(self.work(plan["Plan"]), count * count / 5)
         self.env.cr.execute("SET LOCAL enable_mergejoin = on")
 
     def test_one_payment_without_an_entry_for_more(self):
