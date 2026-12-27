@@ -38,8 +38,14 @@ AGE_BUCKETS = [
 # There is no join of one CTE with another: PostgreSQL does not know how many rows
 # those have, and may compare each with each. Every step looks up by an index
 # (`item` is not materialized for that, OFFSET 0 keeps it per invoice), or groups.
+# Only `currency`, one row per company, is a table of its own: joined as it is,
+# PostgreSQL may hold every open item against every currency there is.
 _OPEN_ITEMS = """
-    WITH item AS NOT MATERIALIZED (
+    WITH currency AS MATERIALIZED (
+        SELECT company.id AS company_id, currency.decimal_places
+        FROM res_company company
+        JOIN res_currency currency ON currency.id = company.currency_id
+    ), item AS NOT MATERIALIZED (
         SELECT aml.id,
                aml.move_id,
                aml.partner_id,
@@ -168,8 +174,7 @@ _OPEN_ITEMS = """
                    AS amount_residual
         FROM open_part
         JOIN account_move_line aml ON aml.id = open_part.id
-        JOIN res_company company ON company.id = aml.company_id
-        JOIN res_currency currency ON currency.id = company.currency_id
+        JOIN currency ON currency.company_id = aml.company_id
     ) line
     WHERE amount_residual != 0
     """

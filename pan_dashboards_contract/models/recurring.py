@@ -8,6 +8,8 @@ figure of today. A line that ended with something left to invoice has a row toda
 without an amount.
 """
 
+from dateutil.relativedelta import relativedelta
+
 from odoo import fields, models
 from odoo.tools import SQL
 
@@ -61,16 +63,22 @@ class PanDashboardsRecurring(models.Model):
 
     @property
     def _table_query(self):
+        today = fields.Date.context_today(self)
+        # The days are worked out here, once, and not for every line.
+        first = today.replace(day=1)
+        moments = [today] + [
+            first - relativedelta(months=back, days=1) for back in range(11)
+        ]
         return SQL(
             """
             SELECT line.id::bigint * 100 + moment.back AS id,
                    moment.date,
                    moment.back = 0 AS is_now,
-                   moment.runs AS is_running,
-                   moment.back = 0 AND moment.runs
+                   state.runs AS is_running,
+                   moment.back = 0 AND state.runs
                        AND COALESCE(line.date_end <= %(today)s::date + 30, FALSE)
                        AND NOT %(goes_on)s AS is_ending,
-                   moment.back = 0 AND moment.late AS is_late,
+                   moment.back = 0 AND state.late AS is_late,
                    line.contract_id,
                    line.id AS line_id,
                    COALESCE(partner.commercial_partner_id, contract.partner_id)
@@ -81,34 +89,27 @@ class PanDashboardsRecurring(models.Model):
                    line.currency_id,
                    line.date_end,
                    line.recurring_next_date AS next_date,
-                   CASE WHEN moment.runs THEN line.monthly_recurring ELSE 0 END
+                   CASE WHEN state.runs THEN line.monthly_recurring ELSE 0 END
                        AS amount
             FROM contract_line line
             JOIN contract_contract contract ON contract.id = line.contract_id
             LEFT JOIN res_partner partner ON partner.id = contract.partner_id
+            CROSS JOIN (VALUES %(moments)s) moment (back, date)
             CROSS JOIN LATERAL (
-                SELECT back,
-                       day AS date,
-                       line.date_start <= day
-                           AND COALESCE(line.date_end >= day, TRUE) AS runs,
+                SELECT line.date_start <= moment.date
+                           AND COALESCE(line.date_end >= moment.date, TRUE) AS runs,
                        COALESCE(line.recurring_next_date < %(today)s::date, FALSE)
                            AS late
-                FROM (
-                    SELECT back,
-                           CASE WHEN back = 0 THEN %(today)s::date
-                                ELSE (date_trunc('month', %(today)s::date)
-                                      - (back - 1) * INTERVAL '1 month'
-                                      - INTERVAL '1 day')::date
-                           END AS day
-                    FROM generate_series(0, 11) back
-                ) moment
-            ) moment
+            ) state
             WHERE contract.contract_type = 'sale'
               AND line.active
               AND line.display_type IS NULL
               AND line.is_canceled IS NOT TRUE
-              AND (moment.runs OR (moment.back = 0 AND moment.late))
+              AND (state.runs OR (moment.back = 0 AND state.late))
             """,
-            today=fields.Date.context_today(self),
+            today=today,
+            moments=SQL(", ").join(
+                SQL("(%s, %s::date)", back, day) for back, day in enumerate(moments)
+            ),
             goes_on=self._pan_goes_on(),
         )
