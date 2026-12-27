@@ -39,14 +39,23 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# checkout NAME URL REF LOCAL: the folder LOCAL when it is there, else a clone.
-paths=()
+# checkout NAME URL REF LOCAL: the folder LOCAL when it is there, else a clone. One
+# that cannot be had is in `missing`, with the reason: all of them are named at once.
+paths=() missing=()
 checkout() {
-  local dir="$4"
+  local dir="$4" found=0
   if [[ -z "$dir" || ! -d "$dir" ]]; then
     dir="$work/addons/$1"
     git init -q "$dir"
-    git -C "$dir" fetch -q --depth 1 "$2" "$3"
+    if ! git -C "$dir" fetch -q --depth 1 "$2" "$3" 2>"$work/git"; then
+      git ls-remote --exit-code "$2" "$3" >/dev/null 2>&1 || found=$?
+      if [[ $found == 2 ]]; then
+        missing+=("$1 has no branch $3 ($2)")
+      else
+        missing+=("$1 cannot be fetched from $2: $(tail -1 "$work/git")")
+      fi
+      return
+    fi
     git -C "$dir" checkout -q FETCH_HEAD
   fi
   echo "$1 at $(git -C "$dir" rev-parse --short HEAD 2>/dev/null || echo unknown)"
@@ -60,6 +69,15 @@ for repo in "${open[@]}"; do
   checkout "odoo-open-$repo" "https://github.com/pantalytics/odoo-open-$repo" \
     "${OPEN_REF:-$series}" "${OPEN_DIR:+$OPEN_DIR/odoo-open-$repo}"
 done
+# Without one of them its dashboard is not tested, so nothing runs and this is red.
+if ((${#missing[@]})); then
+  echo "NOT TESTED: ${#missing[@]} of the apps this needs are not there."
+  for line in "${missing[@]}"; do
+    # An annotation on GitHub, on the page of the run itself.
+    echo "${GITHUB_ACTIONS:+::error::}$line"
+  done
+  exit 1
+fi
 
 # Demo data, so the reports compute on figures and not only on nothing.
 # pan_dashboards_contract is not in the list: it comes by itself.
