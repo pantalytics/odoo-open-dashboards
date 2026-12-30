@@ -7,6 +7,17 @@
     "category": "Productivity/Dashboard",
     "author": "Pantalytics",
     "website": "https://github.com/pantalytics/odoo-open-dashboards",
+    "description": """
+<h3>Open source and community</h3>
+<p>Open Dashboards is open source (LGPL-3). Discuss, report issues and contribute on GitHub:</p>
+<ul>
+<li><a href="https://github.com/pantalytics/odoo-open-dashboards" target="_blank">Repository</a></li>
+<li><a href="https://github.com/pantalytics/odoo-open-dashboards/issues" target="_blank">Issues</a></li>
+<li><a href="https://github.com/pantalytics/odoo-open-dashboards/discussions" target="_blank">Discussions</a></li>
+<li><a href="https://github.com/pantalytics/odoo-open-dashboards/pulls" target="_blank">Pull requests</a></li>
+<li><a href="https://github.com/pantalytics/odoo-open-dashboards/blob/19.0/CONTRIBUTING.md" target="_blank">CONTRIBUTING.md</a></li>
+</ul>
+""",
     "license": "LGPL-3",
     "depends": [
         "account",
