@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.pan_dashboards</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base_setup.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@id='contacts_settings']" position="after">
+                <block title="Management dashboards" name="pan_dashboards_setting_container" groups="base.group_system">
+                    <setting id="pan_dashboards_refresh" string="Dashboards for every app"
+                             help="Installed an app after Dashboards Pro, or deleted a dashboard? This adds the missing ones to Dashboards, Management. Dashboards you changed stay as they are.">
+                        <button name="action_pan_refresh_dashboards" type="object" string="Refresh dashboards" class="btn-link" icon="fa-refresh"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

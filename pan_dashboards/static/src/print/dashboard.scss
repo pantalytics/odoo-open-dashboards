@@ -1,0 +1,6 @@
+// The columns of a dashboard fit on A4 on its side.
+@media print {
+    .o_spreadsheet_dashboard_action .o-spreadsheet {
+        zoom: 0.84;
+    }
+}

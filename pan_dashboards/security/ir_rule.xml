@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="pan_dashboards_receivable_company_rule" model="ir.rule">
+        <field name="name">Open receivables: allowed companies</field>
+        <field name="model_id" ref="model_pan_dashboards_receivable"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="pan_dashboards_dso_company_rule" model="ir.rule">
+        <field name="name">DSO: allowed companies</field>
+        <field name="model_id" ref="model_pan_dashboards_dso"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <!-- For who manages dashboards too: a shared copy holds figures. -->
+    <record id="spreadsheet_dashboard_share_rule" model="ir.rule">
+        <field name="name">Shares are for who made them, and for the administrator</field>
+        <field name="model_id" ref="spreadsheet_dashboard.model_spreadsheet_dashboard_share"/>
+        <field name="domain_force">[(1, '=', 1)] if user.has_group('base.group_system') else [('create_uid', '=', user.id)]</field>
+    </record>
+    <!-- What was typed since the last save is read and written through the
+         spreadsheet it belongs to (models/spreadsheet_abstract.py). -->
+    <record id="spreadsheet_oca_revision_rule" model="ir.rule">
+        <field name="name">Spreadsheet changes: through the spreadsheet only</field>
+        <field name="model_id" ref="spreadsheet_oca.model_spreadsheet_oca_revision"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+</odoo>

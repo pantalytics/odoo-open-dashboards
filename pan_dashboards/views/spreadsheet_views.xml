@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Spreadsheets opens on every spreadsheet you may see. A function and not
+         a record: an upgrade goes on when somebody changed or deleted the action. -->
+    <function model="spreadsheet.dashboard" name="_pan_show_all_spreadsheets"/>
+</odoo>

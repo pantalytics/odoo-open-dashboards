@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <function model="ir.ui.menu" name="_pan_dashboards_icon" />
+</odoo>
